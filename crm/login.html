@@ -13,42 +13,125 @@
       <h1>Samsung Apple Tech <span style="color:var(--accent)">CRM</span></h1>
       <p>Staff login — private business system</p>
       <form id="login-form">
-        <label>Email</label>
+        <label for="email">Email</label>
         <input type="email" id="email" required autocomplete="username">
-        <label>Password</label>
+        <label for="password">Password</label>
         <input type="password" id="password" required autocomplete="current-password">
         <button type="submit" class="btn" style="width:100%;margin-top:20px" id="login-btn">Log in</button>
-        <p id="login-error" style="color:var(--bad);font-size:13px;margin-top:12px;display:none"></p>
+        <p id="login-error" role="alert" aria-live="polite" style="color:var(--bad);font-size:13px;margin-top:12px;display:none"></p>
+        <p id="login-status" role="status" aria-live="polite" style="font-size:12px;margin-top:8px"></p>
       </form>
     </div>
   </div>
 
+  <!-- Keep the login page independent from crm-shared.js so a shared-script
+       error cannot prevent the form's submit handler from being registered. -->
   <script src="../config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="crm-shared.js"></script>
   <script>
-    (async () => {
-      const { data: { session } } = await SB.auth.getSession();
-      if (session) window.location.href = "dashboard.html";
-    })();
-
-    document.getElementById("login-form").addEventListener("submit", async (e) => {
-      e.preventDefault();
+    (() => {
+      const form = document.getElementById("login-form");
       const btn = document.getElementById("login-btn");
       const errEl = document.getElementById("login-error");
-      errEl.style.display = "none";
-      btn.disabled = true; btn.textContent = "Logging in...";
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
-      const { error } = await SB.auth.signInWithPassword({ email, password });
-      btn.disabled = false; btn.textContent = "Log in";
-      if (error) {
-        errEl.textContent = error.message;
+      const statusEl = document.getElementById("login-status");
+      let clientPromise;
+
+      function showError(message) {
+        errEl.textContent = message;
         errEl.style.display = "block";
-        return;
       }
-      window.location.href = "dashboard.html";
-    });
+
+      function setBusy(busy, label) {
+        btn.disabled = busy;
+        btn.textContent = label || (busy ? "Please wait..." : "Log in");
+      }
+
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = src;
+          script.async = true;
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Could not load the Supabase login library."));
+          document.head.appendChild(script);
+        });
+      }
+
+      async function getClient() {
+        if (clientPromise) return clientPromise;
+        clientPromise = (async () => {
+          if (!window.SATSU_CONFIG || !window.SATSU_CONFIG.SUPABASE_URL || !window.SATSU_CONFIG.SUPABASE_ANON_KEY) {
+            throw new Error("Supabase configuration is missing. Please contact the website administrator.");
+          }
+
+          if (!window.supabase || typeof window.supabase.createClient !== "function") {
+            try {
+              await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");
+            } catch (_) {
+              await loadScript("https://unpkg.com/@supabase/supabase-js@2");
+            }
+          }
+
+          if (!window.supabase || typeof window.supabase.createClient !== "function") {
+            throw new Error("The Supabase library did not load. Check your internet connection and try again.");
+          }
+
+          const client = window.supabase.createClient(
+            window.SATSU_CONFIG.SUPABASE_URL,
+            window.SATSU_CONFIG.SUPABASE_ANON_KEY,
+            { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+          );
+
+          const { data, error } = await client.auth.getSession();
+          if (error) throw error;
+          if (data && data.session) {
+            window.location.replace("dashboard.html");
+          }
+          return client;
+        })();
+        return clientPromise;
+      }
+
+      // Register the form handler immediately, before loading any remote library.
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        errEl.style.display = "none";
+        statusEl.textContent = "";
+        setBusy(true, "Connecting...");
+
+        try {
+          const client = await getClient();
+          const email = document.getElementById("email").value.trim();
+          const password = document.getElementById("password").value;
+          if (!email || !password) throw new Error("Enter both your email and password.");
+
+          setBusy(true, "Logging in...");
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (!data || !data.session) {
+            throw new Error("Login was not completed. Please try again.");
+          }
+
+          statusEl.textContent = "Login successful. Opening your dashboard...";
+          window.location.replace("dashboard.html");
+        } catch (error) {
+          const message = error && error.message ? error.message : "An unexpected login error occurred.";
+          showError(message);
+          setBusy(false);
+        }
+      });
+
+      // Initialize early to detect connection/configuration problems before submit.
+      setBusy(true, "Loading login...");
+      getClient()
+        .then(() => {
+          setBusy(false);
+          statusEl.textContent = "Secure login is ready.";
+        })
+        .catch((error) => {
+          showError(error && error.message ? error.message : "Could not initialize login.");
+          setBusy(false);
+        });
+    })();
   </script>
 </body>
 </html>
