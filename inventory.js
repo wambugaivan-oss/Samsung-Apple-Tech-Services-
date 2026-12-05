@@ -60,7 +60,7 @@
       "iphone 17":1050000, "iphone 17 pro":1250000, "iphone 17 pro max":1550000
     };
     const normalizeSamsungModel = (value)=>String(value||'').toLowerCase()
-      .replace(/\\+/g,' plus').replace(/\\s+/g,' ').trim();
+      .replaceAll('+',' plus').replaceAll('  ',' ').trim();
     ITEMS.forEach((item)=>{
       if(item.category !== 'Display' || !/screen/i.test(item.part||'')) return;
       const normalizedModel = normalizeSamsungModel(item.model);
@@ -135,8 +135,8 @@
         /battery/i.test(item.part||''));
       const price = approvedSamsungBatteryPrices[modelName];
       const values = {
-        price, labor:null, total:null, duration:'Price on request',
-        quoteOnly:false, customerApprovedPrice:true,
+        price, labor:null, total:price, duration:'Price on request',
+        quoteOnly:false, partOnlyPrice:true, customerApprovedPrice:true,
         priceNote:'Battery part price supplied by the business; installation is separate.'
       };
       if(existing) Object.assign(existing,values);
