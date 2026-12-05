@@ -482,6 +482,21 @@ const raw=atob(base64);const bytes=new Uint8Array(raw.length);
 for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
 return bytes;
 }
+async function syncBackgroundPush(registration){
+const {publicKey}=await callAdminPush('vapid');
+const expected=pushBase64ToBytes(publicKey);
+let subscription=await registration.pushManager.getSubscription();
+if(subscription){
+const current=subscription.options.applicationServerKey;
+const matches=current&&current.length===expected.length&&current.every((value,index)=>value===expected[index]);
+if(!matches){await subscription.unsubscribe();subscription=null;}
+}
+if(!subscription){
+subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:expected});
+}
+await callAdminPush('subscribe',{subscription:subscription.toJSON()});
+return subscription;
+}
 async function enableBackgroundPush(){
 const btn=document.getElementById('enableBackgroundPush');
 if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
@@ -494,16 +509,11 @@ const permission=Notification.permission==='granted'?'granted':await Notificatio
 if(permission!=='granted')throw new Error('Please allow notifications to receive booking alerts.');
 const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
 await navigator.serviceWorker.ready;
-const {publicKey}=await callAdminPush('vapid');
-let subscription=await registration.pushManager.getSubscription();
-if(!subscription){
-subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBase64ToBytes(publicKey)});
-}
-await callAdminPush('subscribe',{subscription:subscription.toJSON()});
+await syncBackgroundPush(registration);
 btn.textContent='Background push enabled';btn.disabled=false;
 document.getElementById('testBackgroundPush').hidden=false;
-document.getElementById('adminAlertHint').textContent='Background push is active on this device';
-showToast('Background notifications enabled on this device');
+document.getElementById('adminAlertHint').textContent='Background push is registered on this device';
+showToast('Device registered for background notifications');
 }catch(err){btn.textContent='Enable background push';btn.disabled=false;showToast(err.message||'Could not enable background push');}
 }
 async function sendBackgroundPushTest(){
@@ -559,9 +569,13 @@ go(allowedPanels.includes(requestedPanel)?requestedPanel:'overview');
 renderRequestAlert();
 if('serviceWorker'in navigator&&'PushManager'in window){
 navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(async registration=>{
-const existing=await registration.pushManager.getSubscription();
-if(existing){document.getElementById('enableBackgroundPush').textContent='Background push enabled';document.getElementById('testBackgroundPush').hidden=false;document.getElementById('adminAlertHint').textContent='Background push is active on this device';}
-}).catch(err=>console.warn('Service worker registration failed',err));
+if(Notification.permission==='granted'){
+await syncBackgroundPush(registration);
+document.getElementById('enableBackgroundPush').textContent='Background push enabled';
+document.getElementById('testBackgroundPush').hidden=false;
+document.getElementById('adminAlertHint').textContent='Background push is registered on this device';
+}
+}).catch(err=>{console.warn('Background push sync failed',err);document.getElementById('adminAlertHint').textContent='Background push needs setup — tap Enable background push';});
 }
 setInterval(()=>{if(document.visibilityState==='visible')refreshAll().catch(err=>console.warn('Request check failed',err));},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll().catch(()=>{});});
