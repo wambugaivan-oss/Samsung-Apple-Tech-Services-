@@ -50,6 +50,16 @@ async function requireAuth() {
     window.location.href = "login.html";
     return null;
   }
+  const { data: admin, error } = await SB
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", session.user.id)
+    .maybeSingle();
+  if (error || !admin) {
+    await SB.auth.signOut();
+    window.location.href = "login.html?denied=1";
+    return null;
+  }
   return session;
 }
 
