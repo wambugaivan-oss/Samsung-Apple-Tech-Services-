@@ -305,8 +305,9 @@
   function catalogueView(){
     const chosen = new Map();
     expand().forEach((item)=>{
+      const partKey = /back glass/i.test(item.part||'') ? 'back glass' : String(item.part||'').toLowerCase();
       const key = [item.type,String(item.brand||'').toLowerCase(),
-        String(item.model||'').toLowerCase(),String(item.part||'').toLowerCase()].join('|');
+        String(item.model||'').toLowerCase(),partKey].join('|');
       const previous = chosen.get(key);
       if(!previous || (item.customerApprovedPrice && !previous.customerApprovedPrice) ||
         (!item.quoteOnly && previous.quoteOnly)) chosen.set(key,item);
