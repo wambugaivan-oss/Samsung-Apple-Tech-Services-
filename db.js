@@ -41,6 +41,13 @@
     async signOut(){ const c = await ensureClient(); if(c) await c.auth.signOut(); },
     async getAccessToken(){ const c = await ensureClient(); if(!c) return null; const {data} = await c.auth.getSession(); return data?.session?.access_token || null; },
     async currentUser(){ const c = await ensureClient(); if(!c) return null; const {data} = await c.auth.getUser(); return data?.user || null; },
+    async isAdmin(){
+      const c = await ensureClient(); if(!c) return false;
+      const {data:{user}} = await c.auth.getUser(); if(!user) return false;
+      const {data,error} = await c.from('admin_users').select('user_id').eq('user_id',user.id).maybeSingle();
+      if(error){ console.error('Admin authorization check failed:',error); return false; }
+      return !!data;
+    },
 
     async uploadMedia(file, folder){
       if(!CONFIGURED) return {url:null, error:"Backend not configured yet — see config.js"};
@@ -164,6 +171,11 @@
       if(CONFIGURED){ const c=await ensureClient(); const {data,error}=await c.from('sell_requests').select('*').order('created_at',{ascending:false});
         if(error){console.error(error);return [];} return data; }
       return loadLocal().sellRequests || [];
+    },
+    async updateSellRequestStatus(id, status){
+      if(CONFIGURED){ const c=await ensureClient(); const {error}=await c.from('sell_requests').update({status}).eq('id',id); return {error:error?.message||null}; }
+      const list=loadLocal().sellRequests||[]; const item=list.find(x=>x.id===id); if(item) item.status=status;
+      setLocal('satsu_local_sell',list); return {error:null};
     },
 
     async getCustomers(){
