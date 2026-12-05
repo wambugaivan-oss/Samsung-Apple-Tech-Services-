@@ -157,7 +157,7 @@ const key = SATSU_INV.iconKey(item);
 const retail = SATSU_INV.isRetail(item);
 const bg = SATSU_ICON_TILE_BG(item.brand+item.model, key);
 document.getElementById('pageTitle').textContent = `${item.brand} ${item.model} ${item.part} — ${cat} Repair Price | Samsung Apple Tech Services Uganda`;
-document.getElementById('pageDesc').setAttribute('content', `${item.part} for ${item.brand} ${item.model} in Kampala. ${retail ? 'Retail price' : (item.quoteOnly ? 'Price on request' : 'Total price including fitting')}: ${fmt(item.total)}. ${retail ? '' : 'Estimated time: '+item.duration+'.'}`);
+document.getElementById('pageDesc').setAttribute('content', `${item.part} for ${item.brand} ${item.model} in Kampala. ${item.quoteOnly ? 'Price on request; contact us for a model-specific quote.' : (retail ? 'Retail price: '+fmt(item.total) : 'Total price including fitting: '+fmt(item.total))}`);
 document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/product.html?id=${id}`;
 document.getElementById('breadcrumb').innerHTML = `<a href="index.html">Home</a> / <a href="catalogue.html">Catalogue</a> / <a href="catalogue.html?t=${encodeURIComponent(item.type)}">${item.type}</a> / <a href="catalogue.html?b=${encodeURIComponent(item.brand)}">${item.brand}</a> / ${item.model}`;
 document.getElementById('heroMedia').style.background = bg;
@@ -171,7 +171,7 @@ document.getElementById('productName').textContent = `${item.part} — ${item.br
 document.getElementById('deviceLine').textContent = `Compatible with: ${item.brand} ${item.model} (${item.type})`;
 document.getElementById('productDesc').textContent = retail
 ? `${item.part}. A universal retail accessory available in-store — no fitting required, ready to take away.`
-: `Professional ${cat.toLowerCase()} replacement for the ${item.brand} ${item.model}. Price includes the part and our standard fitting labor, with the device tested before handover.`;
+: (item.quoteOnly ? `Professional ${cat.toLowerCase()} replacement for the ${item.brand} ${item.model}. Contact us to confirm the exact screen grade, availability and fitting price.` : `Professional ${cat.toLowerCase()} replacement for the ${item.brand} ${item.model}. Price includes the part and our standard fitting labor, with the device tested before handover.`);
 document.getElementById('statGrid').innerHTML = retail
 ? `<div class="stat"><span>Type</span><b>Retail Item</b></div><div class="stat"><span>Compatibility</span><b>${item.model}</b></div><div class="stat"><span>Availability</span><b>In Stock</b></div>`
 : `<div class="stat"><span>Repair Time</span><b>${item.duration}</b></div><div class="stat"><span>Device Type</span><b>${item.type}</b></div><div class="stat"><span>Category</span><b>${cat}</b></div>`;
@@ -210,7 +210,7 @@ const k = SATSU_INV.iconKey(i);
 const bg = SATSU_ICON_TILE_BG(i.brand+i.model, k);
 return `<a class="related-card" href="product.html?id=${i.id}">
 <div class="related-media" style="background:${bg}"><div class="icon-wrap">${SATSU_ICON(k, i.model, i.brand+i.model)}</div></div>
-<div class="related-body"><div class="cat">${i.brand}</div><h4>${i.model}${i.part!==item.part?' — '+i.part:''}</h4><div class="p">${fmt(i.total)}</div></div>
+<div class="related-body"><div class="cat">${i.brand}</div><h4>${i.model}${i.part!==item.part?' — '+i.part:''}</h4><div class="p">${i.quoteOnly ? 'Price on request' : fmt(i.total)}</div></div>
 </a>`;
 }
 </script>
