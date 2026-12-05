@@ -85,7 +85,7 @@
       "15":180000, "16":250000, "17":300000, "18":400000
     };
     const appleBackGlassModels = [...new Set(ITEMS
-      .filter(item=>item.brand==='Apple' && /^iPhone (11|12|13|14|15|16|17|18)(?:\\b|\\s)/.test(item.model))
+      .filter(item=>item.brand==='Apple' && ['11','12','13','14','15','16','17','18'].some(g=>item.model==='iPhone '+g || item.model.startsWith('iPhone '+g+' ')))
       .map(item=>item.model)
       .concat(['iPhone 18','iPhone 18 Pro','iPhone 18 Pro Max']))];
     appleBackGlassModels.forEach((model)=>{
