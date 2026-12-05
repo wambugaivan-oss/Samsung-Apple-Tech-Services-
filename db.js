@@ -39,6 +39,7 @@
       return {data, error: error ? error.message : null};
     },
     async signOut(){ const c = await ensureClient(); if(c) await c.auth.signOut(); },
+    async getAccessToken(){ const c = await ensureClient(); if(!c) return null; const {data} = await c.auth.getSession(); return data?.session?.access_token || null; },
     async currentUser(){ const c = await ensureClient(); if(!c) return null; const {data} = await c.auth.getUser(); return data?.user || null; },
 
     async uploadMedia(file, folder){
