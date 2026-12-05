@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { href: "products.html", label: "Products & Inventory", icon: "📦" },
   { href: "sales.html", label: "Sales (POS)", icon: "🧾" },
   { href: "repairs.html", label: "Repairs", icon: "🔧" },
+  { href: "../admin", label: "Website Admin", icon: "🛠️" },
 ];
 
 // Redirects to login if no active session. Call at the top of every protected page.
@@ -46,7 +47,8 @@ function renderNav(activeHref) {
   `;
   document.getElementById("crm-logout").addEventListener("click", async () => {
     await SB.auth.signOut();
-    window.location.href = "login.html";
+    // Return to the unified website Admin login after ending the shared session.
+    window.location.href = "../admin";
   });
 }
 
