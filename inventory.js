@@ -302,9 +302,21 @@
 
   function isRetail(item){ return item.type==='Accessories' || item.duration.toLowerCase().includes('retail'); }
 
+  function catalogueView(){
+    const chosen = new Map();
+    expand().forEach((item)=>{
+      const key = [item.type,String(item.brand||'').toLowerCase(),
+        String(item.model||'').toLowerCase(),String(item.part||'').toLowerCase()].join('|');
+      const previous = chosen.get(key);
+      if(!previous || (item.customerApprovedPrice && !previous.customerApprovedPrice) ||
+        (!item.quoteOnly && previous.quoteOnly)) chosen.set(key,item);
+    });
+    return [...chosen.values()];
+  }
+
   const DB = {
-    all(){ return expand(); },
-    getById(id){ return expand()[id]; },
+    all(){ return catalogueView(); },
+    getById(id){ return expand().find(item=>String(item.id)===String(id)); },
     friendlyCategory, iconKey, isRetail,
 
     /* facets for building filter UIs */
