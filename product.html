@@ -210,25 +210,43 @@ const schemaOffer = item.quoteOnly ? undefined : {
   Only actual retail accessories use Product markup. Do not attach generic
   business testimonials as product ratings: reviews must refer to this item.
 */
-const productStructuredData = retail ? {
-"@context":"https://schema.org",
-"@type":"Product",
-"name":schemaName,
-"description":document.getElementById('productDesc').textContent,
-"brand":{"@type":"Brand","name":item.brand},
-"category":cat,
-"offers":schemaOffer
-} : {
-"@context":"https://schema.org",
-"@type":"Service",
-"name":schemaName,
-"description":document.getElementById('productDesc').textContent,
-"serviceType":cat,
-"provider":{"@type":"LocalBusiness","name":"Samsung Apple Tech Services Uganda","address":{"@type":"PostalAddress","streetAddress":"Kisa Kyaparamara Building, William Street","addressLocality":"Kampala","addressCountry":"UG"}},
-"areaServed":{"@type":"City","name":"Kampala"},
-"offers":schemaOffer
-};
-document.getElementById('productSchema').textContent = JSON.stringify(productStructuredData);
+/*
+  Google Merchant listings apply only to purchasable retail products with a
+  genuine, crawlable product photo. Repair catalogue pages are marked as
+  Services. Retail accessories without an uploaded real product photo are
+  intentionally left out of Product rich-result markup until an image exists.
+*/
+(async()=>{
+  const productImageRows = retail && window.SATSU_DB && SATSU_DB.getSiteImages
+    ? await SATSU_DB.getSiteImages('product.'+id+'.image') : [];
+  const productImage = productImageRows && productImageRows.length
+    ? productImageRows[0].image_url : null;
+  let productStructuredData = null;
+  if(retail && productImage && schemaOffer && Number(item.price || item.total) > 0){
+    productStructuredData = {
+      "@context":"https://schema.org",
+      "@type":"Product",
+      "name":schemaName,
+      "image":[productImage],
+      "description":document.getElementById('productDesc').textContent,
+      "brand":{"@type":"Brand","name":item.brand},
+      "category":cat,
+      "offers":schemaOffer
+    };
+  } else if(!retail){
+    productStructuredData = {
+      "@context":"https://schema.org",
+      "@type":"Service",
+      "name":schemaName,
+      "description":document.getElementById('productDesc').textContent,
+      "serviceType":cat,
+      "provider":{"@type":"LocalBusiness","name":"Samsung Apple Tech Services Uganda","address":{"@type":"PostalAddress","streetAddress":"Kisa Kyaparamara Building, William Street","addressLocality":"Kampala","addressCountry":"UG"}},
+      "areaServed":{"@type":"City","name":"Kampala"}
+    };
+  }
+  document.getElementById('productSchema').textContent = productStructuredData
+    ? JSON.stringify(productStructuredData) : '';
+})();
 }
 function relatedCard(i){
 const k = SATSU_INV.iconKey(i);
