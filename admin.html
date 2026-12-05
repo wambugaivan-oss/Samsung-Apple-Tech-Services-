@@ -577,6 +577,7 @@ function go(panel){
 document.querySelectorAll('.nav-item').forEach(i=>i.classList.toggle('active', i.dataset.panel===panel));
 document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+panel));
 document.getElementById('sidebar').classList.remove('open');
+document.getElementById('sidebarBackdrop')?.classList.remove('active');
 if(panel==='bookings'||panel==='sell'){markRequestsRead(panel);if(panel==='bookings')renderBookings();else renderSell();renderRequestAlert();}
 }
 function renderOverview(){
