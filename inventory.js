@@ -147,6 +147,52 @@
       });
     });
 
+
+    /* Customer-approved Apple iPhone battery part prices (UGX).
+       Installation is not included in these part prices. */
+    const approvedAppleBatteryPrices = {
+      "iphone 5":80000, "iphone 5c":80000, "iphone 5s":80000,
+      "iphone 6":80000, "iphone 6 plus":80000,
+      "iphone 6s":80000, "iphone 6s plus":80000,
+      "iphone 7":80000, "iphone 7 plus":80000,
+      "iphone 8":80000, "iphone 8 plus":80000,
+      "iphone x":150000, "iphone xr":150000,
+      "iphone xs":150000, "iphone xs max":150000,
+      "iphone 11":150000, "iphone 11 pro":150000, "iphone 11 pro max":150000,
+      "iphone 12":180000, "iphone 12 mini":180000,
+      "iphone 12 pro":180000, "iphone 12 pro max":180000,
+      "iphone 13":200000, "iphone 13 mini":200000,
+      "iphone 13 pro":200000, "iphone 13 pro max":200000,
+      "iphone 14":250000, "iphone 14 plus":250000,
+      "iphone 14 pro":250000, "iphone 14 pro max":250000,
+      "iphone 15":280000, "iphone 15 plus":280000,
+      "iphone 15 pro":280000, "iphone 15 pro max":280000,
+      "iphone 16":300000, "iphone 16 plus":300000,
+      "iphone 16 pro":300000, "iphone 16 pro max":300000, "iphone 16e":300000,
+      "iphone 17":450000, "iphone 17 pro":450000,
+      "iphone 17 pro max":450000, "iphone 17e":450000
+    };
+    Object.entries(approvedAppleBatteryPrices).forEach(([modelName,price])=>{
+      const existing = ITEMS.find(item=>item.brand==='Apple' &&
+        String(item.model||'').toLowerCase()===modelName &&
+        /battery/i.test(item.part||''));
+      const values = {
+        price, labor:null, total:null, duration:'Price on request',
+        quoteOnly:false, customerApprovedPrice:true,
+        priceNote:'Battery part price supplied by the business; installation is separate.'
+      };
+      if(existing) Object.assign(existing,values);
+      else ITEMS.push({
+        id:ITEMS.length,type:'Phone',brand:'Apple',
+        model:modelName.replace(/^iphone /,'iPhone ').replace(/\\bpro\\b/g,'Pro')
+          .replace(/\\bmax\\b/g,'Max').replace(/\\bplus\\b/g,'Plus')
+          .replace(/\\bmini\\b/g,'mini').replace(/\\be\\b/g,'e')
+          .replace(/\\bxr\\b/g,'XR').replace(/\\bxs\\b/g,'XS'),
+        category:'Power',part:'Battery',description:'Battery replacement',
+        ...values
+      });
+    });
+
     /* Model-specific replacement parts and repair services for every newly
        added Samsung/Apple model. Compatibility and availability are confirmed
        against the exact variant during diagnosis; prices remain quote-only
