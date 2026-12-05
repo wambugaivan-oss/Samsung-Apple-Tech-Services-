@@ -256,6 +256,34 @@
         });
       }
     });
+
+    /* Ensure every approved screen price has a visible catalogue item, even
+       when the spreadsheet had no screen row for an otherwise listed model. */
+    const addMissingApprovedScreens = (brand, priceMap)=>{
+      Object.entries(priceMap).forEach(([modelKey,price])=>{
+        const exists = ITEMS.some(item=>item.brand===brand &&
+          normalizedModelKey(item.model)===modelKey &&
+          item.category==='Display' && /screen/i.test(item.part||''));
+        if(exists) return;
+        const modelLabel = modelKey.split(' ').map((word,index)=>{
+          if(index===0) return brand==='Samsung' ? 'Galaxy' : 'iPhone';
+          const lower=word.toLowerCase();
+          if(/^s\\d+$/i.test(word)) return word.toUpperCase();
+          const names={plus:'Plus',ultra:'Ultra',pro:'Pro',max:'Max',note:'Note',
+            mini:'mini',fe:'FE', '5g':'5G',xr:'XR',xs:'XS'};
+          return names[lower] || lower.charAt(0).toUpperCase()+lower.slice(1);
+        }).join(' ');
+        ITEMS.push({
+          id:ITEMS.length,type:'Phone',brand,model:modelLabel,
+          category:'Display',part:'Screen',description:'Screen replacement',
+          price,labor:20000,total:price+20000,duration:'30–60 mins',
+          quoteOnly:false,customerApprovedPrice:true,
+          priceNote:'Screen part price supplied by the business; installation charged separately.'
+        });
+      });
+    };
+    addMissingApprovedScreens('Samsung',approvedSamsungScreenPrices);
+    addMissingApprovedScreens('Apple',approvedAppleScreenPrices);
     return ITEMS;
   }
 
