@@ -209,6 +209,53 @@
         });
       });
     });
+
+    /* Final approved-price pass: apply prices after all generated model rows
+       exist, so later quote-only additions cannot hide an approved price. */
+    const normalizedModelKey = (value)=>String(value||'').toLowerCase()
+      .replaceAll('+',' plus').replaceAll('  ',' ').trim();
+    ITEMS.forEach((item)=>{
+      const modelKey = normalizedModelKey(item.model);
+      if(item.brand==='Samsung' && /battery/i.test(item.part||'')){
+        const key = modelKey.startsWith('galaxy ') ? modelKey : 'galaxy '+modelKey;
+        const price = approvedSamsungBatteryPrices[key];
+        if(price!==undefined) Object.assign(item,{
+          price,labor:null,total:price,duration:'Installation quoted separately',
+          quoteOnly:false,partOnlyPrice:true,customerApprovedPrice:true,
+          priceNote:'Battery part price supplied by the business; installation is separate.'
+        });
+      }
+      if(item.brand==='Apple' && /battery/i.test(item.part||'')){
+        const key = modelKey.startsWith('iphone ') ? modelKey : 'iphone '+modelKey;
+        const price = approvedAppleBatteryPrices[key];
+        if(price!==undefined) Object.assign(item,{
+          price,labor:null,total:price,duration:'Installation quoted separately',
+          quoteOnly:false,partOnlyPrice:true,customerApprovedPrice:true,
+          priceNote:'Battery part price supplied by the business; installation is separate.'
+        });
+      }
+      if(item.brand==='Apple' && /back glass/i.test(item.part||'')){
+        const key = modelKey.startsWith('iphone ') ? modelKey : 'iphone '+modelKey;
+        const generation = key.slice(7,9);
+        const price = approvedAppleBackGlassPrices[generation];
+        if(price!==undefined) Object.assign(item,{
+          price,labor:20000,total:price+20000,duration:'30–60 mins',
+          quoteOnly:false,customerApprovedPrice:true,
+          priceNote:'Back-glass part price supplied by the business; installation charged separately.'
+        });
+      }
+      if(item.category==='Display' && /screen/i.test(item.part||'')){
+        const key = modelKey.startsWith('galaxy ') || modelKey.startsWith('iphone ')
+          ? modelKey : modelKey;
+        const price = item.brand==='Samsung' ? approvedSamsungScreenPrices[key]
+          : item.brand==='Apple' ? approvedAppleScreenPrices[key] : undefined;
+        if(price!==undefined) Object.assign(item,{
+          price,labor:20000,total:price+20000,duration:'30–60 mins',
+          quoteOnly:false,customerApprovedPrice:true,
+          priceNote:'Screen part price supplied by the business; installation charged separately.'
+        });
+      }
+    });
     return ITEMS;
   }
 
