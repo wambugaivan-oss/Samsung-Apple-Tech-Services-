@@ -409,6 +409,13 @@ if(!user){
 loginScreen.style.display = 'flex';
 return false;
 }
+const authorised = await SATSU_DB.isAdmin();
+if(!authorised){
+await SATSU_DB.signOut();
+loginScreen.style.display = 'flex';
+loginErr.textContent = 'This account is not authorised to access the Admin Portal.';
+return false;
+}
 loginScreen.style.display = 'none';
 document.getElementById('signOutBtn').style.display = 'block';
 document.getElementById('backendNote').classList.add('good');
@@ -563,6 +570,18 @@ wireFilePreview('p-image-file','p-image-preview');
 wireMediaLibrary();
 await refreshAll();
 wireForms();
+document.getElementById('bookingTableBody').addEventListener('change', async e=>{
+const id=e.target.dataset.bookingStatus; if(!id) return;
+const result=await SATSU_DB.updateBookingStatus(id,e.target.value);
+if(result.error){showToast('Could not update booking: '+result.error);await refreshAll();return;}
+showToast('Booking status saved'); await refreshAll();
+});
+document.getElementById('sellTableBody').addEventListener('change', async e=>{
+const id=e.target.dataset.sellStatus; if(!id) return;
+const result=await SATSU_DB.updateSellRequestStatus(id,e.target.value);
+if(result.error){showToast('Could not update sell request: '+result.error);await refreshAll();return;}
+showToast('Sell request status saved'); await refreshAll();
+});
 const requestedPanel=new URLSearchParams(location.search).get('panel');
 const allowedPanels=['overview','media','services','banners','reviews','blog','bookings','sell','customers','crm'];
 go(allowedPanels.includes(requestedPanel)?requestedPanel:'overview');
@@ -799,16 +818,20 @@ document.getElementById('bookingTableBody').innerHTML = bookings.map(b=>{
 const items = (b.items||[]).map(i=>i.name).join(', ');
 const date = b.created_at ? new Date(b.created_at).toLocaleDateString() : '—';
 const unread=!getReadRequestIds().has(String(b.id));
+const statusOptions=['new','contacted','confirmed','in_progress','completed','cancelled'];
+const statusControl=statusOptions.map(s=>`<option value="${s}" ${(b.status||'new')===s?'selected':''}>${s.replace(/_/g,' ')}</option>`).join('');
 return `<tr class="${unread?'request-unread':''}"><td>${unread?'<span class="request-new-dot"></span>':''}${date}</td><td>${b.customer_name||'—'}${b.customer_phone?' · '+b.customer_phone:''}</td><td>${items}</td><td class="price">${fmt(b.total_price)}</td>
-<td><span class="status-pill status-${b.status||'new'}">${b.status||'new'}</span></td></tr>`;
+<td><select data-booking-status="${b.id}" aria-label="Update booking status">${statusControl}</select></td></tr>`;
 }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--steel);">No bookings yet — they will appear here as customers book through the site.</td></tr>';
 }
 function renderSell(){
 document.getElementById('sellTableBody').innerHTML = sellRequests.map(r=>{
 const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '—';
 const unread=!getReadRequestIds().has(String(r.id));
+const statusOptions=['new','contacted','offer_made','accepted','rejected','completed'];
+const statusControl=statusOptions.map(s=>`<option value="${s}" ${(r.status||'new')===s?'selected':''}>${s.replace(/_/g,' ')}</option>`).join('');
 return `<tr class="${unread?'request-unread':''}"><td>${unread?'<span class="request-new-dot"></span>':''}${date}</td><td>${r.customer_name||'—'} · ${r.customer_phone||''}</td><td>${r.device||''}</td><td>${r.condition||''}</td>
-<td><span class="status-pill status-${r.status||'new'}">${r.status||'new'}</span></td></tr>`;
+<td><select data-sell-status="${r.id}" aria-label="Update sell request status">${statusControl}</select></td></tr>`;
 }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--steel);">No sell requests yet.</td></tr>';
 }
 function renderCustomers(){
