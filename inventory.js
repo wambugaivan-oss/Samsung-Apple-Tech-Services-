@@ -107,6 +107,46 @@
       });
     });
 
+
+    /* Customer-approved Samsung battery part prices (UGX). Installation is
+       not included; only the battery part price is shown here. */
+    const approvedSamsungBatteryPrices = {
+      "galaxy s7":100000, "galaxy s7 edge":100000,
+      "galaxy s8":100000, "galaxy s8 plus":100000,
+      "galaxy s9":100000, "galaxy s9 plus":100000,
+      "galaxy s10":100000, "galaxy s10 plus":100000, "galaxy s10 lite":100000,
+      "galaxy s20":100000, "galaxy s20 plus":100000, "galaxy s20 ultra":100000,
+      "galaxy s20 fe":100000, "galaxy s20 fe 5g":100000,
+      "galaxy s21":120000, "galaxy s21 plus":150000, "galaxy s21 ultra":180000,
+      "galaxy s22":180000, "galaxy s22 plus":180000, "galaxy s22 ultra":200000,
+      "galaxy s23":180000, "galaxy s23 plus":200000, "galaxy s23 ultra":230000,
+      "galaxy s24":150000, "galaxy s24 plus":200000, "galaxy s24 ultra":280000,
+      "galaxy s25":200000, "galaxy s25 plus":300000, "galaxy s25 ultra":350000,
+      "galaxy s26":350000, "galaxy s26 plus":400000, "galaxy s26 ultra":450000
+    };
+    const samsungBatteryModels = Object.keys(approvedSamsungBatteryPrices);
+    samsungBatteryModels.forEach((modelName)=>{
+      const modelLabel = modelName.replace(/^galaxy /,'Galaxy ')
+        .replace(/\\bfe\\b/g,'FE').replace(/\\b5g\\b/g,'5G')
+        .replace(/\\bplus\\b/g,'Plus').replace(/\\bultra\\b/g,'Ultra')
+        .replace(/\\blite\\b/g,'Lite').replace(/\\bs(\\d+)\\b/g,'S$1');
+      const existing = ITEMS.find(item=>item.brand==='Samsung' &&
+        String(item.model||'').toLowerCase()===modelName &&
+        /battery/i.test(item.part||''));
+      const price = approvedSamsungBatteryPrices[modelName];
+      const values = {
+        price, labor:null, total:null, duration:'Price on request',
+        quoteOnly:false, customerApprovedPrice:true,
+        priceNote:'Battery part price supplied by the business; installation is separate.'
+      };
+      if(existing) Object.assign(existing,values);
+      else ITEMS.push({
+        id:ITEMS.length,type:'Phone',brand:'Samsung',model:modelLabel,
+        category:'Power',part:'Battery',description:'Battery replacement',
+        ...values
+      });
+    });
+
     /* Model-specific replacement parts and repair services for every newly
        added Samsung/Apple model. Compatibility and availability are confirmed
        against the exact variant during diagnosis; prices remain quote-only
