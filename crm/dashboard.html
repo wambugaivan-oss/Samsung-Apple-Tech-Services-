@@ -6,7 +6,23 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Dashboard — CRM</title>
 <link rel="stylesheet" href="crm-style.css">
-</head>
+<style>
+body.admin-embedded{background:#F3F6FA!important;color:#0B0F14!important;padding:0!important;min-height:0!important}
+body.admin-embedded #crm-nav{display:none!important}
+body.admin-embedded .crm-page{max-width:none;margin:0;padding:22px}
+body.admin-embedded .crm-h1{font-family:Inter,Arial,sans-serif;font-size:1.35rem;font-weight:800;color:#0B0F14}
+body.admin-embedded .crm-card,body.admin-embedded .crm-panel,body.admin-embedded .table-wrap{background:#fff!important;color:#0B0F14!important;border:1px solid rgba(11,15,20,.10)!important;border-radius:0!important;box-shadow:none!important}
+body.admin-embedded .crm-card{cursor:pointer;transition:background .18s,transform .18s}
+body.admin-embedded .crm-card:hover{background:#f7faff!important;transform:translateY(-1px)}
+body.admin-embedded .crm-card .label{color:#4A5568!important}
+body.admin-embedded .crm-card .value{color:#0B0F14!important}
+body.admin-embedded .crm-panel h2{color:#0B0F14}
+body.admin-embedded table{background:#fff;color:#0B0F14}
+body.admin-embedded th{background:#f7f8fa;color:#4A5568;border-bottom:1px solid rgba(11,15,20,.10)}
+body.admin-embedded td{color:#0B0F14;border-bottom:1px solid rgba(11,15,20,.08)}
+body.admin-embedded tr:hover td{background:#f7faff}
+@media(max-width:640px){body.admin-embedded .crm-page{padding:14px}body.admin-embedded .crm-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}body.admin-embedded .crm-card{padding:12px}body.admin-embedded .crm-card .value{font-size:18px}}
+</style></head>
 <body>
   <nav id="crm-nav"></nav>
   <div class="crm-page">
@@ -92,5 +108,20 @@
         : `<tr><td colspan="5">No active repairs</td></tr>`;
     }
   </script>
-</body>
+<script>
+if(new URLSearchParams(location.search).get("embedded")==="1"){
+  document.body.classList.add("admin-embedded");
+  const routes={"c-sales-today":"sales.html","c-revenue-today":"sales.html","c-repairs-progress":"repairs.html","c-repairs-ready":"repairs.html","c-customers":"customers.html","c-devices-stock":"products.html","c-low-stock":"products.html","c-revenue-month":"sales.html"};
+  Object.entries(routes).forEach(([id,href])=>{
+    const card=document.getElementById(id)?.closest(".crm-card");
+    if(!card)return;
+    card.setAttribute("role","link");
+    card.setAttribute("tabindex","0");
+    card.setAttribute("aria-label",card.querySelector(".label")?.textContent+" — open CRM section");
+    const open=()=>location.href=href;
+    card.addEventListener("click",open);
+    card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+  });
+}
+</script></body>
 </html>
