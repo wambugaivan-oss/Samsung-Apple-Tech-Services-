@@ -267,8 +267,8 @@ return `<div class="product-card">
 <div class="pc-part">${item.part}</div>
 ${!retail ? `<div class="pc-meta">⏱ ${item.duration}</div>` : `<div class="pc-meta">In stock · Retail item</div>`}
 <div class="pc-foot">
-<div class="pc-price"><small>${retail?'Price':'Total incl. labor'}</small>${fmt(item.total)}</div>
-<a class="pc-btn" href="${waLink(`Hello, I'd like ${item.part} for ${item.brand} ${item.model} (${fmt(item.total)}).`)}" target="_blank">${retail?'Order':'Book'}</a>
+<div class="pc-price"><small>${retail?'Price':'Total incl. labor'}</small>${item.quoteOnly ? 'Price on request' : fmt(item.total)}</div>
+<a class="pc-btn" href="${waLink(`Hello, I'd like ${item.part} for ${item.brand} ${item.model} (${item.quoteOnly ? 'price on request' : fmt(item.total)}).`)}" target="_blank">${retail?'Order':'Book'}</a>
 </div>
 </div>
 </div>`;
