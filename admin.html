@@ -72,7 +72,7 @@ textarea{resize:vertical;min-height:70px;}
 .note{background:rgba(11,87,208,.08);border-left:3px solid var(--copper);padding:14px 16px;font-size:.78rem;color:var(--ink);margin-bottom:24px;line-height:1.6;}
 .note.good{background:rgba(14,155,126,.08);border-left-color:var(--signal);}
 .stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:28px;}
-.stat{background:var(--paper);padding:18px;}
+.stat{background:var(--paper);padding:18px;}.stat-link{display:block;width:100%;text-align:left;border:0;font:inherit;cursor:pointer;color:inherit;transition:background .18s,transform .18s;}.stat-link:hover{background:#f7faff;transform:translateY(-1px);}.stat-link small{display:block;margin-top:8px;color:var(--copper);font-size:.68rem;font-weight:700;}
 .stat span{font-family:var(--font-mono);font-size:.6rem;text-transform:uppercase;color:var(--steel);letter-spacing:1px;}
 .stat b{display:block;font-family:var(--font-display);font-size:1.4rem;margin-top:6px;}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:2px;font-size:.8rem;font-weight:600;z-index:700;opacity:0;pointer-events:none;transition:all .3s;}
@@ -81,7 +81,7 @@ textarea{resize:vertical;min-height:70px;}
 .status-new{background:rgba(11,87,208,.12);color:var(--copper);}
 .status-contacted{background:rgba(14,155,126,.12);color:#0B7F68;}
 .status-completed{background:rgba(11,15,20,.08);color:var(--steel);}
-@media(max-width:800px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:300;transition:transform .3s;}.sidebar.open{transform:translateX(0);}.form-grid{grid-template-columns:1fr;}.menu-btn{display:block;}}
+.stat-link:focus-visible{outline:2px solid var(--copper);outline-offset:-3px;}\n@media(max-width:800px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:300;transition:transform .3s;}.sidebar.open{transform:translateX(0);}.form-grid{grid-template-columns:1fr;}.menu-btn{display:block;}}
 .menu-btn{display:none;background:var(--ink);color:#fff;border:none;padding:8px 12px;border-radius:2px;margin-bottom:16px;}
 </style>
 </head>
@@ -107,6 +107,7 @@ textarea{resize:vertical;min-height:70px;}
 <div class="nav-item" data-panel="bookings">Bookings</div>
 <div class="nav-item" data-panel="sell">Sell Requests</div>
 <div class="nav-item" data-panel="customers">Customers</div>
+<div class="nav-item" data-panel="crm">CRM Dashboard</div>
 <div class="sidebar-foot">
 <a href="/crm/dashboard.html" style="color:#fff;font-weight:700;margin-bottom:10px;">📊 Open CRM Dashboard →</a>
 <a href="index.html">← Back to site</a>
@@ -127,6 +128,11 @@ textarea{resize:vertical;min-height:70px;}
 <button class="btn btn-ghost" onclick="go('bookings')">View bookings</button>
 </div>
 </div>
+</section>
+<section class="panel" id="panel-crm">
+<div class="top-row"><div><h1>CRM Dashboard</h1><p class="sub">Sales, repairs, customers and stock — inside the same admin workspace.</p></div><a class="btn btn-ghost" href="/crm/dashboard.html" target="_blank" rel="noopener">Open full CRM ↗</a></div>
+<div class="note good">Your CRM uses the same Supabase sign-in. This embedded dashboard is styled to match the Admin Portal.</div>
+<div style="background:var(--paper);border:1px solid var(--line);min-height:760px;overflow:hidden;"><iframe title="CRM dashboard" src="/crm/dashboard.html?embedded=1" style="display:block;width:100%;height:900px;border:0;background:var(--porcelain);" loading="lazy"></iframe></div>
 </section>
 <section class="panel" id="panel-media">
 <div class="top-row"><div><h1>Media Library</h1><p class="sub">Manage the hero images, category photos, and per-product images used across the live website — nothing here requires editing code.</p></div></div>
@@ -372,6 +378,7 @@ if(adminAppStarted) return;
 adminAppStarted = true;
 try {
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click', ()=>go(item.dataset.panel)));
+document.getElementById('statRow').addEventListener('click', e=>{const card=e.target.closest('[data-go]');if(card)go(card.dataset.go);});
 document.getElementById('menuBtn').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
 wireFilePreview('f-image-file','f-image-preview');
 wireFilePreview('f-video-file','f-video-preview');
@@ -403,12 +410,12 @@ document.getElementById('sidebar').classList.remove('open');
 }
 function renderOverview(){
 document.getElementById('statRow').innerHTML = `
-<div class="stat"><span>Popular Repairs (Homepage)</span><b>${services.length}</b></div>
-<div class="stat"><span>Homepage Banners</span><b>${banners.length}</b></div>
-<div class="stat"><span>Bookings</span><b>${bookings.length}</b></div>
-<div class="stat"><span>Sell Requests</span><b>${sellRequests.length}</b></div>` +
-(window.SATSU_INV ? `<div class="stat"><span>Full Catalogue Items</span><b>${SATSU_INV.stats().total.toLocaleString()}</b></div>
-<div class="stat"><span>Catalogue Brands</span><b>${SATSU_INV.stats().brands}</b></div>` : '');
+<button type="button" class="stat stat-link" data-go="services"><span>Popular Repairs (Homepage)</span><b>${services.length}</b><small>Open services →</small></button>
+<button type="button" class="stat stat-link" data-go="banners"><span>Homepage Banners</span><b>${banners.length}</b><small>Manage banners →</small></button>
+<button type="button" class="stat stat-link" data-go="bookings"><span>Bookings</span><b>${bookings.length}</b><small>View booking list →</small></button>
+<button type="button" class="stat stat-link" data-go="sell"><span>Sell Requests</span><b>${sellRequests.length}</b><small>View requests →</small></button>` +
+(window.SATSU_INV ? `<button type="button" class="stat stat-link" data-go="services"><span>Full Catalogue Items</span><b>${SATSU_INV.stats().total.toLocaleString()}</b><small>Open catalogue services →</small></button>
+<button type="button" class="stat stat-link" data-go="services"><span>Catalogue Brands</span><b>${SATSU_INV.stats().brands}</b><small>Browse services →</small></button>` : '');
 const note = document.getElementById('catalogueNote');
 if(note && window.SATSU_INV){
 note.textContent = `ℹ️ This panel only manages the small curated "Popular Repairs" list on the homepage. The full ${SATSU_INV.stats().total.toLocaleString()}-item repair catalogue (screens, batteries, parts for every brand/model in catalogue.html) comes from inventory-data.js, generated from your Excel price list — to update those prices, update the spreadsheet and regenerate that file rather than editing here.`;
