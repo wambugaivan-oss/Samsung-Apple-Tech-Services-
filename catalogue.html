@@ -254,6 +254,8 @@ const key = SATSU_INV.iconKey(item);
 const cat = SATSU_INV.friendlyCategory(item);
 const bg = SATSU_ICON_TILE_BG(item.brand+item.model, key);
 const retail = SATSU_INV.isRetail(item);
+const shownPrice = item.partOnlyPrice ? fmt(item.price) : fmt(item.total);
+const shownLabel = item.partOnlyPrice ? 'Part price · fitting separate' : (retail?'Price':'Total incl. labor');
 return `<div class="product-card">
 <a href="product.html?id=${item.id}">
 <div class="pc-media" id="pcMedia${item.id}" style="background:${bg}">
@@ -267,8 +269,8 @@ return `<div class="product-card">
 <div class="pc-part">${item.part}</div>
 ${!retail ? `<div class="pc-meta">⏱ ${item.duration}</div>` : `<div class="pc-meta">In stock · Retail item</div>`}
 <div class="pc-foot">
-<div class="pc-price"><small>${retail?'Price':'Total incl. labor'}</small>${item.quoteOnly ? 'Price on request' : fmt(item.total)}</div>
-<a class="pc-btn" href="${waLink(`Hello, I'd like ${item.part} for ${item.brand} ${item.model} (${item.quoteOnly ? 'price on request' : fmt(item.total)}).`)}" target="_blank">${retail?'Order':'Book'}</a>
+<div class="pc-price"><small>${shownLabel}</small>${item.quoteOnly ? 'Price on request' : shownPrice}</div>
+<a class="pc-btn" href="${waLink(`Hello, I'd like ${item.part} for ${item.brand} ${item.model} (${item.quoteOnly ? 'price on request' : (item.partOnlyPrice ? 'part price '+shownPrice+', fitting separate' : shownPrice)}).`)}" target="_blank">${retail?'Order':'Book'}</a>
 </div>
 </div>
 </div>`;
