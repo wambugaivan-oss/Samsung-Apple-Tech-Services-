@@ -369,6 +369,7 @@ let services=[], banners=[], reviews=[], posts=[], bookings=[], sellRequests=[],
 async function initApp(){
 if(adminAppStarted) return;
 adminAppStarted = true;
+try {
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click', ()=>go(item.dataset.panel)));
 document.getElementById('menuBtn').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
 wireFilePreview('f-image-file','f-image-preview');
@@ -379,6 +380,10 @@ wireMediaLibrary();
 await refreshAll();
 wireForms();
 go('overview');
+} catch (err) {
+adminAppStarted = false;
+throw err;
+}
 }
 async function refreshAll(){
 services = (await SATSU_DB.getServices()) || [];
