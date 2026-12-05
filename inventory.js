@@ -35,6 +35,22 @@
         quoteOnly: !local, sourceUrl: local ? local.source : null
       });
     });
+
+    /* Model-specific replacement parts and repair services for every newly
+       added Samsung/Apple model. Compatibility and availability are confirmed
+       against the exact variant during diagnosis; prices remain quote-only
+       until verified against Uganda supplier listings. */
+    const modelRepairOptions = [["Battery","Power","Battery replacement","part"],["Loudspeaker","Audio","Loudspeaker replacement","part"],["Earpiece speaker","Audio","Earpiece speaker replacement","part"],["Charging port / sub-board","Power","Charging port or sub-board replacement","part"],["Back glass","Housing","Back glass replacement","part"],["Rear camera","Camera","Rear camera replacement","part"],["Front camera","Camera","Front camera replacement","part"],["Camera lens glass","Camera","Camera lens glass replacement","part"],["Microphone","Audio","Microphone replacement","part"],["Power button flex","Mechanical","Power button flex replacement","part"],["Volume button flex","Mechanical","Volume button flex replacement","part"],["Vibration motor","Mechanical","Vibration motor replacement","part"],["SIM tray","Connectivity","SIM tray replacement","part"],["Fingerprint sensor / flex","Flex Cables","Fingerprint sensor or flex replacement (where fitted)","part"],["Charging fault diagnosis","Repair Services","Charging fault diagnosis and repair","service"],["Battery health and power diagnosis","Repair Services","Battery health and power diagnosis","service"],["Camera diagnosis and repair","Repair Services","Camera fault diagnosis and repair","service"],["Audio diagnosis and repair","Repair Services","Speaker, earpiece and microphone diagnosis","service"],["Water damage inspection","Repair Services","Water damage inspection and cleaning","service"],["Motherboard diagnosis and repair","Repair Services","Motherboard diagnosis and component-level repair","service"],["Software troubleshooting","Repair Services","Software troubleshooting and system update","service"],["Data transfer and recovery assessment","Repair Services","Data transfer and data recovery assessment","service"],["Network and signal diagnosis","Repair Services","Network, SIM and signal fault diagnosis","service"],["Button and flex cable repair","Repair Services","Button and flex cable diagnosis and repair","service"]];
+    screenAdditions.forEach((device)=>{
+      modelRepairOptions.forEach(([partName, category, description, entryType])=>{
+        ITEMS.push({
+          id: ITEMS.length, type:'Phone', brand:device.brand, model:device.model,
+          category, part:partName, description, price:null, labor:null, total:null,
+          duration:'Price on request', quoteOnly:true, repairEntryType:entryType,
+          compatibilityNote:'Exact variant and part availability must be confirmed before repair.'
+        });
+      });
+    });
     return ITEMS;
   }
 
