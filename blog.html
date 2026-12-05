@@ -164,6 +164,21 @@ if(post.image_url){
 document.getElementById('artTitle').insertAdjacentHTML('beforebegin', `<img class="art-img" src="${post.image_url}" alt="${post.title}">`);
 }
 document.getElementById('artBody').innerHTML = post.body;
+const articleSchema = {
+'@context':'https://schema.org',
+'@type':'Article',
+'headline':post.title,
+'description':post.excerpt,
+'mainEntityOfPage':document.getElementById('pageCanonical').href,
+'datePublished':post.created_at || undefined,
+'dateModified':post.updated_at || post.created_at || undefined,
+'author':{'@type':'Organization','name':'Samsung Apple Tech Services Uganda'},
+'publisher':{'@type':'Organization','name':'Samsung Apple Tech Services Uganda','url':'https://samsungappletechservices.site/'},
+'image':post.image_url ? [post.image_url] : undefined
+};
+let articleLd=document.getElementById('articleStructuredData');
+if(!articleLd){articleLd=document.createElement('script');articleLd.type='application/ld+json';articleLd.id='articleStructuredData';document.head.appendChild(articleLd);}
+articleLd.textContent=JSON.stringify(articleSchema);
 document.getElementById('artWaBtn').href = waLink(`Hello, I read your article "${post.title}" and I'd like help with my device.`);
 }
 }
