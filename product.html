@@ -196,14 +196,39 @@ const samePart = SATSU_INV.all().filter(i=>i.id!==id && i.part===item.part && i.
 document.getElementById('relatedPartTitle').textContent = `${item.part} for other devices`;
 document.getElementById('relatedPartGrid').innerHTML = samePart.map(relatedCard).join('') || '';
 if(!samePart.length) document.getElementById('relatedPartSection').style.display='none';
-document.getElementById('productSchema').textContent = JSON.stringify({
-"@context":"https://schema.org","@type":"Product",
-"name":`${item.part} — ${item.brand} ${item.model}`,
+const schemaName = `${item.part} — ${item.brand} ${item.model}`;
+const schemaOffer = item.quoteOnly ? undefined : {
+"@type":"Offer",
+"url":document.getElementById('pageCanonical').href,
+"price":item.partOnlyPrice ? item.price : item.total,
+"priceCurrency":"UGX",
+"availability":"https://schema.org/InStock",
+"seller":{"@type":"ElectronicsStore","name":"Samsung Apple Tech Services Uganda"}
+};
+/*
+  Repair catalogue entries are services, not standalone retail products.
+  Only actual retail accessories use Product markup. Do not attach generic
+  business testimonials as product ratings: reviews must refer to this item.
+*/
+const productStructuredData = retail ? {
+"@context":"https://schema.org",
+"@type":"Product",
+"name":schemaName,
+"description":document.getElementById('productDesc').textContent,
 "brand":{"@type":"Brand","name":item.brand},
 "category":cat,
-"offers": item.quoteOnly ? undefined : {"@type":"Offer","price":item.partOnlyPrice ? item.price : item.total,"priceCurrency":"UGX","availability":"https://schema.org/InStock",
-"seller":{"@type":"ElectronicsStore","name":"Samsung Apple Tech Services Uganda"}}
-});
+"offers":schemaOffer
+} : {
+"@context":"https://schema.org",
+"@type":"Service",
+"name":schemaName,
+"description":document.getElementById('productDesc').textContent,
+"serviceType":cat,
+"provider":{"@type":"LocalBusiness","name":"Samsung Apple Tech Services Uganda","address":{"@type":"PostalAddress","streetAddress":"Kisa Kyaparamara Building, William Street","addressLocality":"Kampala","addressCountry":"UG"}},
+"areaServed":{"@type":"City","name":"Kampala"},
+"offers":schemaOffer
+};
+document.getElementById('productSchema').textContent = JSON.stringify(productStructuredData);
 }
 function relatedCard(i){
 const k = SATSU_INV.iconKey(i);
