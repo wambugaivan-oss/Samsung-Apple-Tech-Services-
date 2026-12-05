@@ -96,6 +96,12 @@ textarea{resize:vertical;min-height:70px;}
 @media(max-width:800px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:300;transition:transform .3s;}.sidebar.open{transform:translateX(0);}.form-grid{grid-template-columns:1fr;}.menu-btn{display:block;}}
 .menu-btn{display:none;background:var(--ink);color:#fff;border:none;padding:8px 12px;border-radius:2px;margin-bottom:16px;}
 
+
+@media(max-width:800px){
+  .panel{min-width:0;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .panel > table{min-width:650px;}
+  .panel > .top-row,.panel > .note,.panel > .card,.panel > .stat-row{min-width:0;}
+}
 /* RESPONSIVE ADMIN WORKSPACE */
 main{min-width:0;width:calc(100% - 220px);}
 #sidebarBackdrop{display:none;}
@@ -516,7 +522,7 @@ const bookingsCount=records.filter(r=>r._kind==='booking').length;
 const sellCount=records.length-bookingsCount;
 const msg=[bookingsCount?bookingsCount+' new booking'+(bookingsCount===1?'':'s'):'',sellCount?sellCount+' new sell request'+(sellCount===1?'':'s'):''].filter(Boolean).join(' and ');
 showToast('🔔 '+msg+' received');
-if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Samsung Apple Tech Services',{body:msg+' — open Admin Portal to respond.',icon:'/favicon.ico',tag:'satsu-new-requests'});}catch{}}
+// Native push is delivered by the service worker, including when this page is closed.
 }
 async function enableRequestNotifications(){
 if(!('Notification'in window)){showToast('Browser notifications are not supported here. Keep the Admin Portal open for alerts.');return;}
@@ -551,7 +557,12 @@ const requestedPanel=new URLSearchParams(location.search).get('panel');
 const allowedPanels=['overview','media','services','banners','reviews','blog','bookings','sell','customers','crm'];
 go(allowedPanels.includes(requestedPanel)?requestedPanel:'overview');
 renderRequestAlert();
-if('serviceWorker'in navigator&&'PushManager'in window){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(err=>console.warn('Service worker registration failed',err));}
+if('serviceWorker'in navigator&&'PushManager'in window){
+navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(async registration=>{
+const existing=await registration.pushManager.getSubscription();
+if(existing){document.getElementById('enableBackgroundPush').textContent='Background push enabled';document.getElementById('testBackgroundPush').hidden=false;document.getElementById('adminAlertHint').textContent='Background push is active on this device';}
+}).catch(err=>console.warn('Service worker registration failed',err));
+}
 setInterval(()=>{if(document.visibilityState==='visible')refreshAll().catch(err=>console.warn('Request check failed',err));},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll().catch(()=>{});});
 } catch (err) {
