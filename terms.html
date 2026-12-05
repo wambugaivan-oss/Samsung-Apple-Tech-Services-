@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terms &amp; Conditions | Samsung Apple Tech Services Uganda</title>
+<meta name="description" content="Purchase, product guarantee, warranty, repair, returns, exchange, refunds, used-device condition, delivery and website terms for Samsung Apple Tech Services Uganda.">
+<link rel="canonical" href="https://samsungappletechservices.site/terms.html">
+<meta name="theme-color" content="#0B0F14">
+<style>
+
+:root{
+  --bg:#0d0d0f;--bg2:#131316;--bg3:#1a1a1f;--surface:#1e1e24;--surface2:#26262d;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --text:#f0f0f4;--text2:#a0a0b0;--text3:#6a6a7a;
+  --blue:#3b82f6;--blue2:#2563eb;--blue-glow:rgba(59,130,246,.25);
+  --green:#22c55e;--gold:#f59e0b;--red:#ef4444;
+  --white:#ffffff;--radius:14px;--radius-sm:8px;
+  --shadow:0 4px 24px rgba(0,0,0,.4);--shadow-lg:0 12px 48px rgba(0,0,0,.6);
+  --font-body:'DM Sans',sans-serif;--font-display:'Syne',sans-serif;
+}
+[data-theme="light"]{
+  --bg:#f8f8fc;--bg2:#f0f0f6;--bg3:#e8e8f0;--surface:#ffffff;--surface2:#f4f4f8;
+  --border:rgba(0,0,0,.08);--border2:rgba(0,0,0,.14);
+  --text:#0d0d1a;--text2:#444458;--text3:#888898;
+  --shadow:0 4px 24px rgba(0,0,0,.08);--shadow-lg:0 12px 48px rgba(0,0,0,.12);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;font-size:16px;}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);overflow-x:hidden;transition:background .3s,color .3s;}
+img{max-width:100%;display:block;}
+a{text-decoration:none;color:inherit;}
+button{font-family:var(--font-body);cursor:pointer;}
+ul,ol{padding-left:1.15em;}
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px;}
+
+/* SCROLL PROGRESS */
+.scroll-prog{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--blue),var(--green));z-index:9999;width:0%;transition:width .1s;}
+
+/* NAV (matches index.html) */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:0 5%;background:rgba(13,13,15,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--border);transition:background .3s;}
+[data-theme="light"] nav{background:rgba(248,248,252,.9);}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px;}
+.nav-logo{font-family:var(--font-display);font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.3px;flex-shrink:0;}
+.nav-logo span{color:var(--blue);}
+.nav-right{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.nav-wa{background:var(--green);color:white!important;border:none;padding:9px 16px;border-radius:var(--radius-sm);font-size:.8rem;font-weight:600;display:flex;align-items:center;gap:6px;transition:opacity .2s;}
+.nav-wa:hover{opacity:.85;}
+.theme-toggle{width:38px;height:38px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all .2s;}
+.theme-toggle:hover{background:var(--surface2);}
+.nav-ham{display:none;flex-direction:column;gap:4px;background:none;border:none;padding:6px;}
+.nav-ham span{display:block;width:22px;height:2px;background:var(--text);border-radius:1px;transition:all .3s;}
+.mobile-nav{display:none;position:fixed;inset:0;background:var(--bg);z-index:999;flex-direction:column;padding:80px 6% 40px;}
+.mobile-nav.open{display:flex;}
+.mobile-nav a{font-family:var(--font-display);font-size:26px;font-weight:700;color:var(--text);padding:12px 0;border-bottom:1px solid var(--border);}
+.mobile-nav a:hover{color:var(--blue);}
+.mobile-nav-close{position:absolute;top:20px;right:6%;font-size:1.5rem;background:none;border:none;color:var(--text);cursor:pointer;}
+
+/* HERO */
+.hero{padding:130px 6% 60px;position:relative;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,.12) 0%, transparent 70%);pointer-events:none;}
+.hero-grid-lines{position:absolute;inset:0;background-image:linear-gradient(var(--border) 1px, transparent 1px),linear-gradient(90deg,var(--border) 1px, transparent 1px);background-size:60px 60px;opacity:.4;pointer-events:none;}
+.hero-content{position:relative;max-width:760px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);color:var(--blue);padding:6px 14px;border-radius:100px;font-size:.75rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:22px;}
+.hero-badge-dot{width:6px;height:6px;background:var(--blue);border-radius:50%;}
+.hero h1{font-family:var(--font-display);font-size:clamp(32px,6vw,58px);font-weight:800;line-height:1.05;letter-spacing:-1.5px;margin-bottom:16px;}
+.hero-sub{font-size:1.02rem;color:var(--text2);line-height:1.7;max-width:640px;margin-bottom:18px;}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
+.meta-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:100px;padding:7px 14px;font-size:.76rem;color:var(--text2);font-weight:600;}
+.meta-chip strong{color:var(--text);font-weight:700;}
+
+/* TOC */
+.section{padding:16px 6% 88px;}
+.toc-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:26px 24px;}
+.toc-title{font-family:var(--font-display);font-size:1rem;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 24px;}
+.toc-grid a{display:flex;align-items:baseline;gap:10px;font-size:.86rem;color:var(--text2);padding:7px 4px;border-radius:6px;transition:all .15s;}
+.toc-grid a:hover{color:var(--blue);background:rgba(59,130,246,.06);}
+.toc-num{font-family:var(--font-display);font-weight:700;color:var(--blue);font-size:.78rem;flex-shrink:0;width:20px;}
+
+/* ACCORDION SECTIONS */
+.legal{padding:8px 6% 40px;}
+.legal-intro{font-size:.88rem;color:var(--text2);line-height:1.7;max-width:760px;margin-bottom:28px;}
+details.acc{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;scroll-margin-top:90px;}
+details.acc[open]{border-color:var(--border2);}
+details.acc summary{list-style:none;cursor:pointer;padding:20px 22px;display:flex;align-items:center;gap:14px;font-family:var(--font-display);font-weight:700;font-size:1rem;color:var(--text);}
+details.acc summary::-webkit-details-marker{display:none;}
+.acc-num{font-family:var(--font-display);font-size:.78rem;font-weight:800;color:var(--blue);background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.acc-chevron{margin-left:auto;color:var(--text3);transition:transform .25s;font-size:.8rem;flex-shrink:0;}
+details.acc[open] .acc-chevron{transform:rotate(180deg);}
+.acc-body{padding:0 22px 26px 66px;color:var(--text2);font-size:.88rem;line-height:1.75;}
+.acc-body h2{font-family:var(--font-display);color:var(--text);font-size:.88rem;font-weight:700;margin:18px 0 8px;}
+.acc-body h2:first-child{margin-top:0;}
+.acc-body p{margin-bottom:10px;}
+.acc-body ul,.acc-body ol{margin-bottom:12px;}
+.acc-body li{margin-bottom:5px;}
+.acc-body strong{color:var(--text);font-weight:700;}
+.note-box{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--blue);border-radius:8px;padding:12px 14px;font-size:.82rem;color:var(--text2);margin:14px 0;}
+.warn-box{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-left:3px solid var(--red);border-radius:8px;padding:12px 14px;font-size:.82rem;color:var(--text2);margin:14px 0;}
+.grade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0;}
+.grade-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px;}
+.grade-name{font-family:var(--font-display);font-weight:700;font-size:.85rem;color:var(--text);margin-bottom:4px;}
+.grade-name span{color:var(--blue);}
+.grade-desc{font-size:.78rem;color:var(--text3);margin-bottom:8px;}
+.grade-card ul{padding-left:1.1em;margin:0;}
+.grade-card li{font-size:.78rem;margin-bottom:3px;}
+.fee-row{display:flex;justify-content:space-between;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;font-size:.85rem;}
+.fee-row b{color:var(--blue);font-family:var(--font-display);}
+
+/* CTA */
+.cta-section{background:linear-gradient(135deg,#1e293b,#0f172a);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:64px 6%;text-align:center;position:relative;overflow:hidden;}
+[data-theme="light"] .cta-section{background:linear-gradient(135deg,#eff6ff,#dbeafe);}
+.cta-title{font-family:var(--font-display);font-size:clamp(22px,3.5vw,36px);font-weight:800;letter-spacing:-1px;margin-bottom:14px;}
+.cta-title em{font-style:normal;background:linear-gradient(135deg,var(--blue),var(--green));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.cta-sub{font-size:.95rem;color:var(--text2);margin-bottom:26px;max-width:520px;margin-left:auto;margin-right:auto;}
+.cta-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;}
+.btn-primary,.cta-wa{background:var(--green);color:white;padding:14px 28px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:opacity .2s;border:none;cursor:pointer;}
+.btn-primary:hover,.cta-wa:hover{opacity:.85;}
+.btn-outline{background:transparent;color:var(--text);padding:14px 28px;border-radius:var(--radius-sm);font-size:.88rem;font-weight:600;border:1px solid var(--border2);display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue);}
+
+/* FOOTER (matches index.html) */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:56px 6% 28px;}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:36px;padding-bottom:36px;border-bottom:1px solid var(--border);}
+.footer-brand{font-family:var(--font-display);font-size:1.25rem;font-weight:800;margin-bottom:12px;}
+.footer-brand span{color:var(--blue);}
+.footer-tagline{font-size:.82rem;color:var(--text3);line-height:1.6;max-width:240px;}
+.footer-col-title{font-size:.68rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:16px;}
+.footer-col a{display:block;font-size:.82rem;color:var(--text2);margin-bottom:9px;transition:color .2s;}
+.footer-col a:hover{color:var(--blue);}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:16px;flex-wrap:wrap;}
+.footer-copy{font-size:.75rem;color:var(--text3);}
+.footer-social{display:flex;gap:10px;}
+.footer-social a{width:34px;height:34px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--text2);transition:all .2s;}
+.footer-social a:hover{background:var(--blue);border-color:var(--blue);color:white;}
+
+.float-wa{position:fixed;bottom:24px;right:24px;z-index:800;width:54px;height:54px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(34,197,94,.4);transition:transform .2s;}
+.float-wa:hover{transform:scale(1.1);}
+.float-wa svg{width:26px;height:26px;fill:white;}
+
+@media(max-width:900px){.footer-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.nav-right .nav-wa,.nav-right .theme-toggle{display:none;}.nav-ham{display:flex;}.section{padding:12px 6% 60px;}.legal{padding:6px 6% 30px;}.acc-body{padding-left:22px;}}
+@media(max-width:480px){.footer-grid{grid-template-columns:1fr;}.hero{padding:110px 6% 40px;}details.acc summary{padding:16px;gap:10px;}.acc-num{width:26px;height:26px;font-size:.7rem;}}
+
+body{background:#f3f6fa;color:#0b0f14}
+nav{background:rgba(252,251,248,.95)}
+.brand-header{position:sticky;top:0;z-index:1001;background:rgba(252,251,248,.96);border-bottom:1px solid rgba(11,15,20,.1);padding:15px 6%;backdrop-filter:blur(12px)}
+.brand-header a{font-family:'Sora',sans-serif;font-weight:800;text-decoration:none;color:#0b0f14;font-size:17px}
+.brand-header span{color:#0b57d0}
+.brand-header small{display:block;font:500 10px 'JetBrains Mono',monospace;letter-spacing:1.5px;color:#4a5568;margin-top:3px}
+.hero{padding-top:70px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head><body>
+<header class="brand-header"><a href="/">SAMSUNG APPLE <span>TECH SERVICES</span></a><small>UGANDA · WILLIAM STREET, KAMPALA</small></header>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="hero-badge-dot"></span>Legal · Customer Agreement</div>
+    <h1>Terms &amp; Conditions</h1>
+    <p class="hero-sub">
+      These Terms &amp; Conditions govern every purchase, repair, delivery, and interaction with <strong>Samsung Apple Tech Services Uganda</strong> — in our shop, on WhatsApp, or through this website. Please read them carefully before making a purchase or booking a service.
+    </p>
+    <div class="hero-meta">
+      <span class="meta-chip">🕐 Last Updated: <strong>August 4, 2026</strong></span>
+      <span class="meta-chip">📍 <strong>William Street, Kampala</strong></span>
+      <span class="meta-chip">📞 <strong>0756 922 058</strong></span>
+    </div>
+  </div>
+</section>
+
+<!-- TABLE OF CONTENTS -->
+<section class="section">
+  <div class="toc-card">
+    <div class="toc-title">📑 Table of Contents</div>
+    <div class="toc-grid">
+      <a href="#welcome"><span class="toc-num">01</span>Welcome &amp; Acceptance of Terms</a>
+      <a href="#products-services"><span class="toc-num">02</span>Products &amp; Services</a>
+      <a href="#availability-pricing"><span class="toc-num">03</span>Availability, Product Info &amp; Pricing</a>
+      <a href="#payments"><span class="toc-num">04</span>Payments</a>
+      <a href="#customer-responsibilities"><span class="toc-num">05</span>Customer Responsibilities</a>
+      <a href="#guarantee"><span class="toc-num">06</span>2‑Week Guarantee Policy</a>
+      <a href="#warranty"><span class="toc-num">07</span>Product Warranty (3 Months)</a>
+      <a href="#repair-warranty"><span class="toc-num">08</span>Repair Warranty (3 Months)</a>
+      <a href="#returns-refunds"><span class="toc-num">09</span>Returns, Exchange &amp; Refund Policy</a>
+      <a href="#used-condition"><span class="toc-num">10</span>Used Device Condition Grades</a>
+      <a href="#repairs"><span class="toc-num">11</span>Repairs — Data &amp; Device Handling</a>
+      <a href="#delivery"><span class="toc-num">12</span>Delivery Policy</a>
+      <a href="#website-use"><span class="toc-num">13</span>Website Use</a>
+      <a href="#liability"><span class="toc-num">14</span>Limitation of Liability</a>
+      <a href="#changes"><span class="toc-num">15</span>Changes to These Terms</a>
+      <a href="#contact"><span class="toc-num">16</span>Contact Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- LEGAL CONTENT -->
+<section class="legal">
+  <p class="legal-intro">Tap any section below to expand it. These terms are compiled directly from Samsung Apple Tech Services Uganda's official Terms of Service, Warranty &amp; Guarantee Terms, Repair Warranty Policy, Return/Exchange/Refund Policy, Used Device Condition Guide, and Delivery Policy.</p>
+
+  <!-- 01 WELCOME -->
+  <details class="acc" id="welcome" open>
+    <summary><span class="acc-num">01</span>Welcome &amp; Acceptance of Terms<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Welcome to Samsung Apple Tech Services Uganda. By purchasing products, booking repairs, requesting delivery, using our website, or interacting with our services, you agree to these Terms of Service. Please read these terms carefully before making a purchase.</p>
+    </div>
+  </details>
+
+  <!-- 02 PRODUCTS & SERVICES -->
+  <details class="acc" id="products-services">
+    <summary><span class="acc-num">02</span>Products &amp; Services<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Samsung Apple Tech Services Uganda provides:</p>
+      <ul>
+        <li>Sale of brand new electronics</li>
+        <li>Sale of UK used electronics</li>
+        <li>Purchase of customer devices</li>
+        <li>Device swaps and top-ups</li>
+        <li>Phone, laptop and TV repairs</li>
+        <li>Sale of accessories and replacement parts</li>
+        <li>Delivery services</li>
+      </ul>
+      <div class="note-box">Device swaps and top-ups are treated as a purchase transaction and are subject to the same purchase, guarantee, and warranty terms described throughout this page.</div>
+    </div>
+  </details>
+
+  <!-- 03 AVAILABILITY, INFO & PRICING -->
+  <details class="acc" id="availability-pricing">
+    <summary><span class="acc-num">03</span>Availability, Product Info &amp; Pricing<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <h2>Product Availability</h2>
+      <p>All products are subject to availability. Although we strive to keep our website and inventory updated, some products may become unavailable without prior notice. Samsung Apple Tech Services Uganda reserves the right to limit quantities where necessary.</p>
+      <h2>Product Information</h2>
+      <p>We work hard to ensure that product descriptions, specifications, images and prices are accurate. However:</p>
+      <ul>
+        <li>Colours may vary slightly due to lighting or screen settings.</li>
+        <li>Product specifications may differ slightly depending on region or manufacturer updates.</li>
+        <li>Images are for illustration and may not always represent every accessory included.</li>
+      </ul>
+      <p>If there is uncertainty, customers are encouraged to ask before completing a purchase.</p>
+      <h2>Pricing</h2>
+      <p>All prices are listed in Ugandan Shillings (UGX). Prices may change without notice due to:</p>
+      <ul>
+        <li>Market conditions</li>
+        <li>Exchange rate fluctuations</li>
+        <li>Supplier price changes</li>
+        <li>Promotional campaigns</li>
+      </ul>
+      <div class="note-box">Once a customer has completed payment and the order has been confirmed, the agreed purchase price will not be changed.</div>
+    </div>
+  </details>
+
+  <!-- 04 PAYMENTS -->
+  <details class="acc" id="payments">
+    <summary><span class="acc-num">04</span>Payments<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Samsung Apple Tech Services Uganda accepts approved payment methods, including:</p>
+      <ul>
+        <li>Cash</li>
+        <li>MTN Mobile Money</li>
+        <li>Airtel Money</li>
+        <li>Bank transfers</li>
+        <li>Other approved payment methods</li>
+      </ul>
+      <div class="warn-box">Products remain the property of Samsung Apple Tech Services Uganda until full payment has been received and confirmed.</div>
+    </div>
+  </details>
+
+  <!-- 05 CUSTOMER RESPONSIBILITIES -->
+  <details class="acc" id="customer-responsibilities">
+    <summary><span class="acc-num">05</span>Customer Responsibilities<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Customers agree to:</p>
+      <ul>
+        <li>Provide accurate personal and delivery information.</li>
+        <li>Inspect products before accepting them where possible.</li>
+        <li>Read the warranty, guarantee, delivery and return policies.</li>
+        <li>Keep their purchase receipt in a safe place.</li>
+      </ul>
+      <p>Customers are responsible for remembering passwords or account details if they create an account on our website.</p>
+    </div>
+  </details>
+
+  <!-- 06 GUARANTEE -->
+  <details class="acc" id="guarantee">
+    <summary><span class="acc-num">06</span>2‑Week Guarantee Policy<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Samsung Apple Tech Services Uganda provides a <strong>two (2) week guarantee period</strong> from the date of purchase. During this period, customers can report genuine product issues that affect normal usage. The product will be inspected before any decision is made.</p>
+      <p>If a customer experiences a qualifying issue within the guarantee period, Samsung Apple Tech Services Uganda may offer:</p>
+      <h2>Option 1 — Exchange</h2>
+      <ul>
+        <li>The same model (if available), or</li>
+        <li>Another product of the same value, or</li>
+        <li>A different/similar product with an agreed price adjustment</li>
+      </ul>
+      <p>Exchange approval depends on product condition, the nature of the fault, availability of replacement stock, and verification by Samsung Apple Tech Services Uganda technicians.</p>
+      <h2>Option 2 — Refund</h2>
+      <p>A refund may be considered after assessment of the issue. Any refund may exclude costs already incurred, including but not limited to:</p>
+      <ul>
+        <li>Delivery fees</li>
+        <li>Screen protectors</li>
+        <li>Phone covers/jackets</li>
+        <li>Installation charges</li>
+        <li>Other accessories purchased together with the product</li>
+        <li>Service charges already provided</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- 07 PRODUCT WARRANTY -->
+  <details class="acc" id="warranty">
+    <summary><span class="acc-num">07</span>Product Warranty (3 Months)<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>All products purchased from Samsung Apple Tech Services Uganda come with a warranty period according to the terms stated on the receipt. The <strong>standard warranty period is three (3) months</strong> from the date of purchase.</p>
+      <p>During the warranty period, Samsung Apple Tech Services Uganda will assist with faults that are caused by genuine product defects under normal usage conditions.</p>
+      <h2>Warranty Covers</h2>
+      <ul>
+        <li>Hardware faults caused by manufacturing defects</li>
+        <li>Internal faults not caused by customer damage</li>
+        <li>Product failures that occur under normal usage</li>
+      </ul>
+      <h2>Warranty Does Not Cover</h2>
+      <ul>
+        <li>Physical damage, cracks, or broken screens</li>
+        <li>Water or liquid damage</li>
+        <li>Damage caused by dropping the device</li>
+        <li>Damaged charging ports caused by misuse</li>
+        <li>Software problems caused by unauthorized modifications</li>
+        <li>Virus infections or customer-installed applications</li>
+        <li>Damage caused by improper repairs from another technician</li>
+        <li>Loss of data, files, or personal information</li>
+      </ul>
+      <h2>Brand New (Sealed) Products</h2>
+      <p>Warranty applies according to manufacturer and Samsung Apple Tech Services Uganda terms. Opening, modifying, or repairing the device through unauthorized persons may void the warranty. Customers should keep all packaging, accessories, and proof of purchase.</p>
+      <h2>Receipt Requirement</h2>
+      <p>A valid receipt must be presented for any warranty or guarantee claim, including product name, model, serial number/IMEI where applicable, date of purchase, warranty period, and purchase terms. Samsung Apple Tech Services Uganda reserves the right to inspect all products before approving warranty or guarantee claims.</p>
+    </div>
+  </details>
+
+  <!-- 08 REPAIR WARRANTY -->
+  <details class="acc" id="repair-warranty">
+    <summary><span class="acc-num">08</span>Repair Warranty (3 Months)<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Samsung Apple Tech Services Uganda provides warranty coverage on selected repair services. The <strong>repair warranty period is three (3) months</strong> from the repair completion date, and applies to the specific part replaced or repair service performed.</p>
+      <h2>Covered Repairs (examples)</h2>
+      <ul>
+        <li>Screen replacement</li>
+        <li>Battery replacement</li>
+        <li>Charging port replacement</li>
+        <li>Other approved repair services</li>
+      </ul>
+      <h2>Repair Warranty Does Not Cover</h2>
+      <ul>
+        <li>Physical damage after repair</li>
+        <li>Cracked screens caused by impact</li>
+        <li>Water damage</li>
+        <li>Misuse or accidental damage</li>
+        <li>Repairs attempted by another technician</li>
+        <li>Software problems unrelated to the repair</li>
+      </ul>
+      <div class="note-box">Customers should keep their repair receipt for any warranty claim. Samsung Apple Tech Services Uganda reserves the right to inspect the device before approving warranty service.</div>
+    </div>
+  </details>
+
+  <!-- 09 RETURNS, EXCHANGE & REFUND -->
+  <details class="acc" id="returns-refunds">
+    <summary><span class="acc-num">09</span>Returns, Exchange &amp; Refund Policy<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>At Samsung Apple Tech Services Uganda, we aim to provide quality products and reliable services. Every customer is encouraged to inspect and test their product before completing purchase, and to read and understand the purchase terms and conditions before accepting any product.</p>
+      <h2>Conditions for Returns</h2>
+      <p>For a return or exchange request, the customer must provide:</p>
+      <ul>
+        <li>Original receipt</li>
+        <li>Product purchased from Samsung Apple Tech Services Uganda</li>
+        <li>Original accessories where applicable</li>
+        <li>Original packaging where applicable</li>
+      </ul>
+      <p>The product must be returned in a condition suitable for inspection.</p>
+      <h2>Refunds Are Not Provided For</h2>
+      <ul>
+        <li>Change of mind after purchase</li>
+        <li>Customer preference changes</li>
+        <li>Failure to read product specifications</li>
+        <li>Damage caused after purchase</li>
+      </ul>
+      <h2>Products Not Eligible for Return</h2>
+      <ul>
+        <li>Products damaged by the customer</li>
+        <li>Broken screens</li>
+        <li>Water damaged devices</li>
+        <li>Devices with removed security features</li>
+        <li>Devices repaired by another technician</li>
+        <li>Missing accessories</li>
+        <li>Lost receipts</li>
+      </ul>
+      <h2>Used Device Purchases</h2>
+      <p>Customers purchasing used devices acknowledge that devices may have previous signs of use, minor scratches or cosmetic marks may exist, and battery performance may vary depending on device age. The condition is explained before purchase, and customers are encouraged to test used devices before final acceptance.</p>
+      <h2>Final Purchase Agreement</h2>
+      <p>By purchasing from Samsung Apple Tech Services Uganda, the customer confirms that they have inspected or accepted the product condition, understand the warranty and guarantee terms, and agree to the return and exchange conditions. Samsung Apple Tech Services Uganda reserves the right to inspect all returned products before approving any exchange, repair, or refund.</p>
+    </div>
+  </details>
+
+  <!-- 10 USED DEVICE CONDITION GRADES -->
+  <details class="acc" id="used-condition">
+    <summary><span class="acc-num">10</span>Used Device Condition Grades<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Every used device sold by Samsung Apple Tech Services Uganda is graded honestly so customers know exactly what they're buying.</p>
+      <div class="grade-grid">
+        <div class="grade-card">
+          <div class="grade-name">Grade <span>A+</span> — Excellent</div>
+          <div class="grade-desc">Minimal to no visible signs of use.</div>
+          <ul>
+            <li>Original parts where applicable</li>
+            <li>Screen in excellent condition</li>
+            <li>Little to no scratches</li>
+            <li>Battery health checked</li>
+            <li>All functions tested and working</li>
+          </ul>
+        </div>
+        <div class="grade-card">
+          <div class="grade-name">Grade <span>A</span> — Very Good</div>
+          <div class="grade-desc">Minor signs of previous use.</div>
+          <ul>
+            <li>Small cosmetic marks may be present</li>
+            <li>Screen fully functional</li>
+            <li>Good battery performance</li>
+            <li>No major faults</li>
+          </ul>
+        </div>
+        <div class="grade-card">
+          <div class="grade-name">Grade <span>B</span> — Good</div>
+          <div class="grade-desc">Normal signs of use.</div>
+          <ul>
+            <li>Visible scratches or marks may be present</li>
+            <li>Screen may show minor signs of use</li>
+            <li>All major functions working</li>
+            <li>Good value at a lower price</li>
+          </ul>
+        </div>
+        <div class="grade-card">
+          <div class="grade-name">Grade <span>C</span> — Fair</div>
+          <div class="grade-desc">Noticeable wear.</div>
+          <ul>
+            <li>More visible scratches or marks</li>
+            <li>Possible cosmetic damage</li>
+            <li>Fully tested before sale</li>
+            <li>Sold at a more affordable price</li>
+          </ul>
+        </div>
+      </div>
+      <h2>Every Used Device Is Tested For</h2>
+      <p>Display quality · Touch response · Camera performance · Speaker and microphone · Charging system · Network connection · WiFi and Bluetooth · Fingerprint/Face ID (where applicable) · Battery condition · Buttons and sensors.</p>
+      <div class="note-box">Samsung Apple Tech Services Uganda provides customers with honest information about device condition before purchase.</div>
+    </div>
+  </details>
+
+  <!-- 11 REPAIRS -->
+  <details class="acc" id="repairs">
+    <summary><span class="acc-num">11</span>Repairs — Data &amp; Device Handling<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Before any repair begins:</p>
+      <ul>
+        <li>The customer should back up important personal data where possible.</li>
+        <li>Screen locks, passwords or account access may be requested only when necessary to complete the repair.</li>
+      </ul>
+      <div class="warn-box">Samsung Apple Tech Services Uganda is not responsible for data that is lost during repairs where software restoration or component replacement is required.</div>
+      <p>Every effort will be made to handle devices carefully and professionally. See the <a href="#repair-warranty" style="color:var(--blue);font-weight:600;">Repair Warranty</a> section for coverage on completed repairs.</p>
+    </div>
+  </details>
+
+  <!-- 12 DELIVERY -->
+  <details class="acc" id="delivery">
+    <summary><span class="acc-num">12</span>Delivery Policy<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Samsung Apple Tech Services Uganda provides delivery services for customers purchasing phones, laptops, TVs, accessories, and other electronics — aiming to make delivery safe, convenient, and reliable.</p>
+      <h2>Kampala Deliveries</h2>
+      <p>Deliveries within Kampala and nearby areas are offered <strong>free of charge</strong> where available, subject to the exact delivery location and delivery conditions. From the time an order is processed, delivery within Kampala may take up to <strong>two hours</strong>. The exact timing depends on the customer's location, traffic, processing and delivery availability. Customers should provide accurate location details so we can confirm the estimated delivery time.</p>
+      <h2>Outside Kampala Deliveries</h2>
+      <p>For customers outside Kampala (e.g. Arua, Mbarara, Gulu, Jinja, Mbale, Fort Portal and other towns), delivery is available at an additional cost. The delivery fee depends on customer location, distance, delivery method, carrier service used, and product size and value. As a general estimate, nearer destinations take at least <strong>one day</strong>, while farther destinations, including border areas, may take at least <strong>one and a half days</strong>. Actual timing depends on dispatch schedules and the selected courier or carrier and will be confirmed when arranging delivery.</p>
+      <p>For deliveries outside Kampala, customers are required to make payment upfront through approved payment channels (Mobile Money, Samsung Apple Tech Services Uganda business payment accounts, or other approved methods) before dispatch. After payment is confirmed, a receipt is prepared and the product is dispatched through the selected delivery/courier service.</p>
+      <h2>Delivery Confirmation</h2>
+      <p>Customers will receive delivery information through WhatsApp or other communication channels, including the purchase receipt, product details, delivery confirmation, courier/carrier information, and tracking details where available.</p>
+      <h2>Optional Delivery Insurance</h2>
+      <p>Samsung Apple Tech Services Uganda offers optional product insurance during transportation, protecting the customer against loss during delivery:</p>
+      <div class="fee-row"><span>Products above UGX 700,000</span><b>UGX 100,000</b></div>
+      <div class="fee-row"><span>Products below UGX 700,000</span><b>UGX 80,000</b></div>
+      <p><strong>Insured deliveries:</strong> if the insurance fee is paid, Samsung Apple Tech Services Uganda takes responsibility for approved delivery losses during transportation. If a product is lost while being delivered, Samsung Apple Tech Services Uganda will work with the customer to provide a suitable solution. Claims require proof of purchase, delivery confirmation, payment records, and courier information.</p>
+      <p><strong>Non-insured deliveries:</strong> the customer accepts responsibility for risks that may occur during transportation. Samsung Apple Tech Services Uganda will assist in following up with the delivery service where possible, but compensation is not guaranteed for lost or damaged items.</p>
+      <h2>Customer Responsibilities</h2>
+      <p>Customers must provide a correct name, correct phone number, accurate delivery location, and availability to receive the product. Customers should inspect the package upon receiving it and report any delivery concerns immediately.</p>
+    </div>
+  </details>
+
+  <!-- 13 WEBSITE USE -->
+  <details class="acc" id="website-use">
+    <summary><span class="acc-num">13</span>Website Use<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Users agree not to:</p>
+      <ul>
+        <li>Attempt unauthorized access to the website.</li>
+        <li>Upload malicious software.</li>
+        <li>Misuse online ordering or enquiry systems.</li>
+        <li>Use false payment information.</li>
+        <li>Submit fraudulent orders.</li>
+      </ul>
+      <div class="warn-box">Samsung Apple Tech Services Uganda reserves the right to cancel suspicious orders or restrict access where misuse is detected.</div>
+    </div>
+  </details>
+
+  <!-- 14 LIMITATION OF LIABILITY -->
+  <details class="acc" id="liability">
+    <summary><span class="acc-num">14</span>Limitation of Liability<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Samsung Apple Tech Services Uganda will not be responsible for losses arising from:</p>
+      <ul>
+        <li>Customer misuse of products.</li>
+        <li>Failure to follow manufacturer instructions.</li>
+        <li>Third-party courier delays or issues beyond our reasonable control.</li>
+        <li>Events such as natural disasters, power outages or other circumstances outside our control.</li>
+      </ul>
+      <p>Nothing in these terms limits any rights that customers may have under applicable Ugandan law.</p>
+    </div>
+  </details>
+
+  <!-- 15 CHANGES -->
+  <details class="acc" id="changes">
+    <summary><span class="acc-num">15</span>Changes to These Terms<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>Samsung Apple Tech Services Uganda may update these Terms of Service from time to time. The latest version published on our website or provided at our premises will apply to future transactions.</p>
+    </div>
+  </details>
+
+  <!-- 16 CONTACT -->
+  <details class="acc" id="contact">
+    <summary><span class="acc-num">16</span>Contact Us<span class="acc-chevron">▾</span></summary>
+    <div class="acc-body">
+      <p>For questions about these Terms of Service, our warranty, repairs or any of our services, customers are welcome to contact Samsung Apple Tech Services Uganda through our official phone number, WhatsApp, or other official communication channels.</p>
+      <ul>
+        <li><strong>Phone / WhatsApp:</strong> 0756 922 058</li>
+        <li><strong>Email:</strong> wambugaivan@gmail.com</li>
+        <li><strong>Location:</strong> Kisa Kyaparamara Building, William Street, Kampala, Uganda, Kampala, Uganda</li>
+        <li><strong>Hours:</strong> Mon – Sun, 8:00 AM – 8:00 PM</li>
+      </ul>
+      <p style="margin-top:14px;">Thank you for choosing Samsung Apple Tech Services Uganda.<br><strong>We Sell · We Buy · We Repair</strong></p>
+    </div>
+  </details>
+</section>
+
+
+<footer style="padding:28px 6%;background:#131316;color:#a0a0b0;text-align:center">
+<p style="margin-bottom:10px;color:#f0f0f4;font-weight:700">Samsung Apple Tech Services Uganda</p>
+<p>Phone / WhatsApp: <a href="tel:+256756922058" style="color:#22c55e">0756 922 058</a> · <a href="mailto:wambugaivan@gmail.com" style="color:#22c55e">wambugaivan@gmail.com</a></p>
+<p style="margin-top:8px">Kisa Kyaparamara Building, William Street, Kampala, Uganda</p>
+<p style="margin-top:12px"><a href="/" style="color:#3b82f6">Return to website</a></p>
+</footer>
+</body></html>
