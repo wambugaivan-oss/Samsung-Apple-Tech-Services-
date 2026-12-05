@@ -157,7 +157,7 @@ const key = SATSU_INV.iconKey(item);
 const retail = SATSU_INV.isRetail(item);
 const bg = SATSU_ICON_TILE_BG(item.brand+item.model, key);
 document.getElementById('pageTitle').textContent = `${item.brand} ${item.model} ${item.part} — ${cat} Repair Price | Samsung Apple Tech Services Uganda`;
-document.getElementById('pageDesc').setAttribute('content', `${item.part} for ${item.brand} ${item.model} in Kampala. ${retail ? 'Retail price' : 'Total price including fitting'}: ${fmt(item.total)}. ${retail ? '' : 'Estimated time: '+item.duration+'.'}`);
+document.getElementById('pageDesc').setAttribute('content', `${item.part} for ${item.brand} ${item.model} in Kampala. ${retail ? 'Retail price' : (item.quoteOnly ? 'Price on request' : 'Total price including fitting')}: ${fmt(item.total)}. ${retail ? '' : 'Estimated time: '+item.duration+'.'}`);
 document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/product.html?id=${id}`;
 document.getElementById('breadcrumb').innerHTML = `<a href="index.html">Home</a> / <a href="catalogue.html">Catalogue</a> / <a href="catalogue.html?t=${encodeURIComponent(item.type)}">${item.type}</a> / <a href="catalogue.html?b=${encodeURIComponent(item.brand)}">${item.brand}</a> / ${item.model}`;
 document.getElementById('heroMedia').style.background = bg;
@@ -176,9 +176,9 @@ document.getElementById('statGrid').innerHTML = retail
 ? `<div class="stat"><span>Type</span><b>Retail Item</b></div><div class="stat"><span>Compatibility</span><b>${item.model}</b></div><div class="stat"><span>Availability</span><b>In Stock</b></div>`
 : `<div class="stat"><span>Repair Time</span><b>${item.duration}</b></div><div class="stat"><span>Device Type</span><b>${item.type}</b></div><div class="stat"><span>Category</span><b>${cat}</b></div>`;
 document.getElementById('priceLabel').textContent = retail ? "Price" : "Total price (part + labor)";
-document.getElementById('statPrice').textContent = fmt(item.total);
-document.getElementById('priceBreakdown').innerHTML = retail ? '' : `<span>Part: ${fmt(item.price)}</span><span>Labor: ${fmt(item.labor)}</span>`;
-document.getElementById('bookWaBtn').href = waLink(`Hello, I'd like to book: ${item.part} for ${item.brand} ${item.model}. Total: ${fmt(item.total)}.`);
+document.getElementById('statPrice').textContent = item.quoteOnly ? 'Price on request' : fmt(item.total);
+document.getElementById('priceBreakdown').innerHTML = retail || item.quoteOnly ? '' : `<span>Part: ${fmt(item.price)}</span><span>Labor: ${fmt(item.labor)}</span>`;
+document.getElementById('bookWaBtn').href = waLink(`Hello, I'd like to book: ${item.part} for ${item.brand} ${item.model}. ${item.quoteOnly ? 'Please confirm price' : 'Total: '+fmt(item.total)}.`);
 document.getElementById('bookWaBtn').addEventListener('click', ()=>{
 SATSU_DB.addBooking({customer_name:null, customer_phone:null, items:[{name:`${item.part} — ${item.brand} ${item.model}`, price:item.total}], total_price:item.total, notes:"Submitted via product page"});
 });
@@ -201,7 +201,7 @@ document.getElementById('productSchema').textContent = JSON.stringify({
 "name":`${item.part} — ${item.brand} ${item.model}`,
 "brand":{"@type":"Brand","name":item.brand},
 "category":cat,
-"offers":{"@type":"Offer","price":item.total,"priceCurrency":"UGX","availability":"https://schema.org/InStock",
+"offers": item.quoteOnly ? undefined : {"@type":"Offer","price":item.total,"priceCurrency":"UGX","availability":"https://schema.org/InStock",
 "seller":{"@type":"ElectronicsStore","name":"Samsung Apple Tech Services Uganda"}}
 });
 }
