@@ -50,11 +50,23 @@
       "galaxy s25 ultra":1300000, "galaxy s26 ultra":1300000,
       "galaxy s26 plus":1100000
     };
+    const approvedAppleScreenPrices = {
+      "iphone 11":170000, "iphone 11 pro":180000, "iphone 11 pro max":200000,
+      "iphone 12":230000, "iphone 12 pro":230000, "iphone 12 pro max":270000,
+      "iphone 13":330000, "iphone 13 pro":330000, "iphone 13 pro max":400000,
+      "iphone 14":430000, "iphone 14 pro":500000, "iphone 14 pro max":550000,
+      "iphone 15":500000, "iphone 15 pro":550000, "iphone 15 pro max":600000,
+      "iphone 16":500000, "iphone 16 pro":600000, "iphone 16 pro max":700000,
+      "iphone 17":1050000, "iphone 17 pro":1250000, "iphone 17 pro max":1550000
+    };
     const normalizeSamsungModel = (value)=>String(value||'').toLowerCase()
       .replace(/\\+/g,' plus').replace(/\\s+/g,' ').trim();
     ITEMS.forEach((item)=>{
-      if(item.brand !== 'Samsung' || item.category !== 'Display' || !/screen/i.test(item.part||'')) return;
-      const approvedPrice = approvedSamsungScreenPrices[normalizeSamsungModel(item.model)];
+      if(item.category !== 'Display' || !/screen/i.test(item.part||'')) return;
+      const normalizedModel = normalizeSamsungModel(item.model);
+      const approvedPrice = item.brand === 'Samsung'
+        ? approvedSamsungScreenPrices[normalizedModel]
+        : item.brand === 'Apple' ? approvedAppleScreenPrices[normalizedModel] : undefined;
       if(approvedPrice === undefined) return;
       item.price = approvedPrice;
       item.labor = 20000;
