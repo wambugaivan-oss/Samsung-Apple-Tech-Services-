@@ -43,6 +43,17 @@ a{color:inherit;text-decoration:none;}
 .sidebar-foot{margin-top:auto;padding:16px 20px;font-size:.68rem;color:rgba(255,255,255,.35);}
 .sidebar-foot a{display:block;margin-bottom:6px;}
 #signOutBtn{background:none;border:none;color:rgba(255,255,255,.5);font-size:.72rem;cursor:pointer;margin-top:8px;text-decoration:underline;}
+/* REQUEST ALERTS */
+.admin-alertbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px clamp(20px,4vw,48px);background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;margin:0 0 22px;}
+.admin-alert-btn{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;font:600 .78rem var(--font-body);cursor:pointer;}
+.admin-bell{font-size:1.1rem;color:var(--copper);}
+.admin-alert-count{min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#D64545;color:#fff;font:700 .68rem var(--font-mono);display:inline-flex;align-items:center;justify-content:center;}
+.admin-alert-count[hidden]{display:none;}
+.admin-alert-enable{border:0;background:var(--ink);color:#fff;padding:10px 13px;font:600 .72rem var(--font-body);cursor:pointer;}
+.admin-alert-hint{font-size:.7rem;color:var(--steel);}
+.request-unread td{background:#eef4ff!important;}
+.request-new-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#D64545;margin-right:6px;}
+@media(max-width:700px){.admin-alertbar{padding:9px 14px;gap:8px}.admin-alert-hint{width:100%;}}
 /* MAIN */
 main{flex:1;padding:36px clamp(20px,4vw,48px);max-width:1100px;}
 .top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px;}
@@ -118,6 +129,13 @@ textarea{resize:vertical;min-height:70px;}
 </aside>
 <main>
 <button class="menu-btn" id="menuBtn">☰ Menu</button>
+<div class="admin-alertbar">
+  <button type="button" class="admin-alert-btn" id="adminAlertBtn" aria-label="Request notifications">
+    <span class="admin-bell">♢</span><span>Requests</span><span class="admin-alert-count" id="adminAlertCount" hidden>0</span>
+  </button>
+  <button type="button" class="admin-alert-enable" id="enableAdminNotifications">Enable browser alerts</button>
+  <span class="admin-alert-hint" id="adminAlertHint">Checking for new bookings and sell requests</span>
+</div>
 <section class="panel active" id="panel-overview">
 <div class="top-row"><div><h1>Overview</h1><p class="sub" id="overviewSub"></p></div></div>
 <div class="note" id="backendNote"></div>
@@ -373,6 +391,37 @@ btn.textContent = 'Sign In';
 document.getElementById('signOutBtn').addEventListener('click', async ()=>{ await SATSU_DB.signOut(); location.reload(); });
 boot();
 /* ============================= APP (runs once authenticated / in demo mode) ============================= */
+let requestAlertsInitialized=false;
+const REQUEST_READ_KEY='satsu_admin_read_requests_v1';
+function getReadRequestIds(){try{return new Set(JSON.parse(localStorage.getItem(REQUEST_READ_KEY)||'[]').map(String));}catch{return new Set();}}
+function saveReadRequestIds(ids){try{localStorage.setItem(REQUEST_READ_KEY,JSON.stringify([...ids].slice(-1500)));}catch{}}
+function allRequestRecords(){return [...bookings.map(r=>({...r,_kind:'booking'})),...sellRequests.map(r=>({...r,_kind:'sell'}))];}
+function seedRequestAlertIds(){const ids=getReadRequestIds();allRequestRecords().forEach(r=>{if(String(r.status||'new').toLowerCase()!=='new')ids.add(String(r.id));});saveReadRequestIds(ids);}
+function renderRequestAlert(){
+const ids=getReadRequestIds();
+const unread=allRequestRecords().filter(r=>!ids.has(String(r.id)));
+const badge=document.getElementById('adminAlertCount');
+if(badge){badge.textContent=unread.length>99?'99+':String(unread.length);badge.hidden=!unread.length;}
+const hint=document.getElementById('adminAlertHint');
+if(hint)hint.textContent=unread.length?unread.length+' request'+(unread.length===1?'':'s')+' need your attention':'You are all caught up';
+}
+function markRequestsRead(kind){const ids=getReadRequestIds();allRequestRecords().filter(r=>!kind||r._kind===kind).forEach(r=>ids.add(String(r.id)));saveReadRequestIds(ids);}
+function playRequestChime(){
+try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const now=ctx.currentTime;
+[880,1175].forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=freq;osc.type='sine';gain.gain.setValueAtTime(.0001,now+i*.16);gain.gain.exponentialRampToValueAtTime(.12,now+i*.16+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.16+.22);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.16);osc.stop(now+i*.16+.24);});setTimeout(()=>ctx.close(),800);}catch(e){console.info('Notification sound unavailable until the page is interacted with.',e);}
+}
+function notifyNewRequests(records){
+playRequestChime();
+const bookingsCount=records.filter(r=>r._kind==='booking').length;
+const sellCount=records.length-bookingsCount;
+const msg=[bookingsCount?bookingsCount+' new booking'+(bookingsCount===1?'':'s'):'',sellCount?sellCount+' new sell request'+(sellCount===1?'':'s'):''].filter(Boolean).join(' and ');
+showToast('🔔 '+msg+' received');
+if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Samsung Apple Tech Services',{body:msg+' — open Admin Portal to respond.',icon:'/favicon.ico',tag:'satsu-new-requests'});}catch{}}
+}
+async function enableRequestNotifications(){
+if(!('Notification'in window)){showToast('Browser notifications are not supported here. Keep the Admin Portal open for alerts.');return;}
+try{const permission=await Notification.requestPermission();const hint=document.getElementById('adminAlertHint');if(permission==='granted'){hint.textContent='Browser alerts enabled — keep this portal open';showToast('Browser notifications enabled');}else{hint.textContent='Browser alerts blocked; in-page alerts remain active';showToast('Allow notifications in your browser settings to enable alerts');}}catch{showToast('Could not enable browser notifications');}
+}
 let services=[], banners=[], reviews=[], posts=[], bookings=[], sellRequests=[], customers=[];
 async function initApp(){
 if(adminAppStarted) return;
@@ -381,6 +430,9 @@ try {
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click', ()=>go(item.dataset.panel)));
 document.getElementById('statRow').addEventListener('click', e=>{const card=e.target.closest('[data-go]');if(card)go(card.dataset.go);});
 document.getElementById('menuBtn').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
+document.getElementById('adminAlertBtn').addEventListener('click', ()=>{const first=bookings.some(r=>!getReadRequestIds().has(String(r.id)))?'bookings':'sell';go(first);});
+document.getElementById('enableAdminNotifications').addEventListener('click', enableRequestNotifications);
+
 wireFilePreview('f-image-file','f-image-preview');
 wireFilePreview('f-video-file','f-video-preview');
 wireFilePreview('b-image-file','b-image-preview');
@@ -389,12 +441,16 @@ wireMediaLibrary();
 await refreshAll();
 wireForms();
 go('overview');
+renderRequestAlert();
+setInterval(()=>{if(document.visibilityState==='visible')refreshAll().catch(err=>console.warn('Request check failed',err));},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll().catch(()=>{});});
 } catch (err) {
 adminAppStarted = false;
 throw err;
 }
 }
 async function refreshAll(){
+const previousIds = new Set([...bookings,...sellRequests].map(r=>String(r.id)));
 services = (await SATSU_DB.getServices()) || [];
 banners = (await SATSU_DB.getBanners()) || [];
 reviews = (await SATSU_DB.getReviews()) || [];
@@ -402,12 +458,16 @@ posts = (await SATSU_DB.getPosts()) || [];
 bookings = (await SATSU_DB.getBookings()) || [];
 sellRequests = (await SATSU_DB.getSellRequests()) || [];
 customers = (await SATSU_DB.getCustomers()) || [];
-renderOverview(); renderServices(); renderBanners(); renderReviews(); renderPosts(); renderBookings(); renderSell(); renderCustomers();
+const firstRun = !requestAlertsInitialized;
+const newRequests = [...bookings.map(r=>({...r,_kind:'booking'})),...sellRequests.map(r=>({...r,_kind:'sell'}))].filter(r=>!previousIds.has(String(r.id)));
+if(firstRun){requestAlertsInitialized=true;seedRequestAlertIds();} else if(newRequests.length){notifyNewRequests(newRequests);}
+renderOverview(); renderServices(); renderBanners(); renderReviews(); renderPosts(); renderBookings(); renderSell(); renderCustomers(); renderRequestAlert();
 }
 function go(panel){
 document.querySelectorAll('.nav-item').forEach(i=>i.classList.toggle('active', i.dataset.panel===panel));
 document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+panel));
 document.getElementById('sidebar').classList.remove('open');
+if(panel==='bookings'||panel==='sell'){markRequestsRead(panel);renderRequestAlert();}
 }
 function renderOverview(){
 document.getElementById('statRow').innerHTML = `
@@ -602,14 +662,16 @@ function renderBookings(){
 document.getElementById('bookingTableBody').innerHTML = bookings.map(b=>{
 const items = (b.items||[]).map(i=>i.name).join(', ');
 const date = b.created_at ? new Date(b.created_at).toLocaleDateString() : '—';
-return `<tr><td>${date}</td><td>${b.customer_name||'—'}${b.customer_phone?' · '+b.customer_phone:''}</td><td>${items}</td><td class="price">${fmt(b.total_price)}</td>
+const unread=!getReadRequestIds().has(String(b.id));
+return `<tr class="${unread?'request-unread':''}"><td>${unread?'<span class="request-new-dot"></span>':''}${date}</td><td>${b.customer_name||'—'}${b.customer_phone?' · '+b.customer_phone:''}</td><td>${items}</td><td class="price">${fmt(b.total_price)}</td>
 <td><span class="status-pill status-${b.status||'new'}">${b.status||'new'}</span></td></tr>`;
 }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--steel);">No bookings yet — they will appear here as customers book through the site.</td></tr>';
 }
 function renderSell(){
 document.getElementById('sellTableBody').innerHTML = sellRequests.map(r=>{
 const date = r.created_at ? new Date(r.created_at).toLocaleDateString() : '—';
-return `<tr><td>${date}</td><td>${r.customer_name||'—'} · ${r.customer_phone||''}</td><td>${r.device||''}</td><td>${r.condition||''}</td>
+const unread=!getReadRequestIds().has(String(r.id));
+return `<tr class="${unread?'request-unread':''}"><td>${unread?'<span class="request-new-dot"></span>':''}${date}</td><td>${r.customer_name||'—'} · ${r.customer_phone||''}</td><td>${r.device||''}</td><td>${r.condition||''}</td>
 <td><span class="status-pill status-${r.status||'new'}">${r.status||'new'}</span></td></tr>`;
 }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--steel);">No sell requests yet.</td></tr>';
 }
