@@ -308,39 +308,67 @@ function thumbCell(url){
 return url ? `<img src="${url}" style="width:44px;height:44px;object-fit:cover;border:1px solid var(--line);">` : '<span style="color:var(--steel);font-size:.7rem;">—</span>';
 }
 /* ============================= AUTH GATE ============================= */
+let adminAppStarted = false;
 async function boot(){
+const loginScreen = document.getElementById('loginScreen');
+const loginErr = document.getElementById('loginErr');
+try {
 const configured = SATSU_DB.isConfigured();
 document.getElementById('modeIndicator').textContent = configured ? "● Connected to Supabase" : "● Local demo mode";
 document.getElementById('overviewSub').textContent = configured ? "Live data, synced across every device." : "Editing local demo data in this browser only.";
 if(!configured){
-document.getElementById('backendNote').textContent = "⚠️ No backend connected yet. You're editing demo data stored only in this browser (see config.js to connect Supabase for real, cross-device syncing and a real Bookings/Customers log).";
-document.getElementById('loginScreen').style.display = 'none';
-initApp();
-return;
+document.getElementById('backendNote').textContent = "⚠️ No backend connected yet. You're editing demo data stored only in this browser.";
+loginScreen.style.display = 'none';
+await initApp();
+return true;
 }
 const user = await SATSU_DB.currentUser();
-if(user){
-document.getElementById('loginScreen').style.display = 'none';
+if(!user){
+loginScreen.style.display = 'flex';
+return false;
+}
+loginScreen.style.display = 'none';
 document.getElementById('signOutBtn').style.display = 'block';
 document.getElementById('backendNote').classList.add('good');
 document.getElementById('backendNote').textContent = "✅ Connected to your Supabase backend — changes here are live for every visitor and device.";
-initApp();
-} else {
-document.getElementById('loginScreen').style.display = 'flex';
+await initApp();
+return true;
+} catch (err) {
+loginScreen.style.display = 'flex';
+loginErr.textContent = "Admin could not finish loading: " + (err && err.message ? err.message : "Please check your connection and try again.");
+console.error("Admin boot error:", err);
+return false;
 }
 }
 document.getElementById('loginBtn').addEventListener('click', async ()=>{
+const btn = document.getElementById('loginBtn');
 const email = document.getElementById('loginEmail').value.trim();
 const password = document.getElementById('loginPassword').value;
+const errorEl = document.getElementById('loginErr');
+errorEl.textContent = '';
+if(!email || !password){ errorEl.textContent = 'Enter both your email and password.'; return; }
+btn.disabled = true;
+btn.textContent = 'Signing in…';
+try {
 const {error} = await SATSU_DB.signIn(email, password);
-if(error){ document.getElementById('loginErr').textContent = error; return; }
-boot();
+if(error){ errorEl.textContent = error; return; }
+const ready = await boot();
+if(!ready && !errorEl.textContent) errorEl.textContent = 'Your sign-in was accepted, but the admin dashboard could not load. Please try again or contact support.';
+} catch (err) {
+errorEl.textContent = "Sign-in failed to complete: " + (err && err.message ? err.message : "Check your internet connection and try again.");
+console.error("Admin sign-in error:", err);
+} finally {
+btn.disabled = false;
+btn.textContent = 'Sign In';
+}
 });
 document.getElementById('signOutBtn').addEventListener('click', async ()=>{ await SATSU_DB.signOut(); location.reload(); });
 boot();
 /* ============================= APP (runs once authenticated / in demo mode) ============================= */
 let services=[], banners=[], reviews=[], posts=[], bookings=[], sellRequests=[], customers=[];
 async function initApp(){
+if(adminAppStarted) return;
+adminAppStarted = true;
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click', ()=>go(item.dataset.panel)));
 document.getElementById('menuBtn').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
 wireFilePreview('f-image-file','f-image-preview');
