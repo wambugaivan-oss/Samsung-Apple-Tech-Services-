@@ -170,7 +170,8 @@
       "iphone 16":300000, "iphone 16 plus":300000,
       "iphone 16 pro":300000, "iphone 16 pro max":300000, "iphone 16e":300000,
       "iphone 17":450000, "iphone 17 pro":450000,
-      "iphone 17 pro max":450000, "iphone 17e":450000
+      "iphone 17 pro max":450000, "iphone 17e":450000,
+      "iphone 18":600000, "iphone 18 pro":600000, "iphone 18 pro max":600000
     };
     Object.entries(approvedAppleBatteryPrices).forEach(([modelName,price])=>{
       const existing = ITEMS.find(item=>item.brand==='Apple' &&
