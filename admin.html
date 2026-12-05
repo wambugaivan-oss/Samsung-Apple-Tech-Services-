@@ -622,78 +622,74 @@ const productSearchField = document.getElementById('m-product-search-field');
 const productSearchInput = document.getElementById('m-product-search');
 
 picker.addEventListener('change', ()=>{
-brandField.style.display = 'none';
-productSearchField.style.display = 'none';
-document.getElementById('m-active-slot-card').style.display = 'none';
-document.getElementById('m-product-selected').style.display = 'none';
-const val = picker.value;
-if(val === '__brand__'){
-brandField.style.display = 'block';
-} else if(val === '__product__'){
-productSearchField.style.display = 'block';
-} else if(val){
-selectMediaSlot(val, picker.options[picker.selectedIndex].text);
-}
+  brandField.style.display = 'none';
+  productSearchField.style.display = 'none';
+  document.getElementById('m-active-slot-card').style.display = 'none';
+  document.getElementById('m-product-selected').style.display = 'none';
+  const val = picker.value;
+  if(val === '__brand__') brandField.style.display = 'block';
+  else if(val === '__product__') productSearchField.style.display = 'block';
+  else if(val) selectMediaSlot(val, picker.options[picker.selectedIndex].text);
 });
 
 brandInput.addEventListener('input', ()=>{
-const name = brandInput.value.trim();
-if(name.length < 2) return;
-const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
-selectMediaSlot('brand.hero.'+slug, 'Brand Page Hero — '+name);
+  const name = brandInput.value.trim();
+  if(name.length < 2) return;
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  selectMediaSlot('brand.hero.'+slug, 'Brand Page Hero — '+name);
 });
 
 let searchTimer;
 productSearchInput.addEventListener('input', ()=>{
-clearTimeout(searchTimer);
-searchTimer = setTimeout(()=>{
-const q = productSearchInput.value.trim().toLowerCase();
-const resultsEl = document.getElementById('m-product-results');
-if(q.length < 2 || !window.SATSU_INV){ resultsEl.innerHTML=''; return; }
-const matches = SATSU_INV.all().filter(i=>
-i.model.toLowerCase().includes(q) || i.part.toLowerCase().includes(q) || i.brand.toLowerCase().includes(q)
-).slice(0, 15);
-resultsEl.innerHTML = matches.map(i=>
-`<div data-pick-id="${i.id}" data-pick-label="${i.brand} ${i.model} — ${i.part}" style="padding:8px 10px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;font-size:.8rem;border-radius:2px;">
-${i.brand} ${i.model} — ${i.part} <span style="color:var(--steel);font-family:var(--font-mono);float:right;">#${i.id}</span></div>`
-).join('') || '<div style="color:var(--steel);font-size:.8rem;">No matches</div>';
-document.querySelectorAll('[data-pick-id]').forEach(el=>{
-el.addEventListener('click', ()=>{
-const id = el.dataset.pickId;
-const label = el.dataset.pickLabel;
-document.getElementById('m-product-selected').style.display = 'block';
-document.getElementById('m-product-selected').textContent = 'Selected: ' + label;
-resultsEl.innerHTML = '';
-productSearchInput.value = label;
-selectMediaSlot('product.'+id+'.image', 'Product Image — '+label);
-});
-});
-}, 250);
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{
+    const q = productSearchInput.value.trim().toLowerCase();
+    const resultsEl = document.getElementById('m-product-results');
+    if(q.length < 2 || !window.SATSU_INV){ resultsEl.innerHTML=''; return; }
+    const matches = SATSU_INV.all().filter(item =>
+      [item.model, item.part, item.brand].some(value => String(value || '').toLowerCase().includes(q))
+    ).slice(0,15);
+    resultsEl.innerHTML = matches.map(item =>
+      `<div data-pick-id="${item.id}" data-pick-label="${item.brand} ${item.model} — ${item.part}" style="padding:8px 10px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;font-size:.8rem;border-radius:2px;">
+      ${item.brand} ${item.model} — ${item.part} <span style="color:var(--steel);font-family:var(--font-mono);float:right;">#${item.id}</span></div>`
+    ).join('') || '<div style="color:var(--steel);font-size:.8rem;">No matches</div>';
+    resultsEl.querySelectorAll('[data-pick-id]').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const id = el.dataset.pickId;
+        const label = el.dataset.pickLabel;
+        document.getElementById('m-product-selected').style.display = 'block';
+        document.getElementById('m-product-selected').textContent = 'Selected: ' + label;
+        resultsEl.innerHTML = '';
+        productSearchInput.value = label;
+        selectMediaSlot('product.'+id+'.image', 'Product Image — '+label);
+      });
+    });
+  },250);
 });
 
 document.getElementById('m-file').addEventListener('change', e=>{
-const f = e.target.files[0];
-const preview = document.getElementById('m-file-preview');
-if(!f){ preview.style.display='none'; return; }
-preview.src = URL.createObjectURL(f);
-preview.style.display = 'block';
+  const file = e.target.files[0];
+  const preview = document.getElementById('m-file-preview');
+  if(!file){ preview.style.display='none'; return; }
+  preview.src = URL.createObjectURL(file);
+  preview.style.display = 'block';
 });
 
 document.getElementById('m-save-btn').addEventListener('click', async ()=>{
-if(!mActiveSlotKey){ showToast('Choose a page section first'); return; }
-const file = document.getElementById('m-file').files[0];
-if(!file){ showToast('Choose an image file first'); return; }
-const alt = document.getElementById('m-alt-text').value.trim();
-showToast('Uploading…');
-const result = await SATSU_DB.uploadSiteImage(file, mActiveSlotKey, alt);
-if(result.error){ showToast('Error: '+result.error); return; }
-document.getElementById('m-file').value = '';
-document.getElementById('m-file-preview').style.display = 'none';
-document.getElementById('m-alt-text').value = '';
-showToast('Image saved — live on the site now');
-loadMediaSlotImages();
+  if(!mActiveSlotKey){ showToast('Choose a page section first'); return; }
+  const file = document.getElementById('m-file').files[0];
+  if(!file){ showToast('Choose an image file first'); return; }
+  const alt = document.getElementById('m-alt-text').value.trim();
+  showToast('Uploading…');
+  const result = await SATSU_DB.uploadSiteImage(file, mActiveSlotKey, alt);
+  if(result.error){ showToast('Error: '+result.error); return; }
+  document.getElementById('m-file').value = '';
+  document.getElementById('m-file-preview').style.display = 'none';
+  document.getElementById('m-alt-text').value = '';
+  showToast('Image saved — live on the site now');
+  loadMediaSlotImages();
 });
-
+}
 async function selectMediaSlot(slotKey, label){
 mActiveSlotKey = slotKey;
 mActiveSlotLabel = label;
