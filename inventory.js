@@ -36,6 +36,35 @@
       });
     });
 
+
+    /* Customer-approved Samsung screen price overrides (UGX). These are
+       screen part prices; installation remains a separate catalogue charge. */
+    const approvedSamsungScreenPrices = {
+      "galaxy s10":400000, "galaxy s10 plus":450000,
+      "galaxy note 10":350000, "galaxy note 10 plus":450000,
+      "galaxy s20":400000, "galaxy s20 ultra":400000,
+      "galaxy s21":350000, "galaxy s21 plus":400000, "galaxy s21 ultra":450000,
+      "galaxy s22":400000, "galaxy s22 plus":450000, "galaxy s22 ultra":550000,
+      "galaxy s23":500000, "galaxy s23 plus":550000, "galaxy s23 ultra":750000,
+      "galaxy s24":600000, "galaxy s24 plus":750000, "galaxy s24 ultra":950000,
+      "galaxy s25 ultra":1300000, "galaxy s26 ultra":1300000,
+      "galaxy s26 plus":1100000
+    };
+    const normalizeSamsungModel = (value)=>String(value||'').toLowerCase()
+      .replace(/\\+/g,' plus').replace(/\\s+/g,' ').trim();
+    ITEMS.forEach((item)=>{
+      if(item.brand !== 'Samsung' || item.category !== 'Display' || !/screen/i.test(item.part||'')) return;
+      const approvedPrice = approvedSamsungScreenPrices[normalizeSamsungModel(item.model)];
+      if(approvedPrice === undefined) return;
+      item.price = approvedPrice;
+      item.labor = 20000;
+      item.total = approvedPrice + 20000;
+      item.duration = '30–60 mins';
+      item.quoteOnly = false;
+      item.customerApprovedPrice = true;
+      item.priceNote = 'Screen part price supplied by the business; installation charged separately.';
+    });
+
     /* Model-specific replacement parts and repair services for every newly
        added Samsung/Apple model. Compatibility and availability are confirmed
        against the exact variant during diagnosis; prices remain quote-only
