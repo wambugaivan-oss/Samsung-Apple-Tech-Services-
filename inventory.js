@@ -77,6 +77,36 @@
       item.priceNote = 'Screen part price supplied by the business; installation charged separately.';
     });
 
+    /* Business-approved Apple back-glass prices by iPhone generation (UGX).
+       Covers every listed variant in that generation; installation remains
+       separately itemised at the catalogue's existing UGX 20,000 labour rate. */
+    const approvedAppleBackGlassPrices = {
+      "11":50000, "12":100000, "13":100000, "14":150000,
+      "15":180000, "16":250000, "17":300000, "18":400000
+    };
+    const appleBackGlassModels = [...new Set(ITEMS
+      .filter(item=>item.brand==='Apple' && /^iPhone (11|12|13|14|15|16|17|18)(?:\\b|\\s)/.test(item.model))
+      .map(item=>item.model)
+      .concat(['iPhone 18','iPhone 18 Pro','iPhone 18 Pro Max']))];
+    appleBackGlassModels.forEach((model)=>{
+      const generation = (model.match(/^iPhone (1[1-8])/ )||[])[1];
+      const price = approvedAppleBackGlassPrices[generation];
+      if(price===undefined) return;
+      const existing = ITEMS.find(item=>item.brand==='Apple' && item.model===model &&
+        /back glass/i.test(item.part||''));
+      const values = {
+        price, labor:20000, total:price+20000, duration:'30–60 mins',
+        quoteOnly:false, customerApprovedPrice:true,
+        priceNote:'Back-glass price supplied by the business; installation charged separately.'
+      };
+      if(existing) Object.assign(existing,values);
+      else ITEMS.push({
+        id:ITEMS.length,type:'Phone',brand:'Apple',model,category:'Housing',
+        part:'Back glass replacement',description:'Apple iPhone back-glass replacement',
+        ...values
+      });
+    });
+
     /* Model-specific replacement parts and repair services for every newly
        added Samsung/Apple model. Compatibility and availability are confirmed
        against the exact variant during diagnosis; prices remain quote-only
