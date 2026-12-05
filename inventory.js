@@ -132,7 +132,7 @@
         .replace(/\\blite\\b/g,'Lite').replace(/\\bs(\\d+)\\b/g,'S$1');
       const existing = ITEMS.find(item=>item.brand==='Samsung' &&
         String(item.model||'').toLowerCase()===modelName &&
-        /battery/i.test(item.part||''));
+        String(item.part||'').trim().toLowerCase()==='battery');
       const price = approvedSamsungBatteryPrices[modelName];
       const values = {
         price, labor:null, total:price, duration:'Price on request',
@@ -176,7 +176,7 @@
     Object.entries(approvedAppleBatteryPrices).forEach(([modelName,price])=>{
       const existing = ITEMS.find(item=>item.brand==='Apple' &&
         String(item.model||'').toLowerCase()===modelName &&
-        /battery/i.test(item.part||''));
+        String(item.part||'').trim().toLowerCase()==='battery');
       const values = {
         price, labor:null, total:null, duration:'Price on request',
         quoteOnly:false, customerApprovedPrice:true,
@@ -216,7 +216,7 @@
       .replaceAll('+',' plus').replaceAll('  ',' ').trim();
     ITEMS.forEach((item)=>{
       const modelKey = normalizedModelKey(item.model);
-      if(item.brand==='Samsung' && /battery/i.test(item.part||'')){
+      if(item.brand==='Samsung' && String(item.part||'').trim().toLowerCase()==='battery'){
         const key = modelKey.startsWith('galaxy ') ? modelKey : 'galaxy '+modelKey;
         const price = approvedSamsungBatteryPrices[key];
         if(price!==undefined) Object.assign(item,{
@@ -225,7 +225,7 @@
           priceNote:'Battery part price supplied by the business; installation is separate.'
         });
       }
-      if(item.brand==='Apple' && /battery/i.test(item.part||'')){
+      if(item.brand==='Apple' && String(item.part||'').trim().toLowerCase()==='battery'){
         const key = modelKey.startsWith('iphone ') ? modelKey : 'iphone '+modelKey;
         const price = approvedAppleBatteryPrices[key];
         if(price!==undefined) Object.assign(item,{
