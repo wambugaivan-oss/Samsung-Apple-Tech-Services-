@@ -95,6 +95,53 @@ textarea{resize:vertical;min-height:70px;}
 .stat-link:focus-visible{outline:2px solid var(--copper);outline-offset:-3px;}
 @media(max-width:800px){.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);z-index:300;transition:transform .3s;}.sidebar.open{transform:translateX(0);}.form-grid{grid-template-columns:1fr;}.menu-btn{display:block;}}
 .menu-btn{display:none;background:var(--ink);color:#fff;border:none;padding:8px 12px;border-radius:2px;margin-bottom:16px;}
+
+/* RESPONSIVE ADMIN WORKSPACE */
+main{min-width:0;width:calc(100% - 220px);}
+#sidebarBackdrop{display:none;}
+@media(max-width:800px){
+  body{display:block;min-height:100dvh;}
+  main{width:100%;max-width:none;padding:18px 16px 40px;}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:min(285px,84vw);height:100dvh;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);z-index:301;padding:18px 0 calc(24px + env(safe-area-inset-bottom));}
+  .sidebar.open{transform:translateX(0);}
+  #sidebarBackdrop.active{display:block;position:fixed;inset:0;background:rgba(5,10,18,.56);z-index:300;backdrop-filter:blur(2px);}
+  .menu-btn{display:inline-flex;align-items:center;min-height:42px;padding:10px 14px;margin:0 0 12px;cursor:pointer;}
+  .admin-alertbar{position:relative;top:auto;margin:0 -16px 18px;padding:12px 16px;gap:8px;}
+  .admin-alert-btn,.admin-alert-enable{min-height:40px;padding:9px 11px;}
+  .admin-alert-hint{flex:1 0 100%;line-height:1.4;}
+  .form-grid{grid-template-columns:1fr;}
+  .top-row{align-items:flex-start;margin-bottom:20px;}
+  .card{padding:16px;}
+  .stat-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .stat{padding:14px;min-width:0;}
+  .stat b{font-size:1.2rem;overflow-wrap:anywhere;}
+  .table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  table{min-width:640px;}
+  input,select,textarea{font-size:16px;min-height:42px;}
+  .btn{min-height:42px;}
+  #panel-crm iframe{height:760px!important;}
+}
+@media(max-width:520px){
+  main{padding:14px 12px 32px;}
+  .admin-alertbar{margin:0 -12px 16px;padding:10px 12px;}
+  .admin-alert-btn,.admin-alert-enable{font-size:.7rem;flex:1 1 auto;justify-content:center;}
+  .top-row h1,h1{font-size:1.25rem;}
+  .sub{font-size:.78rem;line-height:1.45;}
+  .stat-row{gap:1px;}
+  .stat span{font-size:.54rem;letter-spacing:.5px;}
+  .stat b{font-size:1.08rem;}
+  .card{padding:14px;margin-bottom:12px;}
+  .empty-state{padding:26px 16px;}
+  .note{padding:12px;margin-bottom:16px;}
+  .row-actions{flex-wrap:wrap;}
+  .login-box{padding:26px 22px;}
+  #panel-crm iframe{height:700px!important;}
+}
+@media(min-width:801px){
+  .menu-btn{display:none!important;}
+  #sidebarBackdrop{display:none!important;}
+  main{max-width:none;}
+}
 </style>
 </head>
 <body>
@@ -108,6 +155,7 @@ textarea{resize:vertical;min-height:70px;}
 <div class="login-err" id="loginErr"></div>
 </div>
 </div>
+<div id="sidebarBackdrop" aria-hidden="true"></div>
 <aside class="sidebar" id="sidebar">
 <div class="logo"><img src="logo.png" alt="Samsung Apple Tech Services Uganda" class="logo-img logo-img-admin"><small id="modeIndicator">● Checking backend…</small></div>
 <div class="nav-item active" data-panel="overview">Overview</div>
@@ -134,6 +182,8 @@ textarea{resize:vertical;min-height:70px;}
     <span class="admin-bell">♢</span><span>Requests</span><span class="admin-alert-count" id="adminAlertCount" hidden>0</span>
   </button>
   <button type="button" class="admin-alert-enable" id="enableAdminNotifications">Enable browser alerts</button>
+  <button type="button" class="admin-alert-enable" id="enableBackgroundPush">Enable background push</button>
+  <button type="button" class="admin-alert-btn" id="testBackgroundPush" hidden>Send test</button>
   <span class="admin-alert-hint" id="adminAlertHint">Checking for new bookings and sell requests</span>
 </div>
 <section class="panel active" id="panel-overview">
@@ -406,6 +456,56 @@ const hint=document.getElementById('adminAlertHint');
 if(hint)hint.textContent=unread.length?unread.length+' request'+(unread.length===1?'':'s')+' need your attention':'You are all caught up';
 }
 function markRequestsRead(kind){const ids=getReadRequestIds();allRequestRecords().filter(r=>!kind||r._kind===kind).forEach(r=>ids.add(String(r.id)));saveReadRequestIds(ids);}
+function pushApiBase(){const cfg=window.SATSU_CONFIG||{};return {url:cfg.SUPABASE_URL,key:cfg.SUPABASE_ANON_KEY};}
+async function callAdminPush(action, extra={}){
+const cfg=pushApiBase();
+const token=await SATSU_DB.getAccessToken();
+if(!cfg.url||!cfg.key||!token)throw new Error('Please sign in to the Admin Portal first.');
+const response=await fetch(cfg.url+'/functions/v1/admin-push',{
+method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.key,'Authorization':'Bearer '+token},
+body:JSON.stringify({action,...extra})
+});
+const data=await response.json().catch(()=>({}));
+if(!response.ok)throw new Error(data.error||'Push service request failed');
+return data;
+}
+function pushBase64ToBytes(value){
+const padding='='.repeat((4-value.length%4)%4);
+const base64=(value+padding).replace(/-/g,'+').replace(/_/g,'/');
+const raw=atob(base64);const bytes=new Uint8Array(raw.length);
+for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+return bytes;
+}
+async function enableBackgroundPush(){
+const btn=document.getElementById('enableBackgroundPush');
+if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window)){
+showToast('Background push is not supported in this browser. Try Chrome on Android.');return;
+}
+try{
+btn.disabled=true;btn.textContent='Setting up…';
+if(Notification.permission==='denied')throw new Error('Notifications are blocked in browser settings. Allow them for this website, then try again.');
+const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+if(permission!=='granted')throw new Error('Please allow notifications to receive booking alerts.');
+const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
+await navigator.serviceWorker.ready;
+const {publicKey}=await callAdminPush('vapid');
+let subscription=await registration.pushManager.getSubscription();
+if(!subscription){
+subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushBase64ToBytes(publicKey)});
+}
+await callAdminPush('subscribe',{subscription:subscription.toJSON()});
+btn.textContent='Background push enabled';btn.disabled=false;
+document.getElementById('testBackgroundPush').hidden=false;
+document.getElementById('adminAlertHint').textContent='Background push is active on this device';
+showToast('Background notifications enabled on this device');
+}catch(err){btn.textContent='Enable background push';btn.disabled=false;showToast(err.message||'Could not enable background push');}
+}
+async function sendBackgroundPushTest(){
+const btn=document.getElementById('testBackgroundPush');
+try{btn.disabled=true;const result=await callAdminPush('test');showToast(result.sent?'Test notification sent to '+result.sent+' device(s)': 'No active push subscription found on this device');}
+catch(err){showToast(err.message||'Test notification failed');}
+finally{btn.disabled=false;}
+}
 function playRequestChime(){
 try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C();const now=ctx.currentTime;
 [880,1175].forEach((freq,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=freq;osc.type='sine';gain.gain.setValueAtTime(.0001,now+i*.16);gain.gain.exponentialRampToValueAtTime(.12,now+i*.16+.025);gain.gain.exponentialRampToValueAtTime(.0001,now+i*.16+.22);osc.connect(gain);gain.connect(ctx.destination);osc.start(now+i*.16);osc.stop(now+i*.16+.24);});setTimeout(()=>ctx.close(),800);}catch(e){console.info('Notification sound unavailable until the page is interacted with.',e);}
@@ -429,7 +529,14 @@ adminAppStarted = true;
 try {
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click', ()=>go(item.dataset.panel)));
 document.getElementById('statRow').addEventListener('click', e=>{const card=e.target.closest('[data-go]');if(card)go(card.dataset.go);});
-document.getElementById('menuBtn').addEventListener('click', ()=>document.getElementById('sidebar').classList.toggle('open'));
+const sidebar=document.getElementById('sidebar');
+const backdrop=document.getElementById('sidebarBackdrop');
+const closeSidebar=()=>{sidebar.classList.remove('open');backdrop.classList.remove('active');};
+document.getElementById('menuBtn').addEventListener('click', ()=>{sidebar.classList.toggle('open');backdrop.classList.toggle('active',sidebar.classList.contains('open'));});
+backdrop.addEventListener('click',closeSidebar);
+document.getElementById('enableBackgroundPush').addEventListener('click',enableBackgroundPush);
+document.getElementById('testBackgroundPush').addEventListener('click',sendBackgroundPushTest);
+document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click',closeSidebar));
 document.getElementById('adminAlertBtn').addEventListener('click', ()=>{const first=bookings.some(r=>!getReadRequestIds().has(String(r.id)))?'bookings':'sell';go(first);});
 document.getElementById('enableAdminNotifications').addEventListener('click', enableRequestNotifications);
 
@@ -440,8 +547,11 @@ wireFilePreview('p-image-file','p-image-preview');
 wireMediaLibrary();
 await refreshAll();
 wireForms();
-go('overview');
+const requestedPanel=new URLSearchParams(location.search).get('panel');
+const allowedPanels=['overview','media','services','banners','reviews','blog','bookings','sell','customers','crm'];
+go(allowedPanels.includes(requestedPanel)?requestedPanel:'overview');
 renderRequestAlert();
+if('serviceWorker'in navigator&&'PushManager'in window){navigator.serviceWorker.register('/sw.js',{scope:'/'}).catch(err=>console.warn('Service worker registration failed',err));}
 setInterval(()=>{if(document.visibilityState==='visible')refreshAll().catch(err=>console.warn('Request check failed',err));},30000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshAll().catch(()=>{});});
 } catch (err) {
