@@ -9,6 +9,28 @@ const SB = window.supabase.createClient(
   window.SATSU_CONFIG.SUPABASE_ANON_KEY
 );
 
+// Apply the website Admin visual system to every CRM screen opened inside its embedded workspace.
+if (new URLSearchParams(window.location.search).get("embedded") === "1") {
+  const adminTheme = document.createElement("style");
+  adminTheme.textContent = `
+    body{background:#F3F6FA!important;color:#0B0F14!important;padding:0!important}
+    #crm-nav{display:none!important}
+    .crm-page{max-width:none!important;margin:0!important;padding:22px!important}
+    .crm-h1{color:#0B0F14!important;font-family:Inter,Arial,sans-serif!important}
+    .crm-card,.crm-panel,.table-wrap,.crm-login-card{background:#fff!important;color:#0B0F14!important;border:1px solid rgba(11,15,20,.10)!important;border-radius:0!important;box-shadow:none!important}
+    .crm-card .label{color:#4A5568!important}.crm-card .value{color:#0B0F14!important}
+    .crm-panel h2{color:#0B0F14!important}
+    table{background:#fff!important;color:#0B0F14!important}
+    th{background:#f7f8fa!important;color:#4A5568!important;border-color:rgba(11,15,20,.10)!important}
+    td{color:#0B0F14!important;border-color:rgba(11,15,20,.08)!important}
+    tr:hover td{background:#f7faff!important}
+    input,select,textarea{background:#fff!important;color:#0B0F14!important;border:1px solid rgba(11,15,20,.18)!important;border-radius:2px!important}
+    .crm-card[role="link"]{cursor:pointer}
+    @media(max-width:640px){.crm-page{padding:14px!important}}
+  `;
+  document.head.appendChild(adminTheme);
+}
+
 const fmtUGX = (n) =>
   "UGX " + Math.round(Number(n) || 0).toLocaleString("en-UG");
 
