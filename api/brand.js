@@ -24,6 +24,7 @@ function loadInventory() {
 }
 const BRAND_MAP = {
   "Samsung":[["Samsung","Phone"],["Samsung","TV"]],
+  "Microsoft Surface":[["Microsoft","Laptop"]],
   "Apple":[["Apple","Phone"],["Apple","Laptop"]],
   "MacBook":[["Apple","Laptop"]],
   "Google Pixel":[["Google Pixel","Phone"]],
@@ -38,6 +39,13 @@ module.exports = function handler(req, res) {
   try {
     const query = req.query || {};
     const brand = String(Array.isArray(query.brand) ? query.brand[0] : (query.brand || "Samsung"));
+    if (brand === "MS Surface") {
+      res.statusCode = 301;
+      res.setHeader("Location", "https://samsungappletechservices.site/brand.html?brand=Microsoft%20Surface");
+      res.setHeader("Cache-Control", "public, s-maxage=3600");
+      res.end();
+      return;
+    }
     const allowed = ["Samsung","Apple","Google Pixel","Huawei","Oppo","Vivo","Redmi","Xiaomi","Tecno","Infinix","Nokia","Sony","Motorola","OnePlus","Realme","Honor","Nothing","Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"];
     if (!allowed.includes(brand)) {
       res.statusCode = 404; res.setHeader("X-Robots-Tag","noindex, nofollow");
