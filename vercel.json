@@ -6,6 +6,14 @@
       "dest": "/api/product"
     },
     {
+      "src": "/service\\.html$",
+      "dest": "/api/service"
+    },
+    {
+      "src": "/brand\\.html$",
+      "dest": "/api/brand"
+    },
+    {
       "src": "/admin/?$",
       "dest": "/admin.html"
     },
@@ -16,6 +24,12 @@
   "functions": {
     "api/product.js": {
       "includeFiles": "{product.html,inventory-data.js,inventory.js,product-seo.js}"
+    },
+    "api/service.js": {
+      "includeFiles": "{service.html}"
+    },
+    "api/brand.js": {
+      "includeFiles": "{brand.html,inventory-data.js,inventory.js}"
     }
   }
 }
