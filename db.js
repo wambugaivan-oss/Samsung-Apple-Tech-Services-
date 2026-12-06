@@ -143,11 +143,16 @@
     },
 
     async addBooking(booking){
-      const payload = {...booking, items: JSON.stringify(booking.items||[])};
-      if(CONFIGURED){ const c=await ensureClient(); const {error}=await c.from('bookings').insert(payload); return {error: error?.message||null}; }
+      const payload = {...booking, items: JSON.stringify(booking.items||[]), status:'new'};
+      if(CONFIGURED){
+        const c=await ensureClient();
+        const {data,error}=await c.from('bookings').insert(payload).select('id').single();
+        return {error: error?.message||null, id:data?.id||null};
+      }
       const list = loadLocal().bookings || [];
-      list.unshift({...payload, id:'bk-'+Date.now(), status:'new', created_at:new Date().toISOString()});
-      setLocal('satsu_local_bookings', list); return {error:null};
+      const id='bk-'+Date.now();
+      list.unshift({...payload, id, status:'new', created_at:new Date().toISOString()});
+      setLocal('satsu_local_bookings', list); return {error:null,id};
     },
     async getBookings(){
       if(CONFIGURED){ const c=await ensureClient(); const {data,error}=await c.from('bookings').select('*').order('created_at',{ascending:false});
