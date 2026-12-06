@@ -44,7 +44,15 @@ function notFound(res) {
 module.exports = async function handler(req, res) {
   try {
     const query = req.query || {};
-    const id = String(Array.isArray(query.repair) ? query.repair[0] : (query.repair || "iph-screen"));
+    const rawId = Array.isArray(query.repair) ? query.repair[0] : query.repair;
+    if (!rawId) {
+      res.statusCode = 301;
+      res.setHeader("Location", "https://samsungappletechservices.site/service.html?repair=iph-screen");
+      res.setHeader("Cache-Control", "public, s-maxage=3600");
+      res.end();
+      return;
+    }
+    const id = String(rawId);
     const services = loadServices();
     const base = services[id] ? Object.assign({}, services[id]) : null;
     const db = await loadDbService(id);
@@ -78,6 +86,8 @@ module.exports = async function handler(req, res) {
       " Contact Samsung Apple Tech Services in Kampala to confirm the repair and arrange a booking.";
 
     let html = templateCache;
+    html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
+    html = html.replace(/(<link rel="canonical" id="pageCanonical")/i, '<meta name="robots" content="index, follow, max-image-preview:large">\n$1');
     html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i, "<title id=\"pageTitle\">" + escapeHtml(title) + "</title>");
     html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i, "$1" + escapeHtml(description) + "$2");
     html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i, "$1" + canonical + "$2");

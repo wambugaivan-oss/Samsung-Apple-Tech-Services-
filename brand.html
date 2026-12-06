@@ -169,6 +169,7 @@ const UNIVERSAL_REPAIRS_LAPTOP = [
 {id:"lsoftware",name:"OS Reinstall & Software Repair",cat:"Software",time:"30–90 min",warranty:"7 days",price:{default:50000}},
 {id:"ldiagnostic",name:"Full Diagnostics",cat:"Diagnostics",time:"20–30 min",warranty:"—",price:{default:0}},
 ];
+const SSR = document.documentElement.hasAttribute('data-ssr'); /* server-rendered: keep server SEO tags */
 const params = new URLSearchParams(window.location.search);
 const brand = params.get('brand') || 'Samsung';
 const isLaptop = LAPTOP_BRANDS.includes(brand);
@@ -208,12 +209,12 @@ invItems.push(...items);
 });
 }
 const usingRealData = invItems.length > 0;
-document.getElementById('pageTitle').textContent = `${brand} Repair in Kampala | Samsung Apple Tech Services Uganda`;
-document.getElementById('pageDesc').setAttribute('content', `Professional ${brand} ${deviceWord} repair in Kampala — screen, battery, charging port, water damage & software repair. Same-day service, 30-day warranty.`);
-document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/brand.html?brand=${encodeURIComponent(brand)}`;
+if(!SSR) document.getElementById('pageTitle').textContent = `${brand} Repair in Kampala | Samsung Apple Tech Services Uganda`;
+if(!SSR) document.getElementById('pageDesc').setAttribute('content', `Professional ${brand} ${deviceWord} repair in Kampala — screen, battery, charging port, water damage & software repair. Same-day service, 30-day warranty.`);
+if(!SSR) document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/brand.html?brand=${encodeURIComponent(brand)}`;
 document.getElementById('breadcrumb').innerHTML = `<a href="index.html">Home</a> / <a href="index.html#brands">Brands</a> / ${brand}`;
-document.getElementById('brandTitle').textContent = `${brand} Repair Specialists`;
-document.getElementById('brandDesc').textContent = `Certified ${brand} repair in Kampala — from cracked screens to water damage — backed by a 30-day warranty and same-day turnaround.`;
+if(!SSR) document.getElementById('brandTitle').textContent = `${brand} Repair Specialists`;
+if(!SSR) document.getElementById('brandDesc').textContent = `Certified ${brand} repair in Kampala — from cracked screens to water damage — backed by a 30-day warranty and same-day turnaround.`;
 document.getElementById('brandWaBtn').href = waLink(`Hello, I have a ${brand} ${deviceWord} that needs repair.`);
 document.getElementById('floatWa').href = waLink(`Hello, I have a ${brand} ${deviceWord} that needs repair.`);
 if(window.SATSU_applySlotImage){
@@ -303,7 +304,7 @@ total_price:Number(btn.dataset.bookPrice), notes:"Submitted via brand page: "+br
 }
 document.getElementById('otherBrands').innerHTML = ALL_BRANDS.filter(b=>b!==brand)
 .map(b=>`<a href="brand.html?brand=${encodeURIComponent(b)}">${b}</a>`).join('');
-document.getElementById('brandSchema').textContent = JSON.stringify({
+if(!SSR) document.getElementById('brandSchema').textContent = JSON.stringify({
 "@context":"https://schema.org","@type":"Service",
 "name":`${brand} Repair Services`,"serviceType":`${brand} ${deviceWord} repair`,
 "provider":{"@type":"ElectronicsStore","name":"Samsung Apple Tech Services Uganda","telephone":"+256756922058",

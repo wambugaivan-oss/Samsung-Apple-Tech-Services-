@@ -210,6 +210,7 @@ camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 
 };
 function fmt(n){ return "UGX "+n.toLocaleString(); }
 function waLink(text){ return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`; }
+const SSR = document.documentElement.hasAttribute('data-ssr'); /* server-rendered: keep server SEO tags */
 const params = new URLSearchParams(window.location.search);
 const id = params.get('repair') || 'iph-screen';
 const s = SERVICES[id] || {name:'Repair Service',brand:'All Brands',device:'Confirm exact device model',cat:'Repair Service',
@@ -234,9 +235,9 @@ if(o){
   }
 }
 }catch(e){}
-document.getElementById('pageTitle').textContent = `${s.name} in Kampala | Samsung Apple Tech Services Uganda`;
-document.getElementById('pageDesc').setAttribute('content', `${s.desc} Same-day service in Kampala from ${fmt(s.price)}. ${s.warranty!=='—' ? s.warranty+' warranty.' : ''}`);
-document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/service.html?repair=${id}`;
+if(!SSR) document.getElementById('pageTitle').textContent = `${s.name} in Kampala | Samsung Apple Tech Services Uganda`;
+if(!SSR) document.getElementById('pageDesc').setAttribute('content', `${s.desc} Same-day service in Kampala from ${fmt(s.price)}. ${s.warranty!=='—' ? s.warranty+' warranty.' : ''}`);
+if(!SSR) document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/service.html?repair=${id}`;
 document.getElementById('breadcrumb').innerHTML = `<a href="index.html">Home</a> / <a href="index.html#repairs">Repairs</a> / ${s.cat} / ${s.brand}`;
 document.getElementById('heroIcon').innerHTML = ICONS[s.icon];
 document.getElementById('badgeRow').innerHTML = `<span class="badge">${s.brand}</span><span class="badge warm">${s.cat}</span>`;
@@ -260,7 +261,7 @@ const fallback = Object.entries(SERVICES).filter(([k,v])=>k!==id).slice(0,3);
 const relList = related.length ? related : fallback;
 document.getElementById('relatedGrid').innerHTML = relList.map(([k,v])=>
 `<a class="related-card" href="service.html?repair=${k}"><h4>${v.name}</h4><div class="p">${fmt(v.price)}</div></a>`).join('');
-document.getElementById('serviceSchema').textContent = JSON.stringify({
+if(!SSR) document.getElementById('serviceSchema').textContent = JSON.stringify({
 "@context":"https://schema.org","@type":"Service",
 "name":s.name,"serviceType":s.cat,
 "provider":{"@type":"ElectronicsStore","name":"Samsung Apple Tech Services Uganda","telephone":"+256756922058",

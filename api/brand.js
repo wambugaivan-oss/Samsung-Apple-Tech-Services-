@@ -35,11 +35,42 @@ const BRAND_MAP = {
   "Motorola":[["Motorola","Phone"]],"Asus":[["Asus","Laptop"]],
   "Lenovo":[["Lenovo","Laptop"]],"HP":[["HP","Laptop"]],"Dell":[["Dell","Laptop"]]
 };
+const PHONE_POOL = [
+  {name:"Screen Replacement",time:"30–45 min",warranty:"30 days",price:{Apple:220000,Samsung:190000,def:120000}},
+  {name:"Battery Replacement",time:"20–30 min",warranty:"30 days",price:{Apple:135000,def:65000}},
+  {name:"Charging Port Repair",time:"20–30 min",warranty:"30 days",price:{def:65000}},
+  {name:"Camera Repair",time:"20–30 min",warranty:"30 days",price:{def:110000}},
+  {name:"Back Glass Replacement",time:"20–30 min",warranty:"30 days",price:{def:95000}},
+  {name:"Water Damage Recovery",time:"2–24 hrs",warranty:"14 days",price:{def:95000}},
+  {name:"Software Repair & Unlocking",time:"20–60 min",warranty:"7 days",price:{def:40000}},
+  {name:"Data Recovery",time:"1–3 hrs",warranty:"—",price:{def:75000}},
+  {name:"Full Diagnostics",time:"15–20 min",warranty:"—",price:{def:0}}
+];
+const LAPTOP_POOL = [
+  {name:"Screen Replacement",time:"45–60 min",warranty:"30 days",price:{MacBook:280000,def:190000}},
+  {name:"Battery Replacement",time:"30–45 min",warranty:"30 days",price:{def:130000}},
+  {name:"Keyboard Replacement",time:"45–60 min",warranty:"30 days",price:{def:110000}},
+  {name:"Charging Port / DC Jack Repair",time:"30–45 min",warranty:"30 days",price:{def:90000}},
+  {name:"Data Recovery",time:"1–4 hrs",warranty:"—",price:{def:95000}},
+  {name:"OS Reinstall & Software Repair",time:"30–90 min",warranty:"7 days",price:{def:50000}},
+  {name:"Full Diagnostics",time:"20–30 min",warranty:"—",price:{def:0}}
+];
+function ugx(n) { return n === 0 ? "Free" : "UGX " + Number(n).toLocaleString("en-US"); }
 module.exports = function handler(req, res) {
   try {
     const query = req.query || {};
-    const brand = String(Array.isArray(query.brand) ? query.brand[0] : (query.brand || "Samsung"));
-    if (brand === "MS Surface") {
+    const rawBrand = Array.isArray(query.brand) ? query.brand[0] : query.brand;
+    if (!rawBrand) {
+      res.statusCode = 301;
+      res.setHeader("Location", "https://samsungappletechservices.site/brand.html?brand=Samsung");
+      res.setHeader("Cache-Control", "public, s-maxage=3600");
+      res.end();
+      return;
+    }
+    let brand = String(rawBrand).trim();
+    /* Legacy/variant spellings of Microsoft Surface (e.g. "MS Surface") are redirected; the exact canonical name must NOT match. */
+    const isSurfaceAlias = /^(ms|microsoft)[\s_-]*surface$/i.test(brand) && brand !== "Microsoft Surface";
+    if (isSurfaceAlias) {
       res.statusCode = 301;
       res.setHeader("Location", "https://samsungappletechservices.site/brand.html?brand=Microsoft%20Surface");
       res.setHeader("Cache-Control", "public, s-maxage=3600");
@@ -47,6 +78,14 @@ module.exports = function handler(req, res) {
       return;
     }
     const allowed = ["Samsung","Apple","Google Pixel","Huawei","Oppo","Vivo","Redmi","Xiaomi","Tecno","Infinix","Nokia","Sony","Motorola","OnePlus","Realme","Honor","Nothing","Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"];
+    const exact = allowed.find(function(a) { return a.toLowerCase() === brand.toLowerCase(); });
+    if (exact && exact !== brand) {
+      res.statusCode = 301;
+      res.setHeader("Location", "https://samsungappletechservices.site/brand.html?brand=" + encodeURIComponent(exact));
+      res.setHeader("Cache-Control", "public, s-maxage=3600");
+      res.end();
+      return;
+    }
     if (!allowed.includes(brand)) {
       res.statusCode = 404; res.setHeader("X-Robots-Tag","noindex, nofollow");
       res.end("<!doctype html><title>Brand not found</title><h1>Brand not found</h1>"); return;
@@ -74,6 +113,8 @@ module.exports = function handler(req, res) {
       return '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(record.model) + '</a> <span>(' + count + ' listed repair parts or services)</span></li>';
     }).join("");
     let html = templateCache;
+    html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
+    html = html.replace(/(<link rel="canonical" id="pageCanonical")/i, '<meta name="robots" content="index, follow, max-image-preview:large">\n$1');
     html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i, "<title id=\"pageTitle\">" + escapeHtml(title) + "</title>");
     html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i, "$1" + escapeHtml(description) + "$2");
     html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i, "$1" + canonical + "$2");
@@ -84,6 +125,18 @@ module.exports = function handler(req, res) {
       '<p>Browse model-specific ' + escapeHtml(brand) + ' repair options available in the Samsung Apple Tech Services catalogue. Each model link opens matching parts and services, including screens, batteries and other listed components where recorded. Prices and availability should be confirmed with the team before visiting.</p>' +
       (modelLinks ? '<ul>' + modelLinks + '</ul>' : '<p>Contact the team with your exact ' + escapeHtml(brand) + ' model for a repair assessment and parts enquiry.</p>') + '</section>';
     html = html.replace('</section>\n<div class="container section" id="modelSection"', '</section>\n' + intro + '\n<div class="container section" id="modelSection"');
+    if (!modelRecords.length) {
+      const pool = isLaptop ? LAPTOP_POOL : PHONE_POOL;
+      const cards = pool.map(function(r) {
+        const price = r.price[brand] !== undefined ? r.price[brand] : r.price.def;
+        return '<div class="ticket"><div class="ticket-body"><div class="ticket-cat">' + escapeHtml(brand) + '</div><h3>' + escapeHtml(brand + " " + r.name) + '</h3>' +
+          '<div class="ticket-meta"><span>⏱ ' + escapeHtml(r.time) + '</span><span>🛡 ' + escapeHtml(r.warranty) + '</span></div>' +
+          '<div class="ticket-foot"><div class="ticket-price"><small>Estimated from</small>' + escapeHtml(ugx(price)) + '</div></div></div></div>';
+      }).join("");
+      html = setInner(html, "brandTicketGrid", "div", cards);
+      html = setInner(html, "repairListTitle", "h2", escapeHtml(brand + " Repairs We Offer in Kampala"));
+      html = html.replace(/(<div id="repCount">)[\s\S]*?(<\/div>)/i, "$1" + pool.length + "<span>Repairs offered</span>$2");
+    }
     const schema = {"@context":"https://schema.org","@type":"Service","name":brand+" repair services in Kampala",
       "serviceType":brand+" "+deviceWord+" repair","provider":{"@type":"LocalBusiness","@id":"https://samsungappletechservices.site/#business",
         "name":"Samsung Apple Tech Services Uganda","telephone":"+256756922058",
