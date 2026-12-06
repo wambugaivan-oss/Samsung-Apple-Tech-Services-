@@ -17,6 +17,7 @@
 <script src="site-media.js"></script>
 <script src="inventory-data.js"></script>
 <script src="inventory.js"></script>
+<script src="cart.js"></script>
 <script src="product-seo.js"></script>
 <script src="icons.js"></script>
 <script type="application/ld+json" id="productSchema"></script>
@@ -112,7 +113,7 @@ footer .copy{text-align:center;font-size:.72rem;}
 <header>
 <div class="container nav-row">
 <a href="index.html" class="logo"><img src="logo.png" alt="Samsung Apple Tech Services Uganda" class="logo-img"></a>
-<a href="catalogue.html" class="back-link">← All Products</a>
+<a href="checkout.html" class="back-link">Cart <span data-cart-count>0</span> · Checkout →</a>
 </div>
 </header>
 <div class="container breadcrumb" id="breadcrumb"></div>
@@ -130,6 +131,7 @@ footer .copy{text-align:center;font-size:.72rem;}
 <div class="price-breakdown" id="priceBreakdown"></div>
 <div class="cta-row">
 <a href="#" class="btn btn-copper" id="bookWaBtn">Book on WhatsApp</a>
+<button type="button" class="btn btn-dark" id="addCartBtn" style="display:none">Add to cart</button>
 <a href="tel:+256756922058" class="btn btn-dark">Call Now</a>
 <a href="catalogue.html" class="btn btn-outline">← Back to Catalogue</a>
 </div>
@@ -220,9 +222,11 @@ document.getElementById('priceLabel').textContent = retail ? "Price" : (item.quo
 document.getElementById('statPrice').textContent = item.quoteOnly ? 'Price on request' : fmt(item.partOnlyPrice ? item.price : item.total);
 document.getElementById('priceBreakdown').innerHTML = retail || item.quoteOnly ? '' : (item.partOnlyPrice ? `<span>Battery part: ${fmt(item.price)}</span><span>Installation: Charged separately</span>` : `<span>Part: ${fmt(item.price)}</span><span>Labor: ${fmt(item.labor)}</span>`);
 document.getElementById('bookWaBtn').href = waLink(`Hello, I'd like to book: ${item.part} for ${item.brand} ${item.model}. ${item.quoteOnly ? 'Please confirm price' : (item.partOnlyPrice ? 'Battery part price: '+fmt(item.price)+'; installation separate' : 'Total: '+fmt(item.total))}.`);
-document.getElementById('bookWaBtn').addEventListener('click', ()=>{
-if(!item.quoteOnly && !item.partOnlyPrice) SATSU_DB.addBooking({customer_name:null, customer_phone:null, items:[{name:`${item.part} — ${item.brand} ${item.model}`, price:item.total}], total_price:item.total, notes:"Submitted via product page"});
-});
+if(retail && !item.quoteOnly){
+document.getElementById('bookWaBtn').style.display='none';
+const addBtn=document.getElementById('addCartBtn');addBtn.style.display='inline-flex';
+addBtn.addEventListener('click',()=>{SATSU_CART.add(item);addBtn.textContent='Added to cart ✓';setTimeout(()=>addBtn.textContent='Add to cart',1400);});
+}
 document.getElementById('floatWa').href = waLink(`Hello, I'd like to ask about: ${item.part} for ${item.brand} ${item.model}.`);
 document.getElementById('warrantyNote').innerHTML = retail
 ? `📦 Ready for same-day pickup or delivery within Kampala.`
