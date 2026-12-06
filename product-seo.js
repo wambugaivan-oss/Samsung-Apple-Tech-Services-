@@ -159,6 +159,22 @@
       {
         q:'How do I enquire or book in Kampala?',
         a:'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
+      },
+      {
+        q:'What guarantee or warranty comes with this purchase?',
+        a:'The terms provide a two-week guarantee for genuine product issues reported within that period, subject to inspection. The standard product warranty is three months for qualifying hardware defects under normal use, subject to the receipt and exclusions. The exact coverage for this item is confirmed on the purchase receipt.'
+      },
+      {
+        q:'Can I return this item if I change my mind?',
+        a:'No. Change-of-mind returns or refunds and preference changes are not accepted. Genuine fault claims are assessed under the guarantee and warranty terms; an exchange may be offered or a refund may be considered after inspection. See terms.html#returns-refunds.'
+      },
+      {
+        q:'What is the delivery time and cost?',
+        a:'Kampala and nearby delivery is free where available and may take up to two hours after processing. Outside Kampala, delivery costs extra and generally takes at least one day, or about one and a half days for farther and border areas. Confirm the fee and timing when arranging delivery.'
+      },
+      {
+        q:'Does a repair have a warranty?',
+        a:'Selected completed repairs carry a three-month repair warranty from the completion date, covering the specific part replaced or service performed. Exclusions apply, and the repair receipt is required. This repair warranty is distinct from the product warranty.'
       }
     ];
     return {title,description,intro,faqs,searchTerms:info.terms};
