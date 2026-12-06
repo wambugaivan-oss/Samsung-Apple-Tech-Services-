@@ -125,18 +125,20 @@
     const priceText = isQuote
       ? 'Contact the team for a model-specific price.'
       : (partOnly
-        ? 'Listed battery part price: ' + formatPrice(item.price) + '. Installation is charged separately.'
+        ? 'Battery part price: ' + formatPrice(item.price) + '. Installation is charged separately.'
         : (retail
           ? 'Listed price: ' + amount + '.'
           : 'Listed total price, including fitting: ' + amount + '.'));
     const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
     const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
     const partVariant = part.match(/\(([^)]+)\)$/);
-    const shortPart = partVariant ? cap(part.replace(/\s*\([^)]*\)$/,''),16) + ' (' + partVariant[1] + ')' : cap(part,22);
-    const title = cap(shortPart + ' | ' + brand + ' ' + cap(shortModel,25) + ' | Kampala', 68);
-    const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
-      (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
-      priceText + ' Contact Samsung Apple Tech Services.', 158);
+    const shortPart = partVariant ? cap(part.replace(/\s*\([^)]*\)$/,''),15) + ' (' + partVariant[1] + ')' : cap(part,18);
+    const title = cap(shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,20) + ' | Kampala', 68);
+    const description = cap(retail
+      ? part + ' for ' + device + ' in Kampala, Uganda. ' + priceText + ' Confirm compatibility with Samsung Apple Tech Services.'
+      : device + ' ' + part + ' ' + titleIntent + ' in Kampala, Uganda. ' +
+        (isQuote ? 'Price on request. ' : partOnly ? 'Part ' + formatPrice(item.price) + '; fitting extra. ' : 'Fitted price ' + formatPrice(item.total) + '. ') +
+        'Contact Samsung Apple Tech Services.', 158);
     const intro = retail
       ? part + ' for ' + device + '. ' + priceText + ' Contact the team to confirm compatibility and availability before purchase.'
       : 'Looking for ' + info.terms + ' for ' + device + ' in Kampala? This catalogue page lists the ' + part +
