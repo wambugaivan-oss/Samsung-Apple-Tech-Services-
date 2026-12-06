@@ -18,6 +18,7 @@
 <header><div class="wrap nav"><a class="brand" href="index.html">SAMSUNG APPLE TECH SERVICES</a><a href="catalogue.html">← Continue shopping</a></div></header>
 <main class="wrap page">
 <h1>Your cart & checkout</h1><p class="intro">Review your items, choose delivery or shop collection, and submit your order.</p>
+<div id="previewNotice" class="notice" style="margin:0 0 18px">Preview mode: test orders on this preview site are saved only in this browser and are not sent to the shop.</div>
 <div class="layout">
 <div>
 <section class="panel"><h2>1. Your items</h2><div id="cartItems"></div><div id="emptyCart" class="empty hidden">Your cart is empty. <a href="catalogue.html" style="color:var(--blue);font-weight:700">Browse the catalogue</a>.</div></section>
@@ -44,7 +45,7 @@
 (function(){
 const $=id=>document.getElementById(id),fmt=n=>'UGX '+Number(n||0).toLocaleString('en-UG');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let resolved=[];
+const previewMode=!/(^|\\.)samsungappletechservices\\.site$/i.test(location.hostname);\nif(!previewMode){$('previewNotice').classList.add('hidden');}else{$('submitOrder').textContent='Place preview order (not sent)';}\nlet resolved=[];
 function resolveCart(){resolved=SATSU_CART.get().map(row=>{const item=SATSU_INV.getById(Number(row.id));if(!item||!SATSU_INV.isRetail(item)||item.quoteOnly)return null;const price=Number(item.partOnlyPrice?item.price:item.total)||0;if(price<=0)return null;return{item:item,quantity:Math.min(20,Math.max(1,Number(row.quantity)||1)),unitPrice:price};}).filter(Boolean);}
 function render(){
 resolveCart();
@@ -76,11 +77,18 @@ const total=items.reduce((sum,row)=>sum+row.total,0);
 const notes={checkout:{source:'website_cart_checkout',fulfilment:fulfilment,area:area,address:address,payment:payment,paymentLabel:paymentLabel,customerInstructions:$('orderNotes').value.trim(),priceAndStockCheckRequired:true}};
 $('submitOrder').disabled=true;$('submitOrder').textContent='Submitting order…';
 try{
-const result=await SATSU_DB.addBooking({customer_name:name,customer_phone:phone,items:items,total_price:total,notes:JSON.stringify(notes)});
+let reference='';
+if(previewMode){
+reference='PREVIEW-'+Date.now();
+localStorage.setItem('satsu_checkout_preview_last',JSON.stringify({reference,customer_name:name,customer_phone:phone,items,total_price:total,notes,created_at:new Date().toISOString()}));
+}else{
+const result=await SATSU_DB.addBooking({customer_name:name,customer_phone:phone,items,total_price:total,notes:JSON.stringify(notes)});
 if(result.error)throw new Error(result.error);
+reference=result.id||'Pending';
+}
 SATSU_CART.clear();render();
-$('successBox').innerHTML='<strong>Order request received.</strong><br>Reference: '+esc(result.id||'Pending')+'<br>Our team will call you on '+esc(phone)+' to confirm stock, final delivery or collection arrangements, and payment instructions where needed.';
-$('successBox').style.display='block';$('submitOrder').textContent='Order submitted';$('submitOrder').disabled=true;
+$('successBox').innerHTML=previewMode?'<strong>Preview test completed.</strong><br>Reference: '+esc(reference)+'<br>This test was saved only in this browser. No order was sent to the shop.':'<strong>Order request received.</strong><br>Reference: '+esc(reference)+'<br>Our team will call you on '+esc(phone)+' to confirm stock, final delivery or collection arrangements, and payment instructions where needed.';
+$('successBox').style.display='block';$('submitOrder').textContent=previewMode?'Preview test completed':'Order submitted';$('submitOrder').disabled=true;
 }catch(err){$('formError').textContent='We could not submit your order. Please try again or contact us by phone. '+(err.message||'');$('submitOrder').disabled=false;$('submitOrder').textContent='Place order';}
 });
 updatePaymentChoices();render();
