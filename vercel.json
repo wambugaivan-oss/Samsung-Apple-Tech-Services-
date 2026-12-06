@@ -30,7 +30,7 @@
       "includeFiles": "{product.html,inventory-data.js,inventory.js,product-seo.js}"
     },
     "api/service.js": {
-      "includeFiles": "{service.html,inventory-data.js,inventory.js}"
+      "includeFiles": "{service.html,config.js}"
     },
     "api/brand.js": {
       "includeFiles": "{brand.html,inventory-data.js,inventory.js}"
