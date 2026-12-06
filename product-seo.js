@@ -52,10 +52,22 @@
       answer:'Send the exact model and part name through the booking link so the team can confirm the component and quote.'
     },
     'Buttons / Mechanical': {
-      label:'button or mechanical part replacement',
-      terms:'button replacement and mechanical part repair',
-      question:'Which button or mechanical part is included?',
-      answer:'The listed part name specifies the component. Contact the team if you need help matching it to your device.'
+      label:'mechanical part replacement',
+      terms:'mechanical part replacement and device repair',
+      question:'Which mechanical component is listed?',
+      answer:'The exact part name displayed above identifies the listed component. Contact the team if you need help matching it to your device.'
+    },
+    'Input': {
+      label:'input component replacement',
+      terms:'keyboard, trackpad and input component replacement',
+      question:'Which input component is listed?',
+      answer:'The exact part name displayed above identifies the listed keyboard, trackpad or other input component for this device.'
+    },
+    'Repair Services': {
+      label:'device repair service',
+      terms:'device diagnosis and repair service',
+      question:'How do I arrange this repair service?',
+      answer:'Use the WhatsApp or Call option on this page and describe the device issue. The team can confirm the appropriate service and quote.'
     },
     'Flex Cable': {
       label:'flex cable replacement',
@@ -99,7 +111,7 @@
     const brand = clean(item.brand);
     const model = clean(item.model);
     const part = clean(item.part);
-    const device = [brand,model].filter(Boolean).join(' ');
+    const device = model.toLowerCase().startsWith(brand.toLowerCase()) ? model : [brand,model].filter(Boolean).join(' ');
     const info = categoryCopy[category] || {
       label:clean(category).toLowerCase() + ' service',
       terms:clean(part).toLowerCase() + ' replacement and repair',
@@ -117,8 +129,8 @@
         : (retail
           ? 'Listed price: ' + amount + '.'
           : 'Listed total price, including fitting: ' + amount + '.'));
-    const titleIntent = retail ? 'price' : 'replacement';
-    const title = cap(device + ' ' + part + ' ' + titleIntent + ' in Kampala | Samsung Apple Tech Services', 68);
+    const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
+    const title = cap(part + ' for ' + device + ' ' + titleIntent + ' Kampala | SATS', 68);
     const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
       (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
       priceText + ' Contact Samsung Apple Tech Services.', 158);
