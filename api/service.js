@@ -48,7 +48,7 @@ module.exports = function handler(req, res) {
         const sandbox = {};
         const raw = fs.readFileSync(path.join(root, "inventory-data.js"), "utf8");
         const inventory = fs.readFileSync(path.join(root, "inventory.js"), "utf8");
-        new Function("window", raw + "\\n" + inventory)(sandbox);
+        new Function("window", raw + "\n" + inventory)(sandbox);
         const item = sandbox.SATSU_INV && sandbox.SATSU_INV.all().find(function(row) {
           return row.brand === legacy[0] && row.model === legacy[1] && /screen|display/i.test((row.part || "") + " " + (row.category || ""));
         });
