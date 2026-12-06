@@ -90,7 +90,11 @@ module.exports = function handler(req, res) {
         "serviceType": category,
         "provider": {
           "@type": "LocalBusiness",
+          "@id": "https://samsungappletechservices.site/#business",
           "name": "Samsung Apple Tech Services Uganda",
+          "url": "https://samsungappletechservices.site/",
+          "telephone": "+256756922058",
+          "email": "wambugaivan@gmail.com",
           "address": {
             "@type": "PostalAddress",
             "streetAddress": "Kisa Kyaparamara Building, William Street",
@@ -98,6 +102,7 @@ module.exports = function handler(req, res) {
             "addressCountry": "UG"
           }
         },
+        "termsOfService": "https://samsungappletechservices.site/terms.html",
         "areaServed": {"@type": "City", "name": "Kampala"}
       };
       const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
