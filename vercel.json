@@ -14,6 +14,10 @@
       "dest": "/api/brand"
     },
     {
+      "src": "/blog\\.html$",
+      "dest": "/api/blog"
+    },
+    {
       "src": "/admin/?$",
       "dest": "/admin.html"
     },
@@ -30,6 +34,9 @@
     },
     "api/brand.js": {
       "includeFiles": "{brand.html,inventory-data.js,inventory.js}"
+    },
+    "api/blog.js": {
+      "includeFiles": "{blog.html,config.js}"
     }
   }
 }
