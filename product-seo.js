@@ -133,6 +133,7 @@
     const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'').replace(/^Dell Laptop — /i,'').replace(/^HP Laptop — /i,'');
     const partVariant = part.match(/\((Phone|Tablet|Left or Right|Pair)\)$/i);
     let shortPart = part.replace(/\s*\([^)]*\)$/,'');
+    if(/^Universal\\s+/i.test(shortPart)) shortPart = shortPart.replace(/^Universal\\s+/i,'');
     if(/Taptic Engine/i.test(part)) shortPart = 'Taptic Engine';
     if(/Tempered Glass Screen Protector/i.test(part)) shortPart = 'Tempered Glass';
     if(/Data transfer and recovery assessment/i.test(part)) shortPart = 'Data transfer';
