@@ -216,7 +216,7 @@ document.getElementById('productDesc').textContent = retail
 : (item.quoteOnly ? `Professional ${cat.toLowerCase()} replacement for the ${item.brand} ${item.model}. Contact us to confirm the exact part, availability and fitting price.` : (item.partOnlyPrice ? `Battery part for the ${item.brand} ${item.model}. The displayed price is for the battery only; installation is charged separately.` : `Professional ${cat.toLowerCase()} replacement for the ${item.brand} ${item.model}. Price includes the part and our standard fitting labor, with the device tested before handover.`));
 SATSU_PRODUCT_SEO.render(item, cat, retail, fmt);
 document.getElementById('statGrid').innerHTML = retail
-? `<div class="stat"><span>Type</span><b>Retail Item</b></div><div class="stat"><span>Compatibility</span><b>${item.model}</b></div><div class="stat"><span>Availability</span><b>In Stock</b></div>`
+? `<div class="stat"><span>Type</span><b>Retail Item</b></div><div class="stat"><span>Compatibility</span><b>${item.model}</b></div><div class="stat"><span>Availability</span><b>Confirm with shop</b></div>`
 : `<div class="stat"><span>Repair Time</span><b>${item.duration}</b></div><div class="stat"><span>Device Type</span><b>${item.type}</b></div><div class="stat"><span>Category</span><b>${cat}</b></div>`;
 document.getElementById('priceLabel').textContent = retail ? "Price" : (item.quoteOnly ? "Price on request" : (item.partOnlyPrice ? "Battery part price (installation separate)" : "Total price (part + labor)"));
 document.getElementById('statPrice').textContent = item.quoteOnly ? 'Price on request' : fmt(item.partOnlyPrice ? item.price : item.total);
@@ -234,7 +234,7 @@ SATSU_DB.addBooking({customer_name:null,customer_phone:null,items:[{name:item.pa
 document.getElementById('floatWa').href = waLink(`Hello, I'd like to ask about: ${item.part} for ${item.brand} ${item.model}.`);
 document.getElementById('warrantyNote').innerHTML = retail
 ? `📦 Ready for same-day pickup or delivery within Kampala.`
-: `🛡 All fitted repairs come with our standard 30-day warranty against the same fault recurring.`;
+: `🛡 Selected completed repairs carry a three-month limited repair warranty for qualifying faults in the specific part or work performed. Inspection and exclusions apply.`;
 /* Related: other parts for the same brand+model */
 const sameModel = SATSU_INV.all().filter(i=>i.id!==id && i.brand===item.brand && i.model===item.model).slice(0,8);
 document.getElementById('relatedModelTitle').textContent = `Other repairs for the ${item.brand} ${item.model}`;
