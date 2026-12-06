@@ -45,7 +45,9 @@
 (function(){
 const $=id=>document.getElementById(id),fmt=n=>'UGX '+Number(n||0).toLocaleString('en-UG');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const previewMode=!/(^|\\.)samsungappletechservices\\.site$/i.test(location.hostname);\nif(!previewMode){$('previewNotice').classList.add('hidden');}else{$('submitOrder').textContent='Place preview order (not sent)';}\nlet resolved=[];
+const previewMode=!/(^|\.)samsungappletechservices\.site$/i.test(location.hostname);
+if(!previewMode){$('previewNotice').classList.add('hidden');}else{$('submitOrder').textContent='Place preview order (not sent)';}
+let resolved=[];
 function resolveCart(){resolved=SATSU_CART.get().map(row=>{const item=SATSU_INV.getById(Number(row.id));if(!item||!SATSU_INV.isRetail(item)||item.quoteOnly)return null;const price=Number(item.partOnlyPrice?item.price:item.total)||0;if(price<=0)return null;return{item:item,quantity:Math.min(20,Math.max(1,Number(row.quantity)||1)),unitPrice:price};}).filter(Boolean);}
 function render(){
 resolveCart();
