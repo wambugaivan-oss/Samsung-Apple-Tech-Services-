@@ -29,8 +29,8 @@ function escapeHtml(value) {
 }
 
 function setInner(html, id, tag, value) {
-  const pattern = new RegExp("(<" + tag + "\\b[^>]*\\bid=[\\"']" + id +
-    "[\\"'][^>]*>)[\\s\\S]*?(<\\/" + tag + "\\s*>)", "i");
+  const pattern = new RegExp("(<" + tag + "[^>]*id=\"" + id +
+    "\"[^>]*>)[\\s\\S]*?(</" + tag + ">)", "i");
   return html.replace(pattern, function(_, open, close) {
     return open + value + close;
   });
