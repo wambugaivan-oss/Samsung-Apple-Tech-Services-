@@ -143,11 +143,16 @@
     },
 
     async addBooking(booking){
-      const payload = {...booking, items: JSON.stringify(booking.items||[])};
-      if(CONFIGURED){ const c=await ensureClient(); const {error}=await c.from('bookings').insert(payload); return {error: error?.message||null}; }
+      const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const r=Math.random()*16|0; return (ch==='x'?r:(r&3|8)).toString(16); });
+      const payload = {...booking, id, items: JSON.stringify(booking.items||[]), status:'new'};
+      if(CONFIGURED){
+        const c=await ensureClient();
+        const {error}=await c.from('bookings').insert(payload);
+        return {error: error?.message||null, id:error?null:id};
+      }
       const list = loadLocal().bookings || [];
-      list.unshift({...payload, id:'bk-'+Date.now(), status:'new', created_at:new Date().toISOString()});
-      setLocal('satsu_local_bookings', list); return {error:null};
+      list.unshift({...payload, status:'new', created_at:new Date().toISOString()});
+      setLocal('satsu_local_bookings', list); return {error:null,id};
     },
     async getBookings(){
       if(CONFIGURED){ const c=await ensureClient(); const {data,error}=await c.from('bookings').select('*').order('created_at',{ascending:false});

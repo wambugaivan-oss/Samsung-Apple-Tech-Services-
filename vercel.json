@@ -1,12 +1,21 @@
 {
-  "rewrites": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
     {
-      "source": "/admin",
-      "destination": "/admin.html"
+      "src": "/product\\.html$",
+      "dest": "/api/product"
     },
     {
-      "source": "/admin/",
-      "destination": "/admin.html"
+      "src": "/admin/?$",
+      "dest": "/admin.html"
+    },
+    {
+      "handle": "filesystem"
     }
-  ]
+  ],
+  "functions": {
+    "api/product.js": {
+      "includeFiles": "{product.html,inventory-data.js,inventory.js,product-seo.js}"
+    }
+  }
 }

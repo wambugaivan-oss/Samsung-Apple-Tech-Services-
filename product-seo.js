@@ -125,18 +125,25 @@
     const priceText = isQuote
       ? 'Contact the team for a model-specific price.'
       : (partOnly
-        ? 'Listed battery part price: ' + formatPrice(item.price) + '. Installation is charged separately.'
+        ? 'Battery part price: ' + formatPrice(item.price) + '. Installation is charged separately.'
         : (retail
           ? 'Listed price: ' + amount + '.'
           : 'Listed total price, including fitting: ' + amount + '.'));
     const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
-    const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
-    const partVariant = part.match(/\(([^)]+)\)$/);
-    const shortPart = partVariant ? cap(part.replace(/\s*\([^)]*\)$/,''),16) + ' (' + partVariant[1] + ')' : cap(part,22);
-    const title = cap(shortPart + ' | ' + brand + ' ' + cap(shortModel,25) + ' | Kampala', 68);
-    const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
-      (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
-      priceText + ' Contact Samsung Apple Tech Services.', 158);
+    const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'').replace(/^Dell Laptop — /i,'').replace(/^HP Laptop — /i,'');
+    const partVariant = part.match(/\((Phone|Tablet|Left or Right|Pair)\)$/i);
+    let shortPart = part.replace(/\s*\([^)]*\)$/,'');
+    if(/Taptic Engine/i.test(part)) shortPart = 'Taptic Engine';
+    if(/Tempered Glass Screen Protector/i.test(part)) shortPart = 'Tempered Glass';
+    if(/Data transfer and recovery assessment/i.test(part)) shortPart = 'Data transfer';
+    if(/^Controller (Shell|Battery)$/i.test(part)) shortPart = part.replace(/^Controller /i,'');
+    shortPart = partVariant ? cap(shortPart, /Tempered Glass/i.test(part) ? 15 : 12) + ' (' + partVariant[1] + ')' : cap(shortPart,14);
+    const title = cap(shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,20) + ' | Kampala', 68);
+    const description = cap(retail
+      ? part + ' for ' + device + ' in Kampala, Uganda. ' + priceText + ' Confirm compatibility before purchase.'
+      : device + ' ' + part + ' ' + titleIntent + ' in Kampala, Uganda. ' +
+        (isQuote ? 'Price on request. ' : partOnly ? 'Part ' + formatPrice(item.price) + '; fitting extra. ' : 'Fitted price ' + formatPrice(item.total) + '. ') +
+        'Contact Samsung Apple Tech Services.', 158);
     const intro = retail
       ? part + ' for ' + device + '. ' + priceText + ' Contact the team to confirm compatibility and availability before purchase.'
       : 'Looking for ' + info.terms + ' for ' + device + ' in Kampala? This catalogue page lists the ' + part +
@@ -152,7 +159,29 @@
       {
         q:'How do I enquire or book in Kampala?',
         a:'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
-      }
+      },
+      {
+        q:'What guarantee or warranty comes with this purchase?',
+        a: category === 'Screen'
+          ? 'Screen-only purchases must be tested and reported within 48 hours. Screens installed by our technicians must be checked and any suspected fault reported within seven days of repair completion. General products have the guarantee or warranty stated on the receipt. Inspection and exclusions apply.'
+          : 'The terms provide a two-week guarantee for genuine product issues reported within that period, subject to inspection. The standard product warranty is three months for qualifying hardware defects under normal use, subject to the receipt and exclusions. The exact coverage for this item is confirmed on the purchase receipt.'
+      },
+      {
+        q:'Can I return this item if I change my mind?',
+        a:'No. Change-of-mind returns or refunds and preference changes are not accepted. Genuine fault claims are assessed under the guarantee and warranty terms; an exchange may be offered or a refund may be considered after inspection. See terms.html#returns-refunds.'
+      },
+      {
+        q:'What is the delivery time and cost?',
+        a:'Kampala and nearby delivery is free where available and may take up to two hours after processing. Outside Kampala, delivery costs extra and generally takes at least one day, or about one and a half days for farther and border areas. Confirm the fee and timing when arranging delivery.'
+      },
+      {
+        q:'Does a repair have a warranty?',
+        a:'Selected completed repairs, including qualifying screen replacements, carry a three-month repair warranty from completion, covering the specific part replaced or work performed. For installed screens, report initial screen or fitting concerns within seven days for prompt checking; this does not shorten the three-month warranty. A later fault within the three-month period may still qualify if inspection confirms it relates to our screen or fitting work and is not excluded customer-caused damage. The warranty does not cover the whole phone.'
+      },
+      ...(category === 'Screen' ? [{
+        q:'What if the replacement screen is faulty?',
+        a:'If you buy the screen without installation, contact us within 48 hours of receiving it and arrange its return for inspection. If our technicians install it, report initial screen or fitting concerns within seven days of repair completion; customers far from Kampala may be allowed up to 14 days to return the phone if they reported the issue within those first seven days. The seven-day check-in period does not shorten the separate three-month repair warranty for qualifying faults in the specific screen or fitting work we performed. Inspection is required, and customer-caused damage such as falls, impact, cracks, pressure, liquid or third-party repair is excluded. A refund may be considered only where our responsibility is confirmed.'
+      }] : []),
     ];
     return {title,description,intro,faqs,searchTerms:info.terms};
   }
@@ -165,6 +194,8 @@
     if(desc) desc.setAttribute('content',data.description);
     const intro = document.getElementById('seoIntro');
     if(intro) intro.textContent = data.intro;
+    const productDesc = document.getElementById('productDesc');
+    if(productDesc) productDesc.textContent = data.intro;
     const list = document.getElementById('seoFaqList');
     if(list){
       list.replaceChildren();

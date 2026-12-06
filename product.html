@@ -17,9 +17,32 @@
 <script src="site-media.js"></script>
 <script src="inventory-data.js"></script>
 <script src="inventory.js"></script>
+<script src="cart.js"></script>
 <script src="product-seo.js"></script>
 <script src="icons.js"></script>
 <script type="application/ld+json" id="productSchema"></script>
+<script type="application/ld+json" id="businessPolicySchema">
+{
+  "@context":"https://schema.org",
+  "@type":"LocalBusiness",
+  "@id":"https://samsungappletechservices.site/#business",
+  "name":"Samsung Apple Tech Services Uganda",
+  "url":"https://samsungappletechservices.site/",
+  "telephone":"+256756922058",
+  "email":"wambugaivan@gmail.com",
+  "address":{
+    "@type":"PostalAddress",
+    "streetAddress":"Kisa Kyaparamara Building, William Street",
+    "addressLocality":"Kampala",
+    "addressCountry":"UG"
+  },
+  "hasMerchantReturnPolicy":{
+    "@type":"MerchantReturnPolicy",
+    "applicableCountry":"UG",
+    "merchantReturnLink":"https://samsungappletechservices.site/terms.html#returns-refunds"
+  }
+}
+</script>
 <style>
 :root{--ink:#0B0F14;--porcelain:#F3F6FA;--paper:#FFFFFF;--signal:#0A7D65;--signal-dim:#0B7F68;--copper:#0B57D0;--copper-2:#083F9C;--steel:#4A5568;--line:rgba(11,15,20,.10);
 --font-display:'Sora',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;}
@@ -64,7 +87,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,3vw,2.
 .warranty-note{margin-top:14px;font-size:.76rem;color:var(--steel);display:flex;gap:8px;align-items:flex-start;}
 .section{padding:36px 0;border-top:1px solid var(--line);}
 .section h2{font-family:var(--font-display);font-weight:800;font-size:1.15rem;margin-bottom:16px;letter-spacing:-.5px;}.seo-content{padding:30px 0;border-top:1px solid var(--line);}.seo-content h2{font-family:var(--font-display);font-size:1.15rem;margin-bottom:10px;}.seo-content>p{font-size:.9rem;color:var(--steel);line-height:1.8;max-width:850px;}.seo-faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px;}.seo-faq article{background:var(--paper);border:1px solid var(--line);padding:16px;}.seo-faq h3{font-family:var(--font-display);font-size:.82rem;margin-bottom:8px;}.seo-faq p{font-size:.78rem;color:var(--steel);line-height:1.7;}
-.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.policy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:18px}.policy-card{background:var(--paper);border:1px solid var(--line);padding:16px}.policy-card h3{font-family:var(--font-display);font-size:.88rem;margin-bottom:8px}.policy-card p{font-size:.78rem;color:var(--steel);line-height:1.75}.policy-card a{display:inline-block;margin-top:10px;color:var(--copper);font-size:.74rem;font-weight:700;text-decoration:underline}.policy-note{font-size:.76rem;color:var(--steel);line-height:1.7;margin-top:14px;max-width:900px}.related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
 .related-card{background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;transition:box-shadow .2s;}
 .related-card:hover{box-shadow:0 10px 26px rgba(11,15,20,.08);}
 .related-media{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;}
@@ -90,7 +113,7 @@ footer .copy{text-align:center;font-size:.72rem;}
 <header>
 <div class="container nav-row">
 <a href="index.html" class="logo"><img src="logo.png" alt="Samsung Apple Tech Services Uganda" class="logo-img"></a>
-<a href="catalogue.html" class="back-link">← All Products</a>
+<a href="checkout.html" class="back-link">Cart <span data-cart-count>0</span> · Checkout →</a>
 </div>
 </header>
 <div class="container breadcrumb" id="breadcrumb"></div>
@@ -108,6 +131,7 @@ footer .copy{text-align:center;font-size:.72rem;}
 <div class="price-breakdown" id="priceBreakdown"></div>
 <div class="cta-row">
 <a href="#" class="btn btn-copper" id="bookWaBtn">Book on WhatsApp</a>
+<button type="button" class="btn btn-dark" id="addCartBtn" style="display:none">Add to cart</button>
 <a href="tel:+256756922058" class="btn btn-dark">Call Now</a>
 <a href="catalogue.html" class="btn btn-outline">← Back to Catalogue</a>
 </div>
@@ -116,6 +140,22 @@ footer .copy{text-align:center;font-size:.72rem;}
 </div>
 </div>
 <section class="container seo-content" aria-labelledby="seoSectionTitle"><h2 id="seoSectionTitle">Service and pricing information</h2><p id="seoIntro"></p><div class="seo-faq" id="seoFaqList"></div></section>
+
+<section class="container section" id="customerPolicies" aria-labelledby="customerPoliciesTitle">
+<h2 id="customerPoliciesTitle">Warranty, returns and delivery information</h2>
+<p class="desc" style="margin:0 0 18px;max-width:900px">The following customer terms apply to purchases and services from Samsung Apple Tech Services Uganda. The exact coverage depends on whether you are buying a product, booking a repair, or purchasing a used device. Please read the full <a href="terms.html" style="color:var(--copper);font-weight:700;text-decoration:underline">Terms &amp; Conditions</a> before ordering.</p>
+<div class="policy-grid">
+<article class="policy-card"><h3>2-week product guarantee</h3><p>Report a genuine product issue affecting normal use within two weeks of purchase. The item is inspected first. Depending on the fault, condition and stock, an exchange may be offered; a refund may be considered after assessment. Costs already incurred, such as delivery, installation and accessories, may be excluded.</p><a href="terms.html#guarantee">Read guarantee conditions</a></article>
+<article class="policy-card"><h3>3-month product warranty</h3><p>Products carry the warranty stated on the receipt; the standard period is three months from purchase for manufacturing or internal hardware faults under normal use. A valid receipt is required. Exclusions include cracked or broken screens, physical or drop damage, liquid damage, charging-port damage caused by misuse, unauthorised software changes, viruses or customer-installed apps, repairs by another technician, and loss of data or personal information. Sealed products are also subject to manufacturer terms.</p><a href="terms.html#warranty">Read product warranty terms</a></article>
+<article class="policy-card"><h3>3-month repair warranty</h3><p>Selected completed repairs carry a three-month warranty from the repair completion date, covering only the specific part replaced or service performed. It excludes physical damage after repair, impact-cracked screens, water damage, misuse or accidental damage, work attempted by another technician, and software problems unrelated to the repair. Keep the repair receipt.</p><a href="terms.html#repair-warranty">Read repair warranty terms</a></article>
+<article class="policy-card"><h3>Replacement screen fault policy</h3><p>Screen-only purchases: report a suspected fault within 48 hours of receiving the screen. Screens installed by our technicians: report a suspected fault within seven days of repair completion. Customers far away may have up to 14 days from the repair date to return the phone, provided they reported the issue within the first seven days. Confirmed supply or fitting faults may qualify for replacement or a refund. Customer-caused damage, including falls, cracks, impact or liquid damage, is excluded. Exceptional goodwill support for long-standing customers is discretionary.</p><a href="terms.html#returns-refunds">Read screen return and fault conditions</a></article>
+<article class="policy-card"><h3>Returns, exchanges and refunds</h3><p>Change-of-mind, preference changes, failure to read specifications and damage caused after purchase are not refundable. Fault claims are inspected under the guarantee and warranty terms; an exchange may be offered or a refund may be considered, but neither is automatic. Bring the original receipt and, where applicable, original accessories and packaging. Customer-damaged items, broken screens, water-damaged devices, devices with removed security features, items repaired by another technician, missing accessories and claims without a receipt are not eligible for return.</p><a href="terms.html#returns-refunds">Read returns and refund policy</a></article>
+<article class="policy-card"><h3>Delivery in Uganda</h3><p>Kampala and nearby delivery is free where available and subject to location and delivery conditions; it may take up to two hours after order processing. Outside Kampala, delivery costs extra; nearer destinations generally take at least one day and farther or border areas about one and a half days. Timing and fees are confirmed when arranging delivery.</p><a href="terms.html#delivery">Read delivery policy</a></article>
+<article class="policy-card"><h3>Used-device condition</h3><p>Where a listing is for a used device, cosmetic condition and battery performance can vary by grade and age. The condition is explained before purchase, and customers are encouraged to inspect and test the device before accepting it. Used-device grades and checks are described in the full terms.</p><a href="terms.html#used-condition">Read used-device condition guide</a></article>
+</div>
+<p class="policy-note">For delivery outside Kampala, payment is required upfront through approved payment channels before dispatch. Optional transit insurance costs UGX 100,000 for products above UGX 700,000 and UGX 80,000 for products below UGX 700,000. If insurance is purchased, approved losses in transit are handled under the policy. Without insurance, the customer accepts transit risks; the business can assist with carrier follow-up, but compensation is not guaranteed.</p>
+</section>
+
 <div class="container section" id="relatedModelSection">
 <h2 id="relatedModelTitle">Other repairs for this device</h2>
 <div class="related-grid" id="relatedModelGrid"></div>
@@ -182,9 +222,15 @@ document.getElementById('priceLabel').textContent = retail ? "Price" : (item.quo
 document.getElementById('statPrice').textContent = item.quoteOnly ? 'Price on request' : fmt(item.partOnlyPrice ? item.price : item.total);
 document.getElementById('priceBreakdown').innerHTML = retail || item.quoteOnly ? '' : (item.partOnlyPrice ? `<span>Battery part: ${fmt(item.price)}</span><span>Installation: Charged separately</span>` : `<span>Part: ${fmt(item.price)}</span><span>Labor: ${fmt(item.labor)}</span>`);
 document.getElementById('bookWaBtn').href = waLink(`Hello, I'd like to book: ${item.part} for ${item.brand} ${item.model}. ${item.quoteOnly ? 'Please confirm price' : (item.partOnlyPrice ? 'Battery part price: '+fmt(item.price)+'; installation separate' : 'Total: '+fmt(item.total))}.`);
-document.getElementById('bookWaBtn').addEventListener('click', ()=>{
-if(!item.quoteOnly && !item.partOnlyPrice) SATSU_DB.addBooking({customer_name:null, customer_phone:null, items:[{name:`${item.part} — ${item.brand} ${item.model}`, price:item.total}], total_price:item.total, notes:"Submitted via product page"});
+if(retail && !item.quoteOnly){
+document.getElementById('bookWaBtn').style.display='none';
+const addBtn=document.getElementById('addCartBtn');addBtn.style.display='inline-flex';
+addBtn.addEventListener('click',()=>{SATSU_CART.add(item);addBtn.textContent='Added to cart ✓';setTimeout(()=>addBtn.textContent='Add to cart',1400);});
+} else if(!retail && !item.quoteOnly && !item.partOnlyPrice){
+document.getElementById('bookWaBtn').addEventListener('click',()=>{
+SATSU_DB.addBooking({customer_name:null,customer_phone:null,items:[{name:item.part+' — '+item.brand+' '+item.model,price:item.total}],total_price:item.total,notes:'Repair booking enquiry submitted via product page'});
 });
+}
 document.getElementById('floatWa').href = waLink(`Hello, I'd like to ask about: ${item.part} for ${item.brand} ${item.model}.`);
 document.getElementById('warrantyNote').innerHTML = retail
 ? `📦 Ready for same-day pickup or delivery within Kampala.`
