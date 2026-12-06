@@ -145,17 +145,50 @@
       : device + ' ' + part + ' ' + titleIntent + ' in Kampala, Uganda. ' +
         (isQuote ? 'Price on request. ' : partOnly ? 'Part ' + formatPrice(item.price) + '; fitting extra. ' : 'Fitted price ' + formatPrice(item.total) + '. ') +
         'Contact Samsung Apple Tech Services.', 158);
+    const durationText = !retail && item.duration && !/price on request|installation quoted separately|no labor/i.test(item.duration)
+      ? 'The catalogue lists an estimated service time of ' + item.duration + '; confirm timing when booking.'
+      : (!retail && /installation quoted separately/i.test(item.duration || '')
+        ? 'The catalogue states that installation is quoted separately; ask the team to confirm the fitting time.'
+        : (!retail && /price on request/i.test(item.duration || '')
+          ? 'The service timing will need to be confirmed when requesting a quote.'
+          : ''));
+    const priceDetail = isQuote
+      ? 'There is no fixed amount displayed for this entry; request a current quote for this exact model and part.'
+      : (partOnly
+        ? 'The recorded part price is ' + formatPrice(item.price) + '; installation is charged separately.'
+        : (retail
+          ? 'The recorded item price is ' + amount + '.'
+          : 'The recorded total is ' + formatPrice(item.total) + ', comprising the part at ' + formatPrice(item.price) +
+            (item.labor != null ? ' and labour at ' + formatPrice(item.labor) + '.' : '.')));
+    const exactListing = 'This catalogue record is specifically for ' + part + ' on ' + device + ' (' + item.type +
+      '). The item is grouped under ' + category + '. It should not be treated as a compatibility listing for a different model.';
     const intro = retail
-      ? part + ' for ' + device + '. ' + priceText + ' Contact the team to confirm compatibility and availability before purchase.'
-      : 'Looking for ' + info.terms + ' for ' + device + ' in Kampala? This catalogue page lists the ' + part +
-        ' for this exact model. ' + priceText + ' Contact Samsung Apple Tech Services to confirm the part and arrange the next step.';
+      ? exactListing + ' ' + priceDetail + ' Confirm compatibility and availability with the team before purchase.'
+      : exactListing + ' ' + priceDetail + (durationText ? ' ' + durationText : '') +
+        ' Contact Samsung Apple Tech Services to confirm the component and arrange the next step in Kampala.';
     const faqs = [
       {
         q: 'What is the ' + device + ' ' + part + ' price?',
         a: isQuote ? 'The price is not listed yet. Contact the team for a current quote for this exact model and part.' :
           (partOnly ? 'The listed part price is ' + formatPrice(item.price) + '. Installation is charged separately.' :
-            'The listed ' + (retail ? 'item price' : 'total price') + ' is ' + amount + '. Confirm current availability with the team.')
+            (retail ? 'The listed item price is ' + amount + '.' :
+              'The listed total is ' + formatPrice(item.total) + ', including the part at ' + formatPrice(item.price) +
+              (item.labor != null ? ' and labour at ' + formatPrice(item.labor) + '.' : '.')) +
+              ' Confirm current availability with the team.')
       },
+      {
+        q: 'Which exact device and component does this page cover?',
+        a: 'This listing is recorded for ' + device + ' (' + item.type + ') and the specific component "' + part +
+          '". It is not a general fitment claim for other models; ask the team to confirm compatibility before booking.'
+      },
+      {
+        q: 'How is the listed price for this entry calculated?',
+        a: priceDetail
+      },
+      ...(!retail ? [{
+        q: 'What service time is listed for this ' + part.toLowerCase() + ' on ' + device + '?',
+        a: durationText || 'The team will confirm the service timing after reviewing the exact model, component and availability.'
+      }] : []),
       {q:info.question,a:info.answer},
       {
         q:'How do I enquire or book in Kampala?',
