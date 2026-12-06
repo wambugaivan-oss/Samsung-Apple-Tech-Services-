@@ -226,6 +226,10 @@ if(retail && !item.quoteOnly){
 document.getElementById('bookWaBtn').style.display='none';
 const addBtn=document.getElementById('addCartBtn');addBtn.style.display='inline-flex';
 addBtn.addEventListener('click',()=>{SATSU_CART.add(item);addBtn.textContent='Added to cart ✓';setTimeout(()=>addBtn.textContent='Add to cart',1400);});
+} else if(!retail && !item.quoteOnly && !item.partOnlyPrice){
+document.getElementById('bookWaBtn').addEventListener('click',()=>{
+SATSU_DB.addBooking({customer_name:null,customer_phone:null,items:[{name:item.part+' — '+item.brand+' '+item.model,price:item.total}],total_price:item.total,notes:'Repair booking enquiry submitted via product page'});
+});
 }
 document.getElementById('floatWa').href = waLink(`Hello, I'd like to ask about: ${item.part} for ${item.brand} ${item.model}.`);
 document.getElementById('warrantyNote').innerHTML = retail
