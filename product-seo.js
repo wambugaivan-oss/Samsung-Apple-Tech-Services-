@@ -176,11 +176,11 @@
       },
       {
         q:'Does a repair have a warranty?',
-        a:'Selected completed repairs carry a three-month repair warranty from the completion date, covering the specific part replaced or service performed. Exclusions apply, and the repair receipt is required. This repair warranty is distinct from the screen-specific seven-day fault-check period.'
+        a:'Selected completed repairs, including qualifying screen replacements, carry a three-month repair warranty from completion, covering the specific part replaced or work performed. For installed screens, report initial screen or fitting concerns within seven days for prompt checking; this does not shorten the three-month warranty. A later fault within the three-month period may still qualify if inspection confirms it relates to our screen or fitting work and is not excluded customer-caused damage. The warranty does not cover the whole phone.'
       },
       ...(category === 'Screen' ? [{
         q:'What if the replacement screen is faulty?',
-        a:'If you buy the screen without installation, contact us within 48 hours of receiving it and arrange its return for inspection. If our technicians install it, report a suspected fault within seven days of repair completion. Customers far from Kampala may be allowed up to 14 days from the repair date to get the phone back to us, provided they reported the issue within the first seven days. Confirmed faults attributable to our supply or fitting may be replaced or, where appropriate, refunded. Customer-caused damage such as a fall, impact, cracks or liquid damage is excluded.'
+        a:'If you buy the screen without installation, contact us within 48 hours of receiving it and arrange its return for inspection. If our technicians install it, report initial screen or fitting concerns within seven days of repair completion; customers far from Kampala may be allowed up to 14 days to return the phone if they reported the issue within those first seven days. The seven-day check-in period does not shorten the separate three-month repair warranty for qualifying faults in the specific screen or fitting work we performed. Inspection is required, and customer-caused damage such as falls, impact, cracks, pressure, liquid or third-party repair is excluded. A refund may be considered only where our responsibility is confirmed.'
       }] : []),
     ];
     return {title,description,intro,faqs,searchTerms:info.terms};
