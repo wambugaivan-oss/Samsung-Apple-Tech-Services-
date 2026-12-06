@@ -111,36 +111,57 @@ module.exports = function handler(req, res) {
       : "Selected completed repairs carry a three-month limited repair warranty for qualifying faults in the specific part or work performed. Inspection and exclusions apply.";
     html = setInner(html, "warrantyNote", "div", escapeHtml(warrantyText));
 
-    if (!retail) {
-      const structuredData = {
+    const business = {
+      "@type": "LocalBusiness",
+      "@id": "https://samsungappletechservices.site/#business",
+      "name": "Samsung Apple Tech Services Uganda",
+      "url": "https://samsungappletechservices.site/",
+      "telephone": "+256756922058",
+      "email": "wambugaivan@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Kisa Kyaparamara Building, William Street",
+        "addressLocality": "Kampala",
+        "addressCountry": "UG"
+      }
+    };
+    let structuredData;
+    if (retail) {
+      structuredData = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": item.part + " — " + device,
+        "description": seo.description,
+        "sku": String(item.id),
+        "brand": { "@type": "Brand", "name": item.brand },
+        "category:": category,
+        "offers": (!item.quoteOnly && Number(item.total) > 0) ? {
+          "@type": "Offer",
+          "url": canonical,
+          "priceCurrency": "UGX",
+          "price": String(Number(item.total)),
+          "seller": business
+        } : undefined
+      };
+      delete structuredData["category:"];
+      if (!structuredData.offers) delete structuredData.offers;
+    } else {
+      structuredData = {
         "@context": "https://schema.org",
         "@type": "Service",
         "name": item.part + " — " + device,
         "description": seo.description,
         "serviceType": category,
-        "provider": {
-          "@type": "LocalBusiness",
-          "@id": "https://samsungappletechservices.site/#business",
-          "name": "Samsung Apple Tech Services Uganda",
-          "url": "https://samsungappletechservices.site/",
-          "telephone": "+256756922058",
-          "email": "wambugaivan@gmail.com",
-          "address": {
-            "@type": "PostalAddress",
-            "streetAddress": "Kisa Kyaparamara Building, William Street",
-            "addressLocality": "Kampala",
-            "addressCountry": "UG"
-          }
-        },
+        "provider": business,
         "termsOfService": "https://samsungappletechservices.site/terms.html",
-        "areaServed": {"@type": "City", "name": "Kampala"}
+        "areaServed": { "@type": "City", "name": "Kampala" }
       };
-      const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
-      html = html.replace(
-        '<script type="application/ld+json" id="productSchema"></script>',
-        '<script type="application/ld+json" id="productSchema">' + jsonLd + '</script>'
-      );
     }
+    const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+    html = html.replace(
+      '<script type="application/ld+json" id="productSchema"></script>',
+      '<script type="application/ld+json" id="productSchema">' + jsonLd + '</script>'
+    );
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
