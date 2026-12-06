@@ -32,7 +32,36 @@ module.exports = function handler(req, res) {
     const id = String(Array.isArray(query.repair) ? query.repair[0] : (query.repair || "iph-screen"));
     const services = loadServices();
     const service = services[id];
-    if (!service) return notFound(res);
+    if (!service) {
+      // Legacy model-specific service URLs redirect to their matching catalogue item.
+      const legacyModels = {
+        "screen-samsung-s21-ultra":["Samsung","Galaxy S21 Ultra"],
+        "screen-samsung-a05":["Samsung","Galaxy A05"],
+        "screen-samsung-a23":["Samsung","Galaxy A23"],
+        "screen-google-pixel-8":["Google Pixel","Pixel 8"],
+        "screen-tecno-spark-20":["Tecno","Spark 20"],
+        "screen-sony-xperia-z3":["Sony Xperia","Xperia Z3"]
+      };
+      const legacy = legacyModels[id];
+      if (legacy) {
+        const root = process.cwd();
+        const sandbox = {};
+        const raw = fs.readFileSync(path.join(root, "inventory-data.js"), "utf8");
+        const inventory = fs.readFileSync(path.join(root, "inventory.js"), "utf8");
+        new Function("window", raw + "\\n" + inventory)(sandbox);
+        const item = sandbox.SATSU_INV && sandbox.SATSU_INV.all().find(function(row) {
+          return row.brand === legacy[0] && row.model === legacy[1] && /screen|display/i.test((row.part || "") + " " + (row.category || ""));
+        });
+        if (item) {
+          res.statusCode = 301;
+          res.setHeader("Location", "https://samsungappletechservices.site/product.html?id=" + item.id);
+          res.setHeader("Cache-Control", "public, s-maxage=3600");
+          res.end();
+          return;
+        }
+      }
+      return notFound(res);
+    }
     if (!templateCache) templateCache = fs.readFileSync(path.join(process.cwd(), "service.html"), "utf8");
     const canonical = "https://samsungappletechservices.site/service.html?repair=" + encodeURIComponent(id);
     const title = service.name + " in Kampala | Samsung Apple Tech Services Uganda";
