@@ -17,6 +17,7 @@
 <script src="site-media.js"></script>
 <script src="inventory-data.js"></script>
 <script src="inventory.js"></script>
+<script src="product-seo.js"></script>
 <script src="icons.js"></script>
 <script type="application/ld+json" id="productSchema"></script>
 <style>
@@ -62,7 +63,7 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.5rem,3vw,2.
 .btn-outline{background:transparent;border:1.5px solid var(--line);color:var(--ink);}
 .warranty-note{margin-top:14px;font-size:.76rem;color:var(--steel);display:flex;gap:8px;align-items:flex-start;}
 .section{padding:36px 0;border-top:1px solid var(--line);}
-.section h2{font-family:var(--font-display);font-weight:800;font-size:1.15rem;margin-bottom:16px;letter-spacing:-.5px;}
+.section h2{font-family:var(--font-display);font-weight:800;font-size:1.15rem;margin-bottom:16px;letter-spacing:-.5px;}.seo-content{padding:30px 0;border-top:1px solid var(--line);}.seo-content h2{font-family:var(--font-display);font-size:1.15rem;margin-bottom:10px;}.seo-content>p{font-size:.9rem;color:var(--steel);line-height:1.8;max-width:850px;}.seo-faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:18px;}.seo-faq article{background:var(--paper);border:1px solid var(--line);padding:16px;}.seo-faq h3{font-family:var(--font-display);font-size:.82rem;margin-bottom:8px;}.seo-faq p{font-size:.78rem;color:var(--steel);line-height:1.7;}
 .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
 .related-card{background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;transition:box-shadow .2s;}
 .related-card:hover{box-shadow:0 10px 26px rgba(11,15,20,.08);}
@@ -114,6 +115,7 @@ footer .copy{text-align:center;font-size:.72rem;}
 </div>
 </div>
 </div>
+<section class="container seo-content" aria-labelledby="seoSectionTitle"><h2 id="seoSectionTitle">Service and pricing information</h2><p id="seoIntro"></p><div class="seo-faq" id="seoFaqList"></div></section>
 <div class="container section" id="relatedModelSection">
 <h2 id="relatedModelTitle">Other repairs for this device</h2>
 <div class="related-grid" id="relatedModelGrid"></div>
@@ -172,6 +174,7 @@ document.getElementById('deviceLine').textContent = `Compatible with: ${item.bra
 document.getElementById('productDesc').textContent = retail
 ? `${item.part}. A universal retail accessory available in-store — no fitting required, ready to take away.`
 : (item.quoteOnly ? `Professional ${cat.toLowerCase()} replacement for the ${item.brand} ${item.model}. Contact us to confirm the exact part, availability and fitting price.` : (item.partOnlyPrice ? `Battery part for the ${item.brand} ${item.model}. The displayed price is for the battery only; installation is charged separately.` : `Professional ${cat.toLowerCase()} replacement for the ${item.brand} ${item.model}. Price includes the part and our standard fitting labor, with the device tested before handover.`));
+SATSU_PRODUCT_SEO.render(item, cat, retail, fmt);
 document.getElementById('statGrid').innerHTML = retail
 ? `<div class="stat"><span>Type</span><b>Retail Item</b></div><div class="stat"><span>Compatibility</span><b>${item.model}</b></div><div class="stat"><span>Availability</span><b>In Stock</b></div>`
 : `<div class="stat"><span>Repair Time</span><b>${item.duration}</b></div><div class="stat"><span>Device Type</span><b>${item.type}</b></div><div class="stat"><span>Category</span><b>${cat}</b></div>`;
