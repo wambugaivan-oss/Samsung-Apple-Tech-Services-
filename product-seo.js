@@ -137,10 +137,10 @@
     if(/Tempered Glass Screen Protector/i.test(part)) shortPart = 'Tempered Glass';
     if(/Data transfer and recovery assessment/i.test(part)) shortPart = 'Data transfer';
     if(/^Controller (Shell|Battery)$/i.test(part)) shortPart = part.replace(/^Controller /i,'');
-    shortPart = partVariant ? cap(shortPart,12) + ' (' + partVariant[1] + ')' : cap(shortPart,14);
+    shortPart = partVariant ? cap(shortPart, /Tempered Glass/i.test(part) ? 15 : 12) + ' (' + partVariant[1] + ')' : cap(shortPart,14);
     const title = cap(shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,20) + ' | Kampala', 68);
     const description = cap(retail
-      ? part + ' for ' + device + ' in Kampala, Uganda. ' + priceText + ' Confirm compatibility with Samsung Apple Tech Services.'
+      ? part + ' for ' + device + ' in Kampala, Uganda. ' + priceText + ' Confirm compatibility before purchase.'
       : device + ' ' + part + ' ' + titleIntent + ' in Kampala, Uganda. ' +
         (isQuote ? 'Price on request. ' : partOnly ? 'Part ' + formatPrice(item.price) + '; fitting extra. ' : 'Fitted price ' + formatPrice(item.total) + '. ') +
         'Contact Samsung Apple Tech Services.', 158);
@@ -172,6 +172,8 @@
     if(desc) desc.setAttribute('content',data.description);
     const intro = document.getElementById('seoIntro');
     if(intro) intro.textContent = data.intro;
+    const productDesc = document.getElementById('productDesc');
+    if(productDesc) productDesc.textContent = data.intro;
     const list = document.getElementById('seoFaqList');
     if(list){
       list.replaceChildren();
