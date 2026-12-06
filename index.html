@@ -445,7 +445,7 @@ body{overflow-x:hidden;max-width:100vw;}
 <div class="container">
 <div class="section-eyebrow" style="color:var(--signal)">Every brand, one shop</div>
 <h2 class="section-title" style="color:#fff">Repairs By Brand</h2>
-<div class="brand-grid" id="brandGrid"></div>
+<div class="brand-grid" id="brandGrid"><a class="brand-pill" href="brand.html?brand=Samsung"><span>Samsung</span></a><a class="brand-pill" href="brand.html?brand=Apple"><span>Apple</span></a><a class="brand-pill" href="brand.html?brand=Google%20Pixel"><span>Google Pixel</span></a><a class="brand-pill" href="brand.html?brand=Huawei"><span>Huawei</span></a><a class="brand-pill" href="brand.html?brand=Oppo"><span>Oppo</span></a><a class="brand-pill" href="brand.html?brand=Vivo"><span>Vivo</span></a><a class="brand-pill" href="brand.html?brand=Redmi"><span>Redmi</span></a><a class="brand-pill" href="brand.html?brand=Xiaomi"><span>Xiaomi</span></a><a class="brand-pill" href="brand.html?brand=Tecno"><span>Tecno</span></a><a class="brand-pill" href="brand.html?brand=Infinix"><span>Infinix</span></a><a class="brand-pill" href="brand.html?brand=Nokia"><span>Nokia</span></a><a class="brand-pill" href="brand.html?brand=Sony"><span>Sony</span></a><a class="brand-pill" href="brand.html?brand=Motorola"><span>Motorola</span></a><a class="brand-pill" href="brand.html?brand=OnePlus"><span>OnePlus</span></a><a class="brand-pill" href="brand.html?brand=Realme"><span>Realme</span></a><a class="brand-pill" href="brand.html?brand=Honor"><span>Honor</span></a><a class="brand-pill" href="brand.html?brand=Nothing"><span>Nothing</span></a><a class="brand-pill" href="brand.html?brand=Asus"><span>Asus</span></a><a class="brand-pill" href="brand.html?brand=Lenovo"><span>Lenovo</span></a><a class="brand-pill" href="brand.html?brand=HP"><span>HP</span></a><a class="brand-pill" href="brand.html?brand=Dell"><span>Dell</span></a><a class="brand-pill" href="brand.html?brand=Acer"><span>Acer</span></a><a class="brand-pill" href="brand.html?brand=Microsoft%20Surface"><span>Microsoft Surface</span></a><a class="brand-pill" href="brand.html?brand=MacBook"><span>MacBook</span></a></div>
 </div>
 </section>
 <!-- WHY US -->
@@ -521,6 +521,11 @@ body{overflow-x:hidden;max-width:100vw;}
 <div class="foot-col"><h4>Contact</h4>
 <a href="tel:+256756922058">+256 756 922 058</a><a href="mailto:wambugaivan@gmail.com">wambugaivan@gmail.com</a><a href="index.html#contact">William Street, Kampala</a>
 </div>
+</div>
+<div class="container footer-directory" aria-label="Repair directory">
+<style>.footer-directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;padding:8px 0 28px}.footer-directory h4{font-size:.74rem;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.75);margin-bottom:12px}.footer-directory nav{display:flex;flex-wrap:wrap;gap:6px 14px}.footer-directory a{font-size:.78rem;color:rgba(255,255,255,.55)}.footer-directory a:hover{color:#fff}</style>
+<div><h4>Repair services in Kampala</h4><nav aria-label="Repair services"><a href="service.html?repair=iph-screen">iPhone Screen Replacement</a><a href="service.html?repair=sam-screen">Samsung Galaxy Screen Replacement</a><a href="service.html?repair=iph-batt">iPhone Battery Replacement</a><a href="service.html?repair=and-batt">Android Battery Replacement</a><a href="service.html?repair=charge-port">Charging Port Repair</a><a href="service.html?repair=water">Water Damage Recovery</a><a href="service.html?repair=software">Software Repair &amp; Unlocking</a><a href="service.html?repair=data">Data Recovery</a><a href="service.html?repair=cam">Camera Module Replacement</a><a href="service.html?repair=back-glass">Back Glass Replacement</a><a href="service.html?repair=laptop-screen">Laptop Screen Replacement</a><a href="service.html?repair=tab-screen">Tablet Screen Replacement</a></nav></div>
+<div><h4>Repair by brand</h4><nav aria-label="Repair by brand"><a href="brand.html?brand=Samsung">Samsung Repair</a><a href="brand.html?brand=Apple">Apple Repair</a><a href="brand.html?brand=Google%20Pixel">Google Pixel Repair</a><a href="brand.html?brand=Huawei">Huawei Repair</a><a href="brand.html?brand=Oppo">Oppo Repair</a><a href="brand.html?brand=Vivo">Vivo Repair</a><a href="brand.html?brand=Redmi">Redmi Repair</a><a href="brand.html?brand=Xiaomi">Xiaomi Repair</a><a href="brand.html?brand=Tecno">Tecno Repair</a><a href="brand.html?brand=Infinix">Infinix Repair</a><a href="brand.html?brand=Nokia">Nokia Repair</a><a href="brand.html?brand=Sony">Sony Repair</a><a href="brand.html?brand=Motorola">Motorola Repair</a><a href="brand.html?brand=OnePlus">OnePlus Repair</a><a href="brand.html?brand=Realme">Realme Repair</a><a href="brand.html?brand=Honor">Honor Repair</a><a href="brand.html?brand=Nothing">Nothing Repair</a><a href="brand.html?brand=Asus">Asus Repair</a><a href="brand.html?brand=Lenovo">Lenovo Repair</a><a href="brand.html?brand=HP">HP Repair</a><a href="brand.html?brand=Dell">Dell Repair</a><a href="brand.html?brand=Acer">Acer Repair</a><a href="brand.html?brand=Microsoft%20Surface">Microsoft Surface Repair</a><a href="brand.html?brand=MacBook">MacBook Repair</a></nav></div>
 </div>
 <div class="container">
 <div class="legal-disclaimer">
@@ -598,7 +603,7 @@ const REPAIRS = [
 {id:"laptop-screen",name:"Laptop Screen Replacement",cat:"Screen",time:"45–60 min",warranty:"3 months",price:280000,brand:"MacBook"},
 {id:"tab-screen",name:"Tablet Screen Replacement",cat:"Screen",time:"45–60 min",warranty:"3 months",price:230000,brand:"Samsung"},
 ];
-const BRANDS = ["Samsung","Apple","Google Pixel","Huawei","Oppo","Vivo","Redmi","Xiaomi","Tecno","Infinix","Nokia","Sony","Motorola","OnePlus","Realme","Honor","Nothing","Asus","Lenovo","HP","Dell","Acer","MS Surface","MacBook"];
+const BRANDS = ["Samsung","Apple","Google Pixel","Huawei","Oppo","Vivo","Redmi","Xiaomi","Tecno","Infinix","Nokia","Sony","Motorola","OnePlus","Realme","Honor","Nothing","Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"];
 const REVIEWS = [
 {name:"Nakato Judith",text:"Cracked my iPhone 14 screen and it was fixed in under an hour — looks brand new."},
 {name:"Wamono Peter",text:"Sent my Samsung from Mbale for software repair, got it back the same day. Excellent service."},
@@ -677,9 +682,11 @@ window.location.href = 'catalogue.html' + (q ? '?q='+encodeURIComponent(q) : '')
 });
 /* ============================= RENDER: BRANDS ============================= */
 const brandGrid = document.getElementById('brandGrid');
+if(!brandGrid.children.length){
 BRANDS.forEach(b=>{
 brandGrid.insertAdjacentHTML('beforeend', `<a class="brand-pill" href="brand.html?brand=${encodeURIComponent(b)}"><span>${b}</span></a>`);
 });
+}
 /* ============================= RENDER: TICKER ============================= */
 const tickerItems = ["Same-Day Repairs","iPhone & Samsung Specialists","3-Month Repair Warranty","Free Diagnostics","We Buy & Sell Devices","Nationwide Shipping Repair"];
 const tickerTrack = document.getElementById('tickerTrack');
