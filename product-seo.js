@@ -162,7 +162,9 @@
       },
       {
         q:'What guarantee or warranty comes with this purchase?',
-        a:'The terms provide a two-week guarantee for genuine product issues reported within that period, subject to inspection. The standard product warranty is three months for qualifying hardware defects under normal use, subject to the receipt and exclusions. The exact coverage for this item is confirmed on the purchase receipt.'
+        a: category === 'Screen'
+          ? 'Screen-only purchases must be tested and reported within 48 hours. Screens installed by our technicians must be checked and any suspected fault reported within seven days of repair completion. General products have the guarantee or warranty stated on the receipt. Inspection and exclusions apply.'
+          : 'The terms provide a two-week guarantee for genuine product issues reported within that period, subject to inspection. The standard product warranty is three months for qualifying hardware defects under normal use, subject to the receipt and exclusions. The exact coverage for this item is confirmed on the purchase receipt.'
       },
       {
         q:'Can I return this item if I change my mind?',
@@ -174,8 +176,12 @@
       },
       {
         q:'Does a repair have a warranty?',
-        a:'Selected completed repairs carry a three-month repair warranty from the completion date, covering the specific part replaced or service performed. Exclusions apply, and the repair receipt is required. This repair warranty is distinct from the product warranty.'
-      }
+        a:'Selected completed repairs carry a three-month repair warranty from the completion date, covering the specific part replaced or service performed. Exclusions apply, and the repair receipt is required. This repair warranty is distinct from the screen-specific seven-day fault-check period.'
+      },
+      ...(category === 'Screen' ? [{
+        q:'What if the replacement screen is faulty?',
+        a:'If you buy the screen without installation, contact us within 48 hours of receiving it and arrange its return for inspection. If our technicians install it, report a suspected fault within seven days of repair completion. Customers far from Kampala may be allowed up to 14 days from the repair date to get the phone back to us, provided they reported the issue within the first seven days. Confirmed faults attributable to our supply or fitting may be replaced or, where appropriate, refunded. Customer-caused damage such as a fall, impact, cracks or liquid damage is excluded.'
+      }] : []),
     ];
     return {title,description,intro,faqs,searchTerms:info.terms};
   }
