@@ -1,0 +1,170 @@
+/* Shared, inventory-driven SEO content for every SATSU catalogue item.
+   This file only describes facts already present on the inventory record. */
+(function(){
+  const clean = value => String(value == null ? '' : value).replace(/\s+/g,' ').trim();
+  const cap = (value, max) => {
+    const text = clean(value);
+    if(text.length <= max) return text;
+    const cut = text.slice(0,max-1);
+    return cut.slice(0,cut.lastIndexOf(' ')) + '…';
+  };
+  const categoryCopy = {
+    'Screen': {
+      label:'screen replacement',
+      terms:'screen replacement, display replacement and screen repair',
+      question:'Can I get the screen replaced?',
+      answer:'The listed service is for the screen on this exact device model. Contact the team to confirm the part and arrange fitting.'
+    },
+    'Battery': {
+      label:'battery replacement',
+      terms:'replacement battery and battery repair',
+      question:'What does the battery price include?',
+      answer:'Check the price note on this page: some battery entries show the battery part price only, with installation quoted separately.'
+    },
+    'Back Glass / Housing': {
+      label:'back glass or housing replacement',
+      terms:'back glass replacement and housing repair',
+      question:'Is this the rear glass or housing service?',
+      answer:'The exact part name shown above identifies the listed rear glass or housing item. Contact the team to confirm the specific component before booking.'
+    },
+    'Charging Port': {
+      label:'charging port replacement',
+      terms:'charging port, charging connector and charging port repair',
+      question:'Can I enquire about a charging connector?',
+      answer:'Yes. Use the booking option on this page and include the device model so the team can confirm the listed charging component.'
+    },
+    'Camera': {
+      label:'camera replacement',
+      terms:'camera part replacement and camera repair',
+      question:'Which camera component is listed?',
+      answer:'The part name on this page identifies the camera component. Contact the team to confirm compatibility and availability.'
+    },
+    'Speaker / Microphone': {
+      label:'speaker or microphone replacement',
+      terms:'speaker replacement, microphone replacement and audio repair',
+      question:'Is this for a speaker or microphone?',
+      answer:'Use the exact part name displayed on this page; it identifies the listed audio component for this device.'
+    },
+    'Motherboard / Core': {
+      label:'motherboard or core component service',
+      terms:'motherboard component and core electronics repair',
+      question:'How do I confirm the board component?',
+      answer:'Send the exact model and part name through the booking link so the team can confirm the component and quote.'
+    },
+    'Buttons / Mechanical': {
+      label:'button or mechanical part replacement',
+      terms:'button replacement and mechanical part repair',
+      question:'Which button or mechanical part is included?',
+      answer:'The listed part name specifies the component. Contact the team if you need help matching it to your device.'
+    },
+    'Flex Cable': {
+      label:'flex cable replacement',
+      terms:'flex cable and flex connector replacement',
+      question:'How do I check the correct flex cable?',
+      answer:'Share the exact device model and part name when enquiring so compatibility can be checked before fitting.'
+    },
+    'Connectivity': {
+      label:'connectivity component service',
+      terms:'connectivity component and connection repair',
+      question:'How do I confirm the connectivity part?',
+      answer:'The part name on this page identifies the listed component. Contact the team with your device model to confirm it.'
+    },
+    'Cooling': {
+      label:'cooling component service',
+      terms:'cooling component replacement and cooling repair',
+      question:'How do I confirm the cooling component?',
+      answer:'Contact the team with the exact device model and listed part name to confirm compatibility and the quote.'
+    },
+    'Storage': {
+      label:'storage component service',
+      terms:'storage component and storage repair',
+      question:'How do I check the storage component?',
+      answer:'Use the exact model and part name shown on this page when asking the team to confirm the component.'
+    },
+    'Accessory': {
+      label:'accessory',
+      terms:'accessory price and compatible accessory',
+      question:'How do I confirm accessory compatibility?',
+      answer:'Send the device model and accessory name to the team to confirm that it is suitable before purchase.'
+    },
+    'Power': {
+      label:'power component service',
+      terms:'power component replacement and power repair',
+      question:'How do I confirm the power component?',
+      answer:'Contact the team with the exact model and part name to confirm the component and current quote.'
+    }
+  };
+
+  function build(item, category, retail, formatPrice){
+    const brand = clean(item.brand);
+    const model = clean(item.model);
+    const part = clean(item.part);
+    const device = [brand,model].filter(Boolean).join(' ');
+    const info = categoryCopy[category] || {
+      label:clean(category).toLowerCase() + ' service',
+      terms:clean(part).toLowerCase() + ' replacement and repair',
+      question:'How do I confirm this part?',
+      answer:'Contact the team with the exact device model and part name to confirm compatibility and the current quote.'
+    };
+    const isQuote = !!item.quoteOnly;
+    const partOnly = !!item.partOnlyPrice;
+    const amount = isQuote ? 'Price on request' :
+      (retail ? formatPrice(item.total) : formatPrice(partOnly ? item.price : item.total));
+    const priceText = isQuote
+      ? 'Contact the team for a model-specific price.'
+      : (partOnly
+        ? 'Listed battery part price: ' + formatPrice(item.price) + '. Installation is charged separately.'
+        : (retail
+          ? 'Listed price: ' + amount + '.'
+          : 'Listed total price, including fitting: ' + amount + '.'));
+    const titleIntent = retail ? 'price' : 'replacement';
+    const title = cap(device + ' ' + part + ' ' + titleIntent + ' in Kampala | Samsung Apple Tech Services', 68);
+    const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
+      (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
+      priceText + ' Contact Samsung Apple Tech Services.', 158);
+    const intro = retail
+      ? part + ' for ' + device + '. ' + priceText + ' Contact the team to confirm compatibility and availability before purchase.'
+      : 'Looking for ' + info.terms + ' for ' + device + ' in Kampala? This catalogue page lists the ' + part +
+        ' for this exact model. ' + priceText + ' Contact Samsung Apple Tech Services to confirm the part and arrange the next step.';
+    const faqs = [
+      {
+        q: 'What is the ' + device + ' ' + part + ' price?',
+        a: isQuote ? 'The price is not listed yet. Contact the team for a current quote for this exact model and part.' :
+          (partOnly ? 'The listed part price is ' + formatPrice(item.price) + '. Installation is charged separately.' :
+            'The listed ' + (retail ? 'item price' : 'total price') + ' is ' + amount + '. Confirm current availability with the team.')
+      },
+      {q:info.question,a:info.answer},
+      {
+        q:'How do I enquire or book in Kampala?',
+        a:'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
+      }
+    ];
+    return {title,description,intro,faqs,searchTerms:info.terms};
+  }
+
+  function render(item, category, retail, formatPrice){
+    const data = build(item,category,retail,formatPrice);
+    const title = document.getElementById('pageTitle');
+    const desc = document.getElementById('pageDesc');
+    if(title) title.textContent = data.title;
+    if(desc) desc.setAttribute('content',data.description);
+    const intro = document.getElementById('seoIntro');
+    if(intro) intro.textContent = data.intro;
+    const list = document.getElementById('seoFaqList');
+    if(list){
+      list.replaceChildren();
+      data.faqs.forEach(faq=>{
+        const wrapper=document.createElement('article');
+        const heading=document.createElement('h3');
+        const answer=document.createElement('p');
+        heading.textContent=faq.q;
+        answer.textContent=faq.a;
+        wrapper.append(heading,answer);
+        list.appendChild(wrapper);
+      });
+    }
+    return data;
+  }
+
+  window.SATSU_PRODUCT_SEO = {build,render};
+})();
