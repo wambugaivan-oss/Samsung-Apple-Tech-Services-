@@ -45,7 +45,7 @@
 <url><loc>https://samsungappletechservices.site/brand.html?brand=HP</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Dell</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Acer</loc><priority>0.5</priority></url>
-<url><loc>https://samsungappletechservices.site/brand.html?brand=MS%20Surface</loc><priority>0.5</priority></url>
+<url><loc>https://samsungappletechservices.site/brand.html?brand=Microsoft%20Surface</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=MacBook</loc><priority>0.6</priority></url>
 
 <!-- Model-specific screen services and repair guides -->
@@ -6274,4 +6274,12 @@
 <url><loc>https://samsungappletechservices.site/product.html?id=6217</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://samsungappletechservices.site/product.html?id=6218</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://samsungappletechservices.site/product.html?id=6219</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=signs-your-battery-needs-replacing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=what-to-do-if-your-phone-falls-in-water</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=genuine-vs-aftermarket-screens</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=samsungphonescreenrepairuganda</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=samsung-phone-screen-repair-uganda</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=broken-phone-screen-what-to-do-before-replacing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=where-to-repair-samsung-iphone-phones-uganda</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=samsung-iphone-phone-repair-uganda-common-problems</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
