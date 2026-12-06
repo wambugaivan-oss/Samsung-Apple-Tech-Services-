@@ -143,7 +143,7 @@
     },
 
     async addBooking(booking){
-      const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'bk-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+      const id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const r=Math.random()*16|0; return (ch==='x'?r:(r&3|8)).toString(16); });
       const payload = {...booking, id, items: JSON.stringify(booking.items||[]), status:'new'};
       if(CONFIGURED){
         const c=await ensureClient();
