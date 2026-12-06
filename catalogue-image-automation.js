@@ -54,7 +54,7 @@
     el("img-auto-done").textContent = withImages.toLocaleString();
     el("img-auto-missing").textContent = missing.length.toLocaleString();
     el("img-auto-status").textContent = missing.length
-      ? "Ready. The system will automatically choose the next missing items; you do not need to select files."
+      ? "Ready. Budget protection: maximum 280 generated images (estimated image-output cost USD 3.64, plus a small allowance for prompt tokens and exchange-rate/card fees). The server enforces this cap."
       : "All items in this selection already have an image.";
     el("img-auto-run").disabled = running || !missing.length;
   }
