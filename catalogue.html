@@ -17,6 +17,7 @@
 <script src="site-media.js"></script>
 <script src="inventory-data.js"></script>
 <script src="inventory.js"></script>
+<script src="cart.js"></script>
 <script src="icons.js"></script>
 <style>
 :root{--ink:#0B0F14;--porcelain:#F3F6FA;--paper:#FFFFFF;--signal:#0A7D65;--signal-dim:#0B7F68;--copper:#0B57D0;--copper-2:#083F9C;--steel:#4A5568;--line:rgba(11,15,20,.10);--line-dark:rgba(255,255,255,.08);
@@ -98,7 +99,7 @@ footer .copy{text-align:center;font-size:.72rem;}
 <div class="container nav-row">
 <a href="index.html" class="logo"><img src="logo.png" alt="Samsung Apple Tech Services Uganda" class="logo-img"></a>
 <div class="top-search"><input type="text" id="topSearch" placeholder="Search e.g. Galaxy S10 Plus screen, iPhone battery…"></div>
-<a href="index.html" class="back-link">← Back to site</a>
+<a href="checkout.html" class="back-link">Cart <span data-cart-count>0</span> · Checkout →</a>
 </div>
 </header>
 <div class="container page-head">
@@ -270,11 +271,12 @@ return `<div class="product-card">
 ${!retail ? `<div class="pc-meta">⏱ ${item.duration}</div>` : `<div class="pc-meta">In stock · Retail item</div>`}
 <div class="pc-foot">
 <div class="pc-price"><small>${shownLabel}</small>${item.quoteOnly ? 'Price on request' : shownPrice}</div>
-<a class="pc-btn" href="${waLink(`Hello, I'd like ${item.part} for ${item.brand} ${item.model} (${item.quoteOnly ? 'price on request' : (item.partOnlyPrice ? 'part price '+shownPrice+', fitting separate' : shownPrice)}).`)}" target="_blank">${retail?'Order':'Book'}</a>
+${retail && !item.quoteOnly ? `<button class="pc-btn" type="button" data-add-cart="${item.id}">Add to cart</button>` : `<a class="pc-btn" href="${waLink(`Hello, I'd like ${item.part} for ${item.brand} ${item.model} (${item.quoteOnly ? 'price on request' : (item.partOnlyPrice ? 'part price '+shownPrice+', fitting separate' : shownPrice)}).`)}" target="_blank">${retail?'Enquire':'Book'}</a>`}
 </div>
 </div>
 </div>`;
 }
+document.addEventListener('click',e=>{const btn=e.target.closest('[data-add-cart]');if(!btn)return;const item=SATSU_INV.getById(Number(btn.dataset.addCart));if(!item||!SATSU_INV.isRetail(item)||item.quoteOnly)return;SATSU_CART.add(item);btn.textContent='Added ✓';setTimeout(()=>btn.textContent='Add to cart',1200);});
 function render(){
 const items = results();
 document.getElementById('resultCount').textContent = `${items.length.toLocaleString()} item${items.length!==1?'s':''}`;
