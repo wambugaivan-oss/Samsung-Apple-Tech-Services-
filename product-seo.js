@@ -130,9 +130,13 @@
           ? 'Listed price: ' + amount + '.'
           : 'Listed total price, including fitting: ' + amount + '.'));
     const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
-    const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
-    const partVariant = part.match(/\(([^)]+)\)$/);
-    const shortPart = partVariant ? cap(part.replace(/\s*\([^)]*\)$/,''),15) + ' (' + partVariant[1] + ')' : cap(part,18);
+    const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'').replace(/^Dell Laptop — /i,'').replace(/^HP Laptop — /i,'');
+    const partVariant = part.match(/\((Phone|Tablet|Left or Right|Pair)\)$/i);
+    let shortPart = part.replace(/\s*\([^)]*\)$/,'');
+    if(/Taptic Engine/i.test(part)) shortPart = 'Taptic Engine';
+    if(/Tempered Glass Screen Protector/i.test(part)) shortPart = 'Tempered Glass';
+    if(/Data transfer and recovery assessment/i.test(part)) shortPart = 'Data transfer';
+    shortPart = partVariant ? cap(shortPart,12) + ' (' + partVariant[1] + ')' : cap(shortPart,14);
     const title = cap(shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,20) + ' | Kampala', 68);
     const description = cap(retail
       ? part + ' for ' + device + ' in Kampala, Uganda. ' + priceText + ' Confirm compatibility with Samsung Apple Tech Services.'
