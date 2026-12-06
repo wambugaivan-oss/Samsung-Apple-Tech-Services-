@@ -45,8 +45,9 @@ function sendNotFound(res) {
 
 module.exports = function handler(req, res) {
   try {
-    const requestUrl = new URL(req.url, "https://samsungappletechservices.site");
-    const rawId = requestUrl.searchParams.get("id");
+    const queryId = req.query && req.query.id !== undefined ? req.query.id : null;
+    const urlMatch = String(req.url || "").match(/[?&]id=(\\d+)/);
+    const rawId = queryId !== null ? String(Array.isArray(queryId) ? queryId[0] : queryId) : (urlMatch ? urlMatch[1] : null);
     if (rawId === null || !/^\d+$/.test(rawId)) return sendNotFound(res);
     const id = Number(rawId);
     const app = loadInventory();
