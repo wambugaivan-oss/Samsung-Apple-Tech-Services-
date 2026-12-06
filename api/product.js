@@ -134,7 +134,7 @@ module.exports = function handler(req, res) {
         "description": seo.description,
         "sku": String(item.id),
         "brand": { "@type": "Brand", "name": item.brand },
-        "category:": category,
+        "category": category,
         "offers": (!item.quoteOnly && Number(item.total) > 0) ? {
           "@type": "Offer",
           "url": canonical,
@@ -143,7 +143,6 @@ module.exports = function handler(req, res) {
           "seller": business
         } : undefined
       };
-      delete structuredData["category:"];
       if (!structuredData.offers) delete structuredData.offers;
     } else {
       structuredData = {
