@@ -1,0 +1,95 @@
+const fs = require("fs");
+const path = require("path");
+
+let inventoryCache = null;
+let templateCache = null;
+function escapeHtml(value) {
+  return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function setInner(html, id, tag, value) {
+  const pattern = new RegExp("(<" + tag + "[^>]*id=\"" + id + "\"[^>]*>)[\\s\\S]*?(</" + tag + ">)", "i");
+  return html.replace(pattern, function(_, open, close) { return open + value + close; });
+}
+function loadInventory() {
+  if (inventoryCache) return inventoryCache;
+  const root = process.cwd();
+  const sandbox = {};
+  const raw = fs.readFileSync(path.join(root, "inventory-data.js"), "utf8");
+  const inventory = fs.readFileSync(path.join(root, "inventory.js"), "utf8");
+  new Function("window", raw + "\n" + inventory)(sandbox);
+  if (!sandbox.SATSU_INV) throw new Error("Inventory did not initialise");
+  inventoryCache = sandbox.SATSU_INV;
+  return inventoryCache;
+}
+const BRAND_MAP = {
+  "Samsung":[["Samsung","Phone"],["Samsung","TV"]],
+  "Apple":[["Apple","Phone"],["Apple","Laptop"]],
+  "MacBook":[["Apple","Laptop"]],
+  "Google Pixel":[["Google Pixel","Phone"]],
+  "Huawei":[["Huawei","Phone"]],"Oppo":[["Oppo","Phone"]],"Vivo":[["Vivo","Phone"]],
+  "Xiaomi":[["Xiaomi","Phone"]],"Redmi":[["Xiaomi","Phone","Redmi"]],
+  "Tecno":[["Tecno","Phone"]],"Infinix":[["Infinix","Phone"]],"Nokia":[["Nokia","Phone"]],
+  "Sony":[["Sony Xperia","Phone"],["Sony","TV"],["Sony","Gaming Console"]],
+  "Motorola":[["Motorola","Phone"]],"Asus":[["Asus","Laptop"]],
+  "Lenovo":[["Lenovo","Laptop"]],"HP":[["HP","Laptop"]],"Dell":[["Dell","Laptop"]]
+};
+module.exports = function handler(req, res) {
+  try {
+    const query = req.query || {};
+    const brand = String(Array.isArray(query.brand) ? query.brand[0] : (query.brand || "Samsung"));
+    const allowed = ["Samsung","Apple","Google Pixel","Huawei","Oppo","Vivo","Redmi","Xiaomi","Tecno","Infinix","Nokia","Sony","Motorola","OnePlus","Realme","Honor","Nothing","Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"];
+    if (!allowed.includes(brand)) {
+      res.statusCode = 404; res.setHeader("X-Robots-Tag","noindex, nofollow");
+      res.end("<!doctype html><title>Brand not found</title><h1>Brand not found</h1>"); return;
+    }
+    if (!templateCache) templateCache = fs.readFileSync(path.join(process.cwd(), "brand.html"), "utf8");
+    const mappings = BRAND_MAP[brand] || [];
+    const inv = loadInventory();
+    let items = [];
+    mappings.forEach(function(m) {
+      let rows = inv.all().filter(function(i) { return i.brand === m[0] && i.type === m[1]; });
+      if (m[2]) rows = rows.filter(function(i) { return i.model.startsWith(m[2]); });
+      items = items.concat(rows);
+    });
+    const models = Array.from(new Set(items.map(function(i) { return i.model; }))).sort();
+    const isLaptop = ["Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"].includes(brand);
+    const deviceWord = isLaptop ? "laptop" : "phone";
+    const title = brand + " " + (isLaptop ? "Laptop" : "Phone") + " Repair in Kampala | Samsung Apple Tech Services Uganda";
+    const description = "Samsung Apple Tech Services provides " + brand + " " + deviceWord + " diagnostics and repair in Kampala, including screen, battery, charging and other model-specific faults. Contact the team to confirm parts and booking.";
+    const canonical = "https://samsungappletechservices.site/brand.html?brand=" + encodeURIComponent(brand);
+    const modelLinks = models.slice(0, 180).map(function(model) {
+      const type = isLaptop ? "Laptop" : "Phone";
+      const href = "catalogue.html?b=" + encodeURIComponent(brand === "Redmi" ? "Xiaomi" : brand) + "&t=" + encodeURIComponent(type) + "&q=" + encodeURIComponent(model);
+      const count = items.filter(function(i) { return i.model === model; }).length;
+      return '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(model) + '</a> <span>(' + count + ' listed repair parts or services)</span></li>';
+    }).join("");
+    let html = templateCache;
+    html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i, "<title id=\"pageTitle\">" + escapeHtml(title) + "</title>");
+    html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i, "$1" + escapeHtml(description) + "$2");
+    html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i, "$1" + canonical + "$2");
+    html = setInner(html, "brandTitle", "h1", escapeHtml(brand + " Repair Specialists in Kampala"));
+    html = setInner(html, "brandDesc", "p", escapeHtml(description));
+    html = setInner(html, "repCount", "div", String(models.length) + "<span>Models in repair catalogue</span>");
+    const intro = '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' models and repair parts</h2>' +
+      '<p>Browse model-specific ' + escapeHtml(brand) + ' repair options available in the Samsung Apple Tech Services catalogue. Each model link opens matching parts and services, including screens, batteries and other listed components where recorded. Prices and availability should be confirmed with the team before visiting.</p>' +
+      (modelLinks ? '<ul>' + modelLinks + '</ul>' : '<p>Contact the team with your exact ' + escapeHtml(brand) + ' model for a repair assessment and parts enquiry.</p>') + '</section>';
+    html = html.replace('</section>\n<div class="container section" id="modelSection"', '</section>\n' + intro + '\n<div class="container section" id="modelSection"');
+    const schema = {"@context":"https://schema.org","@type":"Service","name":brand+" repair services in Kampala",
+      "serviceType":brand+" "+deviceWord+" repair","provider":{"@type":"LocalBusiness","@id":"https://samsungappletechservices.site/#business",
+        "name":"Samsung Apple Tech Services Uganda","telephone":"+256756922058",
+        "address":{"@type":"PostalAddress","streetAddress":"Kisa Kyaparamara Building, William Street","addressLocality":"Kampala","addressCountry":"UG"}},
+      "areaServed":{"@type":"City","name":"Kampala"}};
+    html = html.replace('<script type="application/ld+json" id="brandSchema"></script>',
+      '<script type="application/ld+json" id="brandSchema">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>');
+    res.statusCode = 200;
+    res.setHeader("Content-Type","text/html; charset=utf-8");
+    res.setHeader("Cache-Control","public, s-maxage=1800, stale-while-revalidate=86400");
+    res.setHeader("X-Content-Type-Options","nosniff");
+    res.end(html);
+  } catch (error) {
+    console.error("Brand server rendering failed:", error && error.message);
+    res.statusCode = 500; res.setHeader("Content-Type","text/plain; charset=utf-8");
+    res.setHeader("Cache-Control","no-store"); res.end("Unable to load this brand repair page right now.");
+  }
+};
