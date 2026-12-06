@@ -835,12 +835,13 @@ document.getElementById('postTableBody').innerHTML = posts.map(p=>`
 }
 function renderBookings(){
 document.getElementById('bookingTableBody').innerHTML = bookings.map(b=>{
-const items = (b.items||[]).map(i=>i.name).join(', ');
+const items = (b.items||[]).map(i=>`${i.name||i.title||'Item'}${i.quantity>1?' × '+i.quantity:''}`).join(', ');
+let orderMeta='';try{const meta=JSON.parse(b.notes||'{}');if(meta&&meta.checkout){orderMeta=`<div style="font-size:.72rem;color:var(--steel);margin-top:5px;">${meta.checkout.fulfilment==='pickup'?'Shop collection':meta.checkout.area==='kampala'?'Kampala delivery':'Outside Kampala'} · ${meta.checkout.paymentLabel||meta.checkout.payment||'Payment to confirm'}${meta.checkout.address?' · '+meta.checkout.address:''}</div>`;}}catch(e){}
 const date = b.created_at ? new Date(b.created_at).toLocaleDateString() : '—';
 const unread=!getReadRequestIds().has(String(b.id));
 const statusOptions=['new','contacted','confirmed','in_progress','completed','cancelled'];
 const statusControl=statusOptions.map(s=>`<option value="${s}" ${(b.status||'new')===s?'selected':''}>${s.replace(/_/g,' ')}</option>`).join('');
-return `<tr class="${unread?'request-unread':''}"><td>${unread?'<span class="request-new-dot"></span>':''}${date}</td><td>${b.customer_name||'—'}${b.customer_phone?' · '+b.customer_phone:''}</td><td>${items}</td><td class="price">${fmt(b.total_price)}</td>
+return `<tr class="${unread?'request-unread':''}"><td>${unread?'<span class="request-new-dot"></span>':''}${date}</td><td>${b.customer_name||'—'}${b.customer_phone?' · '+b.customer_phone:''}</td><td>${items}${orderMeta}</td><td class="price">${fmt(b.total_price)}</td>
 <td><select data-booking-status="${b.id}" aria-label="Update booking status">${statusControl}</select></td></tr>`;
 }).join('') || '<tr><td colspan="5" style="text-align:center;color:var(--steel);">No bookings yet — they will appear here as customers book through the site.</td></tr>';
 }
