@@ -1,6 +1,8 @@
 (function(){
   const FUNCTION_URL = "https://qlqtfwyohgqjbqnoesev.supabase.co/functions/v1/catalogue-image-generator";
   const MAX_BATCH = 5;
+  const BUDGET_IMAGE_CAP = 280;
+  const ESTIMATED_COST_PER_IMAGE_USD = 0.013;
   let running = false;
   let cachedImages = null;
 
@@ -84,7 +86,7 @@
     if(!missing.length){ await refresh(); return; }
     const limit = Math.min(MAX_BATCH, Math.max(1, Number(el("img-auto-batch").value) || 5));
     const batch = missing.slice(0, limit);
-    if(!confirm("Generate up to " + batch.length + " new product images? This uses paid OpenAI API image generation. Existing images will be skipped and nothing will be overwritten.")) return;
+    if(!confirm("Generate up to " + batch.length + " new product images? Budget cap: 280 total images, approximately USD " + (BUDGET_IMAGE_CAP * ESTIMATED_COST_PER_IMAGE_USD).toFixed(2) + " estimated image output cost. Actual billing can vary. The server enforces the cap. Existing images will be skipped and never overwritten.")) return;
 
     running = true;
     el("img-auto-run").disabled = true;
