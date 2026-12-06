@@ -136,6 +136,7 @@
     if(/Taptic Engine/i.test(part)) shortPart = 'Taptic Engine';
     if(/Tempered Glass Screen Protector/i.test(part)) shortPart = 'Tempered Glass';
     if(/Data transfer and recovery assessment/i.test(part)) shortPart = 'Data transfer';
+    if(/^Controller (Shell|Battery)$/i.test(part)) shortPart = part.replace(/^Controller /i,'');
     shortPart = partVariant ? cap(shortPart,12) + ' (' + partVariant[1] + ')' : cap(shortPart,14);
     const title = cap(shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,20) + ' | Kampala', 68);
     const description = cap(retail
