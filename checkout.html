@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0B0F14">
+<title>Cart & Checkout | Samsung Apple Tech Services Uganda</title>
+<meta name="description" content="Review your order and place it with Samsung Apple Tech Services Uganda. Kampala cash on delivery and cash at shop collection available.">
+<link rel="canonical" href="https://samsungappletechservices.site/checkout.html">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script><script src="db.js"></script><script src="inventory-data.js"></script><script src="inventory.js"></script><script src="cart.js"></script>
+<style>
+:root{--ink:#0B0F14;--paper:#fff;--bg:#F3F6FA;--blue:#0B57D0;--muted:#596579;--line:#dfe4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}.wrap{max-width:1040px;margin:auto;padding:0 20px}header{background:#fff;border-bottom:1px solid var(--line)}.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font:800 1rem Sora,sans-serif}.nav a:last-child{color:var(--blue);font-weight:700;font-size:.86rem}.page{padding:34px 0 70px}h1,h2,h3{font-family:Sora,Inter,sans-serif}h1{font-size:clamp(1.6rem,4vw,2.4rem);margin:0 0 6px}.intro{color:var(--muted);margin:0 0 25px}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}.panel{background:var(--paper);border:1px solid var(--line);padding:22px;border-radius:8px;margin-bottom:16px}.panel h2{font-size:1.05rem;margin:0 0 16px}.item{display:grid;grid-template-columns:1fr auto;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item-title{font-weight:700}.muted{color:var(--muted);font-size:.82rem}.price{font-weight:800;white-space:nowrap}.qty{display:flex;align-items:center;gap:8px;margin-top:9px}.qty button,.remove{border:1px solid var(--line);background:#fff;border-radius:5px;padding:5px 10px;cursor:pointer}.remove{color:#a12c2c}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:700;font-size:.85rem}.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #cbd3df;border-radius:5px;font:inherit;background:#fff}.field textarea{min-height:82px;resize:vertical}.choice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:6px;margin:8px 0;cursor:pointer}.choice input{margin-top:4px;accent-color:var(--blue)}.choice strong{display:block}.choice small{display:block;color:var(--muted);margin-top:2px}.totalrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0}.grand{border-top:1px solid var(--line);margin-top:8px;padding-top:15px;font-size:1.15rem;font-weight:800}.notice{background:#eef4ff;border-left:3px solid var(--blue);padding:12px;font-size:.82rem;color:#23395c;margin-top:12px}.submit{width:100%;padding:15px;border:0;border-radius:5px;background:var(--blue);color:#fff;font:700 .95rem Inter;cursor:pointer;margin-top:14px}.submit:disabled{opacity:.6;cursor:wait}.empty{text-align:center;padding:35px 15px;color:var(--muted)}.success{display:none;background:#e8f7f1;border:1px solid #b8e4d5;color:#155c49;padding:18px;border-radius:7px;margin-top:15px}.error{color:#a12c2c;font-size:.85rem;margin-top:10px}.hidden{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:17px}.page{padding-top:25px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="index.html">SAMSUNG APPLE TECH SERVICES</a><a href="catalogue.html">← Continue shopping</a></div></header>
+<main class="wrap page">
+<h1>Your cart & checkout</h1><p class="intro">Review your items, choose delivery or shop collection, and submit your order.</p>
+<div class="layout">
+<div>
+<section class="panel"><h2>1. Your items</h2><div id="cartItems"></div><div id="emptyCart" class="empty hidden">Your cart is empty. <a href="catalogue.html" style="color:var(--blue);font-weight:700">Browse the catalogue</a>.</div></section>
+<section class="panel"><h2>2. Customer details</h2>
+<form id="checkoutForm">
+<div class="field"><label for="customerName">Full name *</label><input id="customerName" name="customerName" autocomplete="name" required maxlength="100"></div>
+<div class="field"><label for="customerPhone">Phone number *</label><input id="customerPhone" name="customerPhone" autocomplete="tel" required inputmode="tel" maxlength="25" placeholder="e.g. 07xx xxx xxx"></div>
+<h2 style="margin-top:22px">3. How would you like to receive your order?</h2>
+<label class="choice"><input type="radio" name="fulfilment" value="delivery" checked><span><strong>Delivery</strong><small>Delivery fees and timing are confirmed by our team before dispatch.</small></span></label>
+<label class="choice"><input type="radio" name="fulfilment" value="pickup"><span><strong>Collect from our shop</strong><small>Kisa Kyaparamara Building, William Street, Kampala. Pay cash when collecting.</small></span></label>
+<div id="deliveryFields"><div class="field"><label for="area">Delivery area *</label><select id="area" name="area"><option value="kampala">Kampala / nearby area</option><option value="outside">Outside Kampala</option></select></div>
+<div class="field"><label for="address">Full delivery address / area *</label><textarea id="address" name="address" placeholder="District, neighbourhood, street, building and directions"></textarea></div></div>
+<h2 style="margin-top:22px">4. Payment method</h2><div id="paymentChoices"></div>
+<div id="paymentNotice" class="notice">Cash on delivery is available only for eligible Kampala-area deliveries. Our team will confirm your delivery location and order availability.</div>
+<div class="field"><label for="orderNotes">Additional instructions (optional)</label><textarea id="orderNotes" name="orderNotes" placeholder="Any useful delivery or collection instructions"></textarea></div>
+<div id="formError" class="error" role="alert"></div><button class="submit" id="submitOrder" type="submit">Place order</button><div class="success" id="successBox" role="status"></div>
+</form></section>
+</div>
+<aside>
+<section class="panel"><h2>Order summary</h2><div class="totalrow"><span>Items subtotal</span><strong id="subtotal">UGX 0</strong></div><div class="totalrow"><span>Delivery</span><strong id="deliveryCost">Confirmed before dispatch</strong></div><div class="totalrow grand"><span>Estimated total</span><strong id="grandTotal">UGX 0</strong></div><p class="muted">The item subtotal uses the prices currently shown in the catalogue. Staff will confirm availability, item prices and any delivery fee before confirming the order.</p></section>
+<section class="panel"><h2>Payment & delivery notes</h2><p class="muted">• Kampala: cash on delivery where the location is eligible.</p><p class="muted">• Shop collection: cash payment at collection is available.</p><p class="muted">• Outside Kampala: payment must be made upfront using an approved method before dispatch. Payment instructions are confirmed by staff.</p><p class="muted">• An order is a request until the team confirms stock, final delivery arrangements and payment details.</p></section>
+</aside></div></main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),fmt=n=>'UGX '+Number(n||0).toLocaleString('en-UG');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let resolved=[];
+function resolveCart(){resolved=SATSU_CART.get().map(row=>{const item=SATSU_INV.getById(Number(row.id));if(!item||!SATSU_INV.isRetail(item)||item.quoteOnly)return null;const price=Number(item.partOnlyPrice?item.price:item.total)||0;if(price<=0)return null;return{item:item,quantity:Math.min(20,Math.max(1,Number(row.quantity)||1)),unitPrice:price};}).filter(Boolean);}
+function render(){
+resolveCart();
+$('cartItems').innerHTML=resolved.map(({item,quantity,unitPrice})=>'<div class="item"><div><div class="item-title">'+esc(item.part)+' — '+esc(item.brand)+' '+esc(item.model)+'</div><div class="muted">Catalogue item #'+esc(item.id)+'</div><div class="qty"><button type="button" data-qty="'+item.id+'" data-delta="-1" aria-label="Decrease quantity">−</button><span>'+quantity+'</span><button type="button" data-qty="'+item.id+'" data-delta="1" aria-label="Increase quantity">+</button><button type="button" class="remove" data-remove="'+item.id+'">Remove</button></div></div><div class="price">'+fmt(unitPrice*quantity)+'</div></div>').join('');
+$('emptyCart').classList.toggle('hidden',resolved.length>0);$('cartItems').classList.toggle('hidden',resolved.length===0);
+const total=resolved.reduce((sum,row)=>sum+row.unitPrice*row.quantity,0);$('subtotal').textContent=fmt(total);$('grandTotal').textContent=fmt(total);$('submitOrder').disabled=resolved.length===0;
+}
+document.addEventListener('click',e=>{const q=e.target.closest('[data-qty]');if(q){const row=resolved.find(x=>String(x.item.id)===q.dataset.qty);if(row)SATSU_CART.setQuantity(q.dataset.qty,row.quantity+Number(q.dataset.delta));render();return;}const remove=e.target.closest('[data-remove]');if(remove){SATSU_CART.remove(remove.dataset.remove);render();}});
+function updatePaymentChoices(){
+const fulfilment=document.querySelector('[name="fulfilment"]:checked').value,area=$('area').value;
+$('deliveryFields').classList.toggle('hidden',fulfilment==='pickup');
+const methods=fulfilment==='pickup'?[['cash_shop','Cash at shop','Pay cash when you collect your order.'],['mtn','MTN Mobile Money','Staff will confirm payment instructions.'],['airtel','Airtel Money','Staff will confirm payment instructions.'],['bank','Bank transfer','Staff will confirm payment instructions.']]:area==='kampala'?[['cash_delivery','Cash on delivery','Pay cash when your order is delivered in eligible Kampala-area locations.'],['mtn','MTN Mobile Money','Staff will confirm payment instructions.'],['airtel','Airtel Money','Staff will confirm payment instructions.'],['bank','Bank transfer','Staff will confirm payment instructions.']]:[['mtn','MTN Mobile Money','Upfront payment is required before dispatch; staff will confirm instructions.'],['airtel','Airtel Money','Upfront payment is required before dispatch; staff will confirm instructions.'],['bank','Bank transfer','Upfront payment is required before dispatch; staff will confirm instructions.']];
+$('paymentChoices').innerHTML=methods.map((m,i)=>'<label class="choice"><input type="radio" name="payment" value="'+m[0]+'" '+(i===0?'checked':'')+'><span><strong>'+m[1]+'</strong><small>'+m[2]+'</small></span></label>').join('');
+$('paymentNotice').textContent=fulfilment==='pickup'?'Shop collection: pay cash at the shop, or select another listed payment method.':area==='kampala'?'Cash on delivery is restricted to eligible Kampala-area deliveries. Our team will confirm your location and order availability.':'Outside Kampala: cash on delivery is not available. Full payment is required through an approved method before dispatch.';
+$('deliveryCost').textContent=fulfilment==='pickup'?'No delivery fee':'Confirmed before dispatch';
+}
+document.querySelectorAll('[name="fulfilment"]').forEach(el=>el.addEventListener('change',updatePaymentChoices));$('area').addEventListener('change',updatePaymentChoices);
+$('checkoutForm').addEventListener('submit',async e=>{
+e.preventDefault();$('formError').textContent='';$('successBox').style.display='none';render();
+if(!resolved.length){$('formError').textContent='Your cart is empty or contains an unavailable item.';return;}
+const name=$('customerName').value.trim(),phone=$('customerPhone').value.trim(),fulfilment=document.querySelector('[name="fulfilment"]:checked').value,area=fulfilment==='pickup'?'pickup':$('area').value,address=fulfilment==='pickup'?'Shop collection — Kisa Kyaparamara Building, William Street, Kampala':$('address').value.trim(),payment=document.querySelector('[name="payment"]:checked')?.value;
+if(!name||phone.replace(/\D/g,'').length<9){$('formError').textContent='Enter your name and a valid phone number.';return;}
+if(fulfilment==='delivery'&&!address){$('formError').textContent='Enter your delivery address.';return;}
+if(payment==='cash_delivery'&&(fulfilment!=='delivery'||area!=='kampala')){$('formError').textContent='Cash on delivery is only available for Kampala-area delivery.';return;}
+if(payment==='cash_shop'&&fulfilment!=='pickup'){$('formError').textContent='Cash at shop is only available for shop collection.';return;}
+const paymentLabel={cash_delivery:'Cash on delivery',cash_shop:'Cash at shop',mtn:'MTN Mobile Money',airtel:'Airtel Money',bank:'Bank transfer'}[payment]||payment;
+const items=resolved.map(({item,quantity,unitPrice})=>({id:item.id,name:[item.part,item.brand,item.model].filter(Boolean).join(' — '),brand:item.brand,model:item.model,part:item.part,quantity:quantity,unit_price:unitPrice,total:unitPrice*quantity}));
+const total=items.reduce((sum,row)=>sum+row.total,0);
+const notes={checkout:{source:'website_cart_checkout',fulfilment:fulfilment,area:area,address:address,payment:payment,paymentLabel:paymentLabel,customerInstructions:$('orderNotes').value.trim(),priceAndStockCheckRequired:true}};
+$('submitOrder').disabled=true;$('submitOrder').textContent='Submitting order…';
+try{
+const result=await SATSU_DB.addBooking({customer_name:name,customer_phone:phone,items:items,total_price:total,notes:JSON.stringify(notes)});
+if(result.error)throw new Error(result.error);
+SATSU_CART.clear();render();
+$('successBox').innerHTML='<strong>Order request received.</strong><br>Reference: '+esc(result.id||'Pending')+'<br>Our team will call you on '+esc(phone)+' to confirm stock, final delivery or collection arrangements, and payment instructions where needed.';
+$('successBox').style.display='block';$('submitOrder').textContent='Order submitted';$('submitOrder').disabled=true;
+}catch(err){$('formError').textContent='We could not submit your order. Please try again or contact us by phone. '+(err.message||'');$('submitOrder').disabled=false;$('submitOrder').textContent='Place order';}
+});
+updatePaymentChoices();render();
+})();
+</script>
+</body></html>
