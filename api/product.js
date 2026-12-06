@@ -46,7 +46,7 @@ function sendNotFound(res) {
 module.exports = function handler(req, res) {
   try {
     const queryId = req.query && req.query.id !== undefined ? req.query.id : null;
-    const urlMatch = String(req.url || "").match(/[?&]id=(\\d+)/);
+    const urlMatch = String(req.url || "").match(/[?&]id=(\d+)/);
     const rawId = queryId !== null ? String(Array.isArray(queryId) ? queryId[0] : queryId) : (urlMatch ? urlMatch[1] : null);
     if (rawId === null || !/^\d+$/.test(rawId)) return sendNotFound(res);
     const id = Number(rawId);
@@ -80,6 +80,36 @@ module.exports = function handler(req, res) {
       escapeHtml(faq.a) + "</p></article>"
     ).join("");
     html = setInner(html, "seoFaqList", "div", faqHtml);
+
+    // Render essential catalogue facts in the initial HTML response.
+    const priceLabel = retail ? "Price" : (item.quoteOnly ? "Price on request" :
+      (item.partOnlyPrice ? "Battery part price (installation separate)" : "Total price (part + labour)"));
+    const displayPrice = item.quoteOnly ? "Price on request" :
+      formatPrice(item.partOnlyPrice ? item.price : item.total);
+    const statHtml = retail
+      ? '<div class="stat"><span>Type</span><b>Retail Item</b></div>' +
+        '<div class="stat"><span>Compatibility</span><b>' + escapeHtml(item.model) + '</b></div>' +
+        '<div class="stat"><span>Availability</span><b>Confirm with shop</b></div>'
+      : '<div class="stat"><span>Repair Time</span><b>' + escapeHtml(item.duration || "Confirm with team") + '</b></div>' +
+        '<div class="stat"><span>Device Type</span><b>' + escapeHtml(item.type) + '</b></div>' +
+        '<div class="stat"><span>Category</span><b>' + escapeHtml(category) + '</b></div>';
+    html = setInner(html, "statGrid", "div", statHtml);
+    html = setInner(html, "priceLabel", "div", escapeHtml(priceLabel));
+    html = setInner(html, "statPrice", "div", escapeHtml(displayPrice));
+    const breakdown = item.quoteOnly || retail ? "" : item.partOnlyPrice
+      ? "<span>Battery part: " + escapeHtml(formatPrice(item.price)) + "</span><span>Installation charged separately</span>"
+      : "<span>Part: " + escapeHtml(formatPrice(item.price)) + "</span><span>Labour: " + escapeHtml(formatPrice(item.labor)) + "</span>";
+    html = setInner(html, "priceBreakdown", "div", breakdown);
+    const initialBadges = '<span class="badge">' + escapeHtml(item.brand) + '</span>' +
+      '<span class="badge warm">' + escapeHtml(category) + '</span>' +
+      (retail ? '<span class="badge">Retail Item</span>' : "");
+    html = setInner(html, "badgeRow", "div", initialBadges);
+    html = setInner(html, "deviceLine", "div",
+      "Compatible with: " + escapeHtml(device) + " (" + escapeHtml(item.type) + ")");
+    const warrantyText = retail
+      ? "Confirm the applicable product guarantee and warranty on your receipt."
+      : "Selected completed repairs carry a three-month limited repair warranty for qualifying faults in the specific part or work performed. Inspection and exclusions apply.";
+    html = setInner(html, "warrantyNote", "div", escapeHtml(warrantyText));
 
     if (!retail) {
       const structuredData = {
