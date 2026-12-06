@@ -1,0 +1,121 @@
+const fs = require("fs");
+const path = require("path");
+
+let cachedInventory = null;
+let cachedTemplate = null;
+
+function loadInventory() {
+  if (cachedInventory) return cachedInventory;
+  const root = process.cwd();
+  const sandbox = {};
+  const raw = fs.readFileSync(path.join(root, "inventory-data.js"), "utf8");
+  const inventory = fs.readFileSync(path.join(root, "inventory.js"), "utf8");
+  const seo = fs.readFileSync(path.join(root, "product-seo.js"), "utf8");
+  new Function("window", raw + "\n" + inventory + "\n" + seo)(sandbox);
+  if (!sandbox.SATSU_INV || !sandbox.SATSU_PRODUCT_SEO) {
+    throw new Error("Catalogue or SEO generator did not initialise");
+  }
+  cachedInventory = sandbox;
+  return cachedInventory;
+}
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function setInner(html, id, tag, value) {
+  const pattern = new RegExp("(<" + tag + "\\b[^>]*\\bid=[\\"']" + id +
+    "[\\"'][^>]*>)[\\s\\S]*?(<\\/" + tag + "\\s*>)", "i");
+  return html.replace(pattern, function(_, open, close) {
+    return open + value + close;
+  });
+}
+
+function sendNotFound(res) {
+  res.statusCode = 404;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.end("<!doctype html><html lang='en'><meta charset='utf-8'><title>Item not found</title><h1>Catalogue item not found</h1><p><a href='/catalogue.html'>Browse the catalogue</a></p></html>");
+}
+
+module.exports = function handler(req, res) {
+  try {
+    const requestUrl = new URL(req.url, "https://samsungappletechservices.site");
+    const rawId = requestUrl.searchParams.get("id");
+    if (rawId === null || !/^\d+$/.test(rawId)) return sendNotFound(res);
+    const id = Number(rawId);
+    const app = loadInventory();
+    const item = app.SATSU_INV.getById(id);
+    if (!item) return sendNotFound(res);
+
+    if (!cachedTemplate) {
+      cachedTemplate = fs.readFileSync(path.join(process.cwd(), "product.html"), "utf8");
+    }
+    const htmlSource = cachedTemplate;
+    const category = app.SATSU_INV.friendlyCategory(item);
+    const retail = app.SATSU_INV.isRetail(item);
+    const formatPrice = value => "UGX " + Number(value || 0).toLocaleString("en-US");
+    const seo = app.SATSU_PRODUCT_SEO.build(item, category, retail, formatPrice);
+    const device = [item.brand, item.model].filter(Boolean).join(" ");
+    const canonical = "https://samsungappletechservices.site/product.html?id=" + id;
+
+    let html = htmlSource;
+    html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i,
+      "<title id=\"pageTitle\">" + escapeHtml(seo.title) + "</title>");
+    html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i,
+      "$1" + escapeHtml(seo.description) + "$2");
+    html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i,
+      "$1" + canonical + "$2");
+    html = setInner(html, "productName", "h1", escapeHtml(item.part + " — " + device));
+    html = setInner(html, "productDesc", "p", escapeHtml(seo.intro));
+    html = setInner(html, "seoIntro", "p", escapeHtml(seo.intro));
+    const faqHtml = seo.faqs.map(faq =>
+      "<article><h3>" + escapeHtml(faq.q) + "</h3><p>" +
+      escapeHtml(faq.a) + "</p></article>"
+    ).join("");
+    html = setInner(html, "seoFaqList", "div", faqHtml);
+
+    if (!retail) {
+      const structuredData = {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": item.part + " — " + device,
+        "description": seo.description,
+        "serviceType": category,
+        "provider": {
+          "@type": "LocalBusiness",
+          "name": "Samsung Apple Tech Services Uganda",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Kisa Kyaparamara Building, William Street",
+            "addressLocality": "Kampala",
+            "addressCountry": "UG"
+          }
+        },
+        "areaServed": {"@type": "City", "name": "Kampala"}
+      };
+      const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+      html = html.replace(
+        '<script type="application/ld+json" id="productSchema"></script>',
+        '<script type="application/ld+json" id="productSchema">' + jsonLd + '</script>'
+      );
+    }
+
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.end(html);
+  } catch (error) {
+    console.error("Product server rendering failed:", error && error.message);
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end("Unable to load this catalogue item right now.");
+  }
+};
