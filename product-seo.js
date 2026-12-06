@@ -130,7 +130,8 @@
           ? 'Listed price: ' + amount + '.'
           : 'Listed total price, including fitting: ' + amount + '.'));
     const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
-    const title = cap(part + ' for ' + device + ' ' + titleIntent + ' Kampala | SATS', 68);
+    const shortModel = model.replace(/^Galaxy\\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
+    const title = cap(cap(part,22) + ' | ' + brand + ' ' + cap(shortModel,25) + ' | Kampala', 68);
     const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
       (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
       priceText + ' Contact Samsung Apple Tech Services.', 158);
