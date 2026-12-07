@@ -56,7 +56,7 @@
       "iphone 13":330000, "iphone 13 pro":330000, "iphone 13 pro max":400000,
       "iphone 14":430000, "iphone 14 pro":500000, "iphone 14 pro max":550000,
       "iphone 15":500000, "iphone 15 pro":550000, "iphone 15 pro max":600000,
-      "iphone 16":500000, "iphone 16 pro":600000, "iphone 16 pro max":700000,
+      "iphone 16":500000, "iphone 16 pro":600000, "iphone 16 pro max":950000,
       "iphone 17":1050000, "iphone 17 pro":1250000, "iphone 17 pro max":1550000
     };
     const normalizeSamsungModel = (value)=>String(value||'').toLowerCase()
@@ -69,8 +69,16 @@
         : item.brand === 'Apple' ? approvedAppleScreenPrices[normalizedModel] : undefined;
       if(approvedPrice === undefined) return;
       item.price = approvedPrice;
-      item.labor = 20000;
-      item.total = approvedPrice + 20000;
+      item.labor = (item.brand === 'Apple'
+        ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(normalizedModel) ? 50000 : 20000)
+        : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(normalizedModel) ? 50000 : 20000));
+      item.total = approvedPrice + item.labor;
+      if(item.brand==='Apple' && normalizedModel==='iphone 16 pro max'){
+        item.regularPrice=950000;
+        item.salePrice=850000;
+        item.price=950000;
+        item.total=900000;
+      }
       item.duration = '30–60 mins';
       item.quoteOnly = false;
       item.customerApprovedPrice = true;
@@ -239,7 +247,13 @@
         const generation = key.slice(7,9);
         const price = approvedAppleBackGlassPrices[generation];
         if(price!==undefined) Object.assign(item,{
-          price,labor:20000,total:price+20000,duration:'30–60 mins',
+          price,labor:(brand==='Apple'
+            ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(modelKey) ? 50000 : 20000)
+            : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(modelKey) ? 50000 : 20000)),
+          total:price+(brand==='Apple'
+            ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(modelKey) ? 50000 : 20000)
+            : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(modelKey) ? 50000 : 20000)),
+          duration:'30–60 mins',
           quoteOnly:false,customerApprovedPrice:true,
           priceNote:'Back-glass part price supplied by the business; installation charged separately.'
         });
