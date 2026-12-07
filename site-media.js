@@ -13,12 +13,16 @@ knowledge of how db.js is implemented internally.
 Load order in <head>: config.js, then db.js, then this file.
 ============================================================================ */
 (function () {
-  function restHeaders(extra) {
+  async function restHeaders(extra) {
     var cfg = window.SATSU_CONFIG || {};
     var key = cfg.SUPABASE_ANON_KEY || '';
+    // Use the signed-in Supabase session token so authenticated RLS policies
+    // recognize admin uploads. The anon key alone is only the anon role.
+    var token = window.SATSU_DB && typeof window.SATSU_DB.getAccessToken === 'function'
+      ? await window.SATSU_DB.getAccessToken() : null;
     return Object.assign({
       'apikey': key,
-      'Authorization': 'Bearer ' + key,
+      'Authorization': 'Bearer ' + (token || key),
       'Content-Type': 'application/json'
     }, extra || {});
   }
@@ -53,7 +57,7 @@ Load order in <head>: config.js, then db.js, then this file.
     }
     try {
       var url = restUrl('site_images?slot_key=eq.' + encodeURIComponent(slotKey) + '&order=position.asc');
-      var res = await fetch(url, { headers: restHeaders() });
+      var res = await fetch(url, { headers: await restHeaders() });
       if (!res.ok) return [];
       return await res.json();
     } catch (e) { return []; }
@@ -66,7 +70,7 @@ Load order in <head>: config.js, then db.js, then this file.
       list = localGet();
     } else {
       try {
-        var res = await fetch(restUrl('site_images?order=slot_key.asc,position.asc'), { headers: restHeaders() });
+        var res = await fetch(restUrl('site_images?order=slot_key.asc,position.asc'), { headers: await restHeaders() });
         list = res.ok ? await res.json() : [];
       } catch (e) { list = []; }
     }
@@ -106,7 +110,7 @@ Load order in <head>: config.js, then db.js, then this file.
     try {
       var res = await fetch(restUrl('site_images'), {
         method: 'POST',
-        headers: restHeaders({ 'Prefer': 'return=representation' }),
+        headers: await restHeaders({ 'Prefer': 'return=representation' }),
         body: JSON.stringify(row)
       });
       if (!res.ok) return { error: 'Save failed (' + res.status + ')' };
@@ -122,7 +126,7 @@ Load order in <head>: config.js, then db.js, then this file.
     }
     try {
       var res = await fetch(restUrl('site_images?id=eq.' + encodeURIComponent(id)), {
-        method: 'DELETE', headers: restHeaders()
+        method: 'DELETE', headers: await restHeaders()
       });
       return { error: res.ok ? null : 'Delete failed (' + res.status + ')' };
     } catch (e) { return { error: String(e) }; }
@@ -138,7 +142,7 @@ Load order in <head>: config.js, then db.js, then this file.
     }
     try {
       var res = await fetch(restUrl('site_images?id=eq.' + encodeURIComponent(id)), {
-        method: 'PATCH', headers: restHeaders(), body: JSON.stringify({ alt_text: altText })
+        method: 'PATCH', headers: await restHeaders(), body: JSON.stringify({ alt_text: altText })
       });
       return { error: res.ok ? null : 'Update failed (' + res.status + ')' };
     } catch (e) { return { error: String(e) }; }
@@ -158,7 +162,7 @@ Load order in <head>: config.js, then db.js, then this file.
     try {
       await Promise.all(orderedIds.map(function (id, idx) {
         return fetch(restUrl('site_images?id=eq.' + encodeURIComponent(id)), {
-          method: 'PATCH', headers: restHeaders(), body: JSON.stringify({ position: idx })
+          method: 'PATCH', headers: await restHeaders(), body: JSON.stringify({ position: idx })
         });
       }));
       return { error: null };
