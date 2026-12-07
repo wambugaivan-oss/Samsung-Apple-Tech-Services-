@@ -263,11 +263,20 @@
           ? modelKey : modelKey;
         const price = item.brand==='Samsung' ? approvedSamsungScreenPrices[key]
           : item.brand==='Apple' ? approvedAppleScreenPrices[key] : undefined;
-        if(price!==undefined) Object.assign(item,{
-          price,labor:20000,total:price+20000,duration:'30–60 mins',
-          quoteOnly:false,customerApprovedPrice:true,
-          priceNote:'Screen part price supplied by the business; installation charged separately.'
-        });
+        if(price!==undefined) {
+          const labor = item.brand==='Apple'
+            ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(key) ? 50000 : 20000)
+            : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(key) ? 50000 : 20000);
+          Object.assign(item,{
+            price,labor,total:price+labor,duration:'30–60 mins',
+            quoteOnly:false,customerApprovedPrice:true,
+            priceNote:'Screen part price supplied by the business; installation charged separately.'
+          });
+          if(item.brand==='Apple' && key==='iphone 16 pro max'){
+            item.regularPrice=950000; item.salePrice=850000;
+            item.price=950000; item.total=900000;
+          }
+        }
       }
     });
 
@@ -290,7 +299,13 @@
         ITEMS.push({
           id:ITEMS.length,type:'Phone',brand,model:modelLabel,
           category:'Display',part:'Screen',description:'Screen replacement',
-          price,labor:20000,total:price+20000,duration:'30–60 mins',
+          price,labor:(brand==='Apple'
+            ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(modelKey) ? 50000 : 20000)
+            : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(modelKey) ? 50000 : 20000)),
+          total:price+(brand==='Apple'
+            ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(modelKey) ? 50000 : 20000)
+            : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(modelKey) ? 50000 : 20000)),
+          duration:'30–60 mins',
           quoteOnly:false,customerApprovedPrice:true,
           priceNote:'Screen part price supplied by the business; installation charged separately.'
         });
