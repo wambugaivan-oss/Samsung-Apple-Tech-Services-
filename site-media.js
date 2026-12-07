@@ -55,12 +55,30 @@ Load order in <head>: config.js, then db.js, then this file.
       return localGet().filter(function (r) { return r.slot_key === slotKey; })
         .sort(function (a, b) { return a.position - b.position; });
     }
+    var timeoutId;
     try {
-      var url = restUrl('site_images?slot_key=eq.' + encodeURIComponent(slotKey) + '&order=position.asc');
-      var res = await fetch(url, { headers: await restHeaders() });
-      if (!res.ok) return [];
-      return await res.json();
-    } catch (e) { return []; }
+      var headers = await Promise.race([
+        restHeaders(),
+        new Promise(function (_, reject) { timeoutId = setTimeout(function () { reject(new Error('Timed out while preparing the Supabase session. Please sign in again.')); }, 12000); })
+      ]);
+      clearTimeout(timeoutId);
+      var controller = new AbortController();
+      var fetchTimer = setTimeout(function () { controller.abort(); }, 12000);
+      try {
+        var url = restUrl('site_images?slot_key=eq.' + encodeURIComponent(slotKey) + '&order=position.asc');
+        var res = await fetch(url, { headers: headers, signal: controller.signal });
+        var body = await res.text();
+        if (!res.ok) throw new Error('Supabase returned HTTP ' + res.status + (body ? ': ' + body.slice(0, 240) : ''));
+        return body ? JSON.parse(body) : [];
+      } finally {
+        clearTimeout(fetchTimer);
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') throw new Error('Image lookup timed out after 12 seconds. Check your connection and try again.');
+      throw e;
+    } finally {
+      clearTimeout(timeoutId);
+    }
   }
 
   /** Get every image across every slot, grouped by slot_key — used by the admin Media Library browser. */
@@ -95,7 +113,12 @@ Load order in <head>: config.js, then db.js, then this file.
     if (uploadResult.error || !uploadResult.url) {
       return { error: uploadResult.error || 'Upload failed' };
     }
-    var existing = await getSiteImages(slotKey);
+    var existing;
+    try {
+      existing = await getSiteImages(slotKey);
+    } catch (e) {
+      return { error: 'Image uploaded to storage, but the saved-image list could not be checked: ' + String(e.message || e) };
+    }
     var nextPosition = existing.length ? Math.max.apply(null, existing.map(function (r) { return r.position; })) + 1 : 0;
     var row = { slot_key: slotKey, image_url: uploadResult.url, alt_text: altText || '', position: nextPosition };
 
