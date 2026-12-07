@@ -247,13 +247,7 @@
         const generation = key.slice(7,9);
         const price = approvedAppleBackGlassPrices[generation];
         if(price!==undefined) Object.assign(item,{
-          price,labor:(brand==='Apple'
-            ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(modelKey) ? 50000 : 20000)
-            : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(modelKey) ? 50000 : 20000)),
-          total:price+(brand==='Apple'
-            ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(modelKey) ? 50000 : 20000)
-            : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(modelKey) ? 50000 : 20000)),
-          duration:'30–60 mins',
+          price,labor:20000,total:price+20000,duration:'30–60 mins',
           quoteOnly:false,customerApprovedPrice:true,
           priceNote:'Back-glass part price supplied by the business; installation charged separately.'
         });
