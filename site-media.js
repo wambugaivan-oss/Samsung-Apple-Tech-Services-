@@ -194,14 +194,19 @@ Load order in <head>: config.js, then db.js, then this file.
 
   // Extend the existing global SATSU_DB object — never replaces it.
   window.SATSU_DB = window.SATSU_DB || {};
-  Object.assign(window.SATSU_DB, {
+  var mediaApi = {
     getSiteImages: getSiteImages,
     getAllSiteImages: getAllSiteImages,
     uploadSiteImage: uploadSiteImage,
     deleteSiteImage: deleteSiteImage,
     updateSiteImageAlt: updateSiteImageAlt,
     reorderSiteImages: reorderSiteImages
-  });
+  };
+  // Keep Media Library APIs separate from the core database client so later
+  // initialization of SATSU_DB cannot overwrite or hide these methods.
+  window.SATSU_MEDIA = mediaApi;
+  window.SATSU_DB = window.SATSU_DB || {};
+  Object.assign(window.SATSU_DB, mediaApi);
 
   /**
    * Helper for public-facing pages: renders an <img> into `container` if an
