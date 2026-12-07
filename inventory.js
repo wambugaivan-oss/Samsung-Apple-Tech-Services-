@@ -307,6 +307,19 @@
     };
     addMissingApprovedScreens('Samsung',approvedSamsungScreenPrices);
     addMissingApprovedScreens('Apple',approvedAppleScreenPrices);
+
+    /* Apply the approved fitting-fee tiers to every priced phone screen,
+       including screen entries inherited from the original spreadsheet. */
+    ITEMS.forEach((item)=>{
+      if(item.category!=='Display' || !/screen/i.test(item.part||'') ||
+        item.price==null || item.quoteOnly) return;
+      const modelKey=normalizedModelKey(item.model);
+      const labor=item.brand==='Apple'
+        ? (/^iphone (x|xr|xs|11|12|13|14|15|16|17|18)( |$)/i.test(modelKey) ? 50000 : 20000)
+        : (/^galaxy s(1[0-9]|2[0-9])(?: |$)/i.test(modelKey) ? 50000 : 20000);
+      item.labor=labor;
+      item.total=(item.salePrice || item.price)+labor;
+    });
     return ITEMS;
   }
 
