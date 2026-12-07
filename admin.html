@@ -932,7 +932,7 @@ document.getElementById('m-save-btn').addEventListener('click', async ()=>{
   if(!file){ showToast('Choose an image file first'); return; }
   const alt = document.getElementById('m-alt-text').value.trim();
   showToast('Uploading…');
-  const result = await SATSU_DB.uploadSiteImage(file, mActiveSlotKey, alt);
+  const result = await SATSU_MEDIA.uploadSiteImage(file, mActiveSlotKey, alt);
   if(result.error){ showToast('Error: '+result.error); return; }
   document.getElementById('m-file').value = '';
   document.getElementById('m-file-preview').style.display = 'none';
@@ -955,7 +955,7 @@ const container = document.getElementById('m-current-images');
 container.innerHTML = '<span style="color:var(--steel);font-size:.8rem;">Loading saved images…</span>';
 let images;
 try {
-  images = await SATSU_DB.getSiteImages(mActiveSlotKey);
+  images = await SATSU_MEDIA.getSiteImages(mActiveSlotKey);
 } catch (error) {
   const message = String(error && error.message || error || 'Unknown error');
   container.innerHTML = '<span style="color:#b42318;font-size:.8rem;">Could not load saved images: '+message.replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))+'</span> <button type="button" id="m-retry-images" class="btn btn-ghost" style="margin-left:8px;padding:6px 10px;">Retry</button>';
@@ -978,7 +978,7 @@ ${idx<images.length-1 ? `<button data-move-down="${img.id}" style="font-size:.65
 document.querySelectorAll('[data-delete-img]').forEach(btn=>{
 btn.addEventListener('click', async ()=>{
 if(!confirm('Delete this image? It will be removed from the live site immediately.')) return;
-await SATSU_DB.deleteSiteImage(btn.dataset.deleteImg);
+await SATSU_MEDIA.deleteSiteImage(btn.dataset.deleteImg);
 showToast('Image deleted');
 loadMediaSlotImages();
 });
@@ -992,7 +992,7 @@ const swapIdx = idx + dir;
 if(swapIdx < 0 || swapIdx >= images.length) return;
 const ids = images.map(i=>i.id);
 [ids[idx], ids[swapIdx]] = [ids[swapIdx], ids[idx]];
-await SATSU_DB.reorderSiteImages(mActiveSlotKey, ids);
+await SATSU_MEDIA.reorderSiteImages(mActiveSlotKey, ids);
 showToast('Order updated');
 loadMediaSlotImages();
 });
