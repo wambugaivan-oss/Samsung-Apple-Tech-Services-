@@ -183,7 +183,7 @@ Load order in <head>: config.js, then db.js, then this file.
       return { error: null };
     }
     try {
-      await Promise.all(orderedIds.map(function (id, idx) {
+      await Promise.all(orderedIds.map(async function (id, idx) {
         return fetch(restUrl('site_images?id=eq.' + encodeURIComponent(id)), {
           method: 'PATCH', headers: await restHeaders(), body: JSON.stringify({ position: idx })
         });
