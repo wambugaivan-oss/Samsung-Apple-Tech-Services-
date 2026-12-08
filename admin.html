@@ -150,6 +150,21 @@ main{min-width:0;width:calc(100% - 220px);}
   main{max-width:none;}
 }
 
+/* Responsive search and workspace refinements */
+main{max-width:1440px;padding-left:clamp(18px,3vw,44px);padding-right:clamp(18px,3vw,44px)}
+.panel{min-width:0}
+.admin-search{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr) auto;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;background:var(--paper);border:1px solid var(--line)}
+.admin-search label{margin:0}
+.admin-search input,.chat-search-wrap input{min-width:0;width:100%;font-size:16px;min-height:42px}
+.search-count{font:600 .68rem var(--font-mono);color:var(--steel);white-space:nowrap}
+.chat-search-wrap{padding:10px;border-bottom:1px solid var(--line)}
+.chat-search-wrap input{padding:9px 10px;border:1px solid var(--line)}
+input,select,textarea{max-width:100%;touch-action:manipulation}
+.panel table{min-width:680px}
+@media(max-width:800px){main{max-width:none;padding:16px 14px 36px}.admin-search{grid-template-columns:1fr;gap:6px;padding:11px}.search-count{white-space:normal}.panel table{min-width:680px}.chat-inbox{grid-template-columns:minmax(0,1fr)}.chat-list-items{max-height:260px}}
+@media(min-width:801px) and (max-width:1100px){.sidebar{width:205px}.sidebar .logo{padding-left:16px}.nav-item{padding-left:16px}main{width:calc(100% - 205px)}}
+@media(max-width:520px){.admin-search{margin-bottom:10px}.top-row{gap:10px}.top-row .btn{justify-content:center}.row-actions{gap:12px}.row-actions button{min-height:36px;padding:6px}}
+
 /* Website customer chat inbox */
 .chat-inbox{display:grid;grid-template-columns:minmax(230px,330px) 1fr;gap:14px;min-height:420px}
 .chat-list,.chat-thread{background:var(--paper);border:1px solid var(--line);overflow:hidden}
@@ -328,6 +343,7 @@ main{min-width:0;width:calc(100% - 220px);}
 <button class="btn btn-ghost" id="cancelServiceBtn">Cancel</button>
 </div>
 </div>
+<div class="admin-search"><label for="serviceSearch">Search services</label><input id="serviceSearch" type="search" autocomplete="off" placeholder="Service, brand or category…"><span class="search-count" id="serviceSearchCount"></span></div>
 <table><thead><tr><th>Photo</th><th>Service</th><th>Brand</th><th>Category</th><th>Price</th><th>Time</th><th>Warranty</th><th></th></tr></thead><tbody id="serviceTableBody"></tbody></table>
 </section>
 <section class="panel" id="panel-banners">
@@ -347,6 +363,7 @@ main{min-width:0;width:calc(100% - 220px);}
 <button class="btn btn-ghost" id="cancelBannerBtn">Cancel</button>
 </div>
 </div>
+<div class="admin-search"><label for="bannerSearch">Search banners</label><input id="bannerSearch" type="search" autocomplete="off" placeholder="Headline, tag or description…"><span class="search-count" id="bannerSearchCount"></span></div>
 <table><thead><tr><th>Photo</th><th>Tag</th><th>Headline</th><th>CTA Line</th><th></th></tr></thead><tbody id="bannerTableBody"></tbody></table>
 </section>
 <section class="panel" id="panel-reviews">
@@ -361,6 +378,7 @@ main{min-width:0;width:calc(100% - 220px);}
 <button class="btn btn-ghost" id="cancelReviewBtn">Cancel</button>
 </div>
 </div>
+<div class="admin-search"><label for="reviewSearch">Search reviews</label><input id="reviewSearch" type="search" autocomplete="off" placeholder="Customer or review text…"><span class="search-count" id="reviewSearchCount"></span></div>
 <table><thead><tr><th>Name</th><th>Review</th><th></th></tr></thead><tbody id="reviewTableBody"></tbody></table>
 </section>
 <section class="panel" id="panel-blog">
@@ -382,24 +400,28 @@ main{min-width:0;width:calc(100% - 220px);}
 <button class="btn btn-ghost" id="cancelPostBtn">Cancel</button>
 </div>
 </div>
+<div class="admin-search"><label for="postSearch">Search blog posts</label><input id="postSearch" type="search" autocomplete="off" placeholder="Title, slug or excerpt…"><span class="search-count" id="postSearchCount"></span></div>
 <table><thead><tr><th>Title</th><th>Slug</th><th></th></tr></thead><tbody id="postTableBody"></tbody></table>
 </section>
 <section class="panel" id="panel-bookings">
 <div class="top-row"><div><h1>Bookings</h1><p class="sub">Repair requests submitted through the site (cart, service &amp; brand pages).</p></div></div>
+<div class="admin-search"><label for="bookingSearch">Find bookings</label><input id="bookingSearch" type="search" autocomplete="off" placeholder="Name, phone, device or booking ID…"><span class="search-count" id="bookingSearchCount"></span></div>
 <table><thead><tr><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr></thead><tbody id="bookingTableBody"></tbody></table>
 </section>
 <section class="panel" id="panel-sell">
 <div class="top-row"><div><h1>Sell / Trade-In Requests</h1><p class="sub">Submitted from the marketplace "Sell / Trade-In" form.</p></div></div>
+<div class="admin-search"><label for="sellSearch">Find sell requests</label><input id="sellSearch" type="search" autocomplete="off" placeholder="Name, phone, device or condition…"><span class="search-count" id="sellSearchCount"></span></div>
 <table><thead><tr><th>Date</th><th>Customer</th><th>Device</th><th>Condition</th><th>Status</th></tr></thead><tbody id="sellTableBody"></tbody></table>
 </section>
 <section class="panel" id="panel-customers">
 <div class="top-row"><div><h1>Customers</h1><p class="sub">Built automatically from bookings and sell requests.</p></div></div>
+<div class="admin-search"><label for="customerSearch">Find customers</label><input id="customerSearch" type="search" autocomplete="off" placeholder="Customer name or phone…"><span class="search-count" id="customerSearchCount"></span></div>
 <table><thead><tr><th>Name</th><th>Phone</th><th>Total Requests</th></tr></thead><tbody id="customerTableBody"></tbody></table>
 <section class="panel" id="panel-chats">
 <div class="top-row"><div><h1>Customer Chats</h1><p class="sub">Website conversations received by Samsung Apple Tech Services.</p></div><button class="btn btn-ghost" id="chatRefreshBtn" type="button">Refresh inbox</button></div>
 <div class="note" id="chatInboxStatus">Messages saved in Supabase will appear here.</div>
 <div class="chat-inbox">
- <section class="chat-list"><div class="chat-list-head"><strong>Conversations</strong><span id="chatListCount" class="sub"></span></div><div id="chatListItems" class="chat-list-items"><div class="chat-empty">Open this tab to load conversations.</div></div></section>
+ <section class="chat-list"><div class="chat-list-head"><strong>Conversations</strong><span id="chatListCount" class="sub"></span></div><div class="chat-search-wrap"><input id="chatSearch" type="search" placeholder="Search name, phone or message…" autocomplete="off" aria-label="Search conversations"></div><div id="chatListItems" class="chat-list-items"><div class="chat-empty">Open this tab to load conversations.</div></div></section>
  <section class="chat-thread"><div class="chat-thread-head"><strong id="chatThreadTitle">Select a conversation</strong><button class="btn btn-ghost" id="chatCloseBtn" type="button" disabled>Close chat</button></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Choose a customer to read their messages.</div></div>
  <form id="chatReplyForm" class="chat-reply"><textarea id="chatReplyText" maxlength="2000" placeholder="Write a reply…" required disabled></textarea><div style="display:flex;justify-content:flex-end;"><button class="btn btn-copper" id="chatSendBtn" type="submit" disabled>Send reply</button></div></form></section>
 </div></section>
@@ -409,6 +431,12 @@ main{min-width:0;width:calc(100% - 220px);}
 <script>
 function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
 function fmt(n){ return n || n===0 ? "UGX "+Number(n).toLocaleString() : "—"; }
+function wireAdminSearch(){
+ const config=[["serviceSearch","serviceTableBody"],["bannerSearch","bannerTableBody"],["reviewSearch","reviewTableBody"],["postSearch","postTableBody"],["bookingSearch","bookingTableBody"],["sellSearch","sellTableBody"],["customerSearch","customerTableBody"]];
+ config.forEach(([inputId,bodyId])=>{const input=document.getElementById(inputId),body=document.getElementById(bodyId),count=document.getElementById(inputId+"Count");if(!input||!body)return;const apply=()=>{const q=input.value.trim().toLocaleLowerCase();let shown=0;Array.from(body.rows).forEach(row=>{const visible=!q||row.textContent.toLocaleLowerCase().includes(q);row.hidden=!visible;if(visible&&row.querySelector("td"))shown++;});if(count)count.textContent=q?shown+" matches":"";};input.addEventListener("input",apply);input._applyAdminSearch=apply;});
+ const chat=document.getElementById("chatSearch");if(chat)chat.addEventListener("input",()=>{const q=chat.value.trim().toLocaleLowerCase();let shown=0;document.querySelectorAll("#chatListItems [data-chat-id]").forEach(row=>{const visible=!q||row.textContent.toLocaleLowerCase().includes(q);row.hidden=!visible;if(visible)shown++;});const count=document.getElementById("chatListCount");if(count)count.textContent=q?shown+" matching":" "+(document.querySelectorAll("#chatListItems [data-chat-id]").length)+" total";});
+}
+function applyAdminTableSearch(){["serviceSearch","bannerSearch","reviewSearch","postSearch","bookingSearch","sellSearch","customerSearch"].forEach(id=>document.getElementById(id)?._applyAdminSearch?.());}
 /* ---------- MEDIA HELPERS (used by services, banners, blog) ---------- */
 // Wires a <input type=file> to show a live preview in an <img>/<video> tag
 function wireFilePreview(fileInputId, previewId){
@@ -617,7 +645,8 @@ document.getElementById('chatReplyForm').addEventListener('submit',async e=>{
  if(r.error){chatStatus('Reply was not sent: '+r.error,true);btn.disabled=false;btn.textContent='Send reply';return;}
  input.value='';btn.disabled=false;btn.textContent='Send reply';await loadChatSessions();await openChat(ACTIVE_CHAT_ID);
 });
-setInterval(()=>{const panel=document.getElementById('panel-chats');if(document.visibilityState==='visible'&&panel?.classList.contains('active'))loadChatSessions();},15000);
+let chatRefreshInFlight=false;
+setInterval(async()=>{const panel=document.getElementById('panel-chats');if(document.visibilityState!=='visible'||!panel?.classList.contains('active')||chatRefreshInFlight)return;chatRefreshInFlight=true;try{await loadChatSessions();}finally{chatRefreshInFlight=false;}},30000);
 
 document.getElementById('statRow').addEventListener('click', e=>{const card=e.target.closest('[data-go]');if(card)go(card.dataset.go);});
 const sidebar=document.getElementById('sidebar');
@@ -653,6 +682,7 @@ showToast('Sell request status saved'); await refreshAll();
 const requestedPanel=new URLSearchParams(location.search).get('panel');
 const allowedPanels=['overview','media','services','banners','reviews','blog','bookings','sell','customers','crm'];
 go(allowedPanels.includes(requestedPanel)?requestedPanel:'overview');
+wireAdminSearch();
 renderRequestAlert();
 if('serviceWorker'in navigator&&'PushManager'in window){
 navigator.serviceWorker.register('/sw.js',{scope:'/'}).then(async registration=>{
@@ -684,6 +714,7 @@ const firstRun = !requestAlertsInitialized;
 const newRequests = [...bookings.map(r=>({...r,_kind:'booking'})),...sellRequests.map(r=>({...r,_kind:'sell'}))].filter(r=>!previousIds.has(String(r.id)));
 if(firstRun){requestAlertsInitialized=true;seedRequestAlertIds();} else if(newRequests.length){notifyNewRequests(newRequests);}
 renderOverview(); renderServices(); renderBanners(); renderReviews(); renderPosts(); renderBookings(); renderSell(); renderCustomers(); renderRequestAlert();
+applyAdminTableSearch();
 }
 
 /* ---------- WEBSITE CUSTOMER CHAT INBOX ---------- */
@@ -979,8 +1010,8 @@ productSearchInput.addEventListener('input', ()=>{
     if(q.length < 1 || !window.SATSU_INV){ resultsEl.innerHTML=''; return; }
     const matches = SATSU_INV.all().filter(item =>
       String(item.id) === q ||
-      [item.model, item.part, item.brand].some(value => String(value || '').toLowerCase().includes(q))
-    ).slice(0,15);
+      [item.model, item.part, item.part_name, item.brand, item.category, item.compatibility_note].some(value => String(value || '').toLocaleLowerCase().includes(q))
+    ).slice(0,20);
     resultsEl.innerHTML = matches.map(item =>
       `<div data-pick-id="${item.id}" data-pick-label="${item.brand} ${item.model} — ${item.part}" style="padding:8px 10px;border:1px solid var(--line);margin-bottom:6px;cursor:pointer;font-size:.8rem;border-radius:2px;">
       ${item.brand} ${item.model} — ${item.part} <span style="color:var(--steel);font-family:var(--font-mono);float:right;">#${item.id}</span></div>`
@@ -996,7 +1027,7 @@ productSearchInput.addEventListener('input', ()=>{
         selectMediaSlot('product.'+id+'.image', 'Product Image — '+label);
       });
     });
-  },250);
+  },180);
 });
 
 document.getElementById('m-file').addEventListener('change', e=>{
