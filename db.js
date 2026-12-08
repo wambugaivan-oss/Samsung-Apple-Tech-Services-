@@ -195,6 +195,38 @@
       return Object.values(map);
     },
 
+    /* ---------- WEBSITE CUSTOMER CHAT INBOX ---------- */
+    async getChatSessions(){
+      if(!CONFIGURED) return {data:[],error:"Supabase is not configured."};
+      const c=await ensureClient();
+      const {data,error}=await c.from('website_chat_sessions').select('*').order('last_message_at',{ascending:false}).limit(100);
+      return {data:data||[],error:error?.message||null};
+    },
+    async getChatMessages(sessionId){
+      if(!CONFIGURED) return {data:[],error:"Supabase is not configured."};
+      const c=await ensureClient();
+      const {data,error}=await c.from('website_chat_messages').select('*').eq('session_id',sessionId).order('created_at',{ascending:true}).limit(500);
+      return {data:data||[],error:error?.message||null};
+    },
+    async getChatPreviews(sessionIds){
+      if(!CONFIGURED || !sessionIds.length) return {data:[],error:null};
+      const c=await ensureClient();
+      const {data,error}=await c.from('website_chat_messages').select('session_id,sender,message,created_at').in('session_id',sessionIds).order('created_at',{ascending:false}).limit(500);
+      return {data:data||[],error:error?.message||null};
+    },
+    async sendChatReply(sessionId,message){
+      const c=await ensureClient();
+      const {error}=await c.from('website_chat_messages').insert({session_id:sessionId,sender:'admin',message});
+      if(error) return {error:error.message};
+      const update=await c.from('website_chat_sessions').update({status:'contacted',last_message_at:new Date().toISOString()}).eq('id',sessionId);
+      return {error:update.error?.message||null};
+    },
+    async updateChatStatus(sessionId,status){
+      const c=await ensureClient();
+      const {error}=await c.from('website_chat_sessions').update({status}).eq('id',sessionId);
+      return {error:error?.message||null};
+    },
+
     /* ---------- SHOP PRODUCTS (bridges the CRM's "Products & Inventory" into the public site) ---------- */
     /* Read-only from the public side — products are added via /crm/products.html by staff.
        Only returns products that actually have stock, so nothing "out of stock" is shown. */
