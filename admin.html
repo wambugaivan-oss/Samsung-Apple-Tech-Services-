@@ -149,6 +149,28 @@ main{min-width:0;width:calc(100% - 220px);}
   #sidebarBackdrop{display:none!important;}
   main{max-width:none;}
 }
+
+/* Website customer chat inbox */
+.chat-inbox{display:grid;grid-template-columns:minmax(230px,330px) 1fr;gap:14px;min-height:420px}
+.chat-list,.chat-thread{background:var(--paper);border:1px solid var(--line);overflow:hidden}
+.chat-list-head,.chat-thread-head{padding:12px 14px;background:#f7f9fc;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chat-list-items{max-height:620px;overflow:auto}
+.chat-item{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:13px 14px;cursor:pointer}
+.chat-item.active,.chat-item:hover{background:#eef4ff}
+.chat-item strong{display:block;font-size:.84rem;margin-bottom:4px}
+.chat-item small{display:block;color:var(--steel);font-size:.68rem;margin-top:4px}
+.chat-preview{font-size:.75rem;color:var(--steel);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-status{font-size:.62rem;text-transform:uppercase;color:var(--signal);font-weight:700}
+.chat-messages{padding:14px;display:flex;flex-direction:column;gap:10px;max-height:440px;min-height:300px;overflow:auto}
+.chat-bubble{max-width:88%;padding:10px 12px;border-radius:10px;background:#edf1f6;font-size:.82rem;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.chat-bubble.admin{align-self:flex-end;background:#dceaff}
+.chat-bubble.assistant{align-self:flex-start;background:#e3f5ef}
+.chat-bubble small{display:block;color:#64748b;font-size:.62rem;margin-top:5px}
+.chat-reply{border-top:1px solid var(--line);padding:12px;display:grid;gap:8px}
+.chat-reply textarea{min-height:76px}
+.chat-empty{padding:30px 16px;text-align:center;color:var(--steel);font-size:.82rem}
+@media(max-width:760px){.chat-inbox{grid-template-columns:1fr}.chat-list-items{max-height:240px}.chat-messages{min-height:220px;max-height:350px}}
+
 </style>
 </head>
 <body>
@@ -174,6 +196,7 @@ main{min-width:0;width:calc(100% - 220px);}
 <div class="nav-item" data-panel="bookings">Bookings</div>
 <div class="nav-item" data-panel="sell">Sell Requests</div>
 <div class="nav-item" data-panel="customers">Customers</div>
+<div class="nav-item" data-panel="chats">Customer Chats <span id="chatNewCount" class="admin-alert-count" hidden>0</span></div>
 <div class="nav-item" data-panel="crm">CRM Dashboard</div>
 <div class="sidebar-foot">
 <a href="/crm/dashboard.html" style="color:#fff;font-weight:700;margin-bottom:10px;">📊 Open CRM Dashboard →</a>
@@ -372,6 +395,14 @@ main{min-width:0;width:calc(100% - 220px);}
 <section class="panel" id="panel-customers">
 <div class="top-row"><div><h1>Customers</h1><p class="sub">Built automatically from bookings and sell requests.</p></div></div>
 <table><thead><tr><th>Name</th><th>Phone</th><th>Total Requests</th></tr></thead><tbody id="customerTableBody"></tbody></table>
+<section class="panel" id="panel-chats">
+<div class="top-row"><div><h1>Customer Chats</h1><p class="sub">Website conversations received by Samsung Apple Tech Services.</p></div><button class="btn btn-ghost" id="chatRefreshBtn" type="button">Refresh inbox</button></div>
+<div class="note" id="chatInboxStatus">Messages saved in Supabase will appear here.</div>
+<div class="chat-inbox">
+ <section class="chat-list"><div class="chat-list-head"><strong>Conversations</strong><span id="chatListCount" class="sub"></span></div><div id="chatListItems" class="chat-list-items"><div class="chat-empty">Open this tab to load conversations.</div></div></section>
+ <section class="chat-thread"><div class="chat-thread-head"><strong id="chatThreadTitle">Select a conversation</strong><button class="btn btn-ghost" id="chatCloseBtn" type="button" disabled>Close chat</button></div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Choose a customer to read their messages.</div></div>
+ <form id="chatReplyForm" class="chat-reply"><textarea id="chatReplyText" maxlength="2000" placeholder="Write a reply…" required disabled></textarea><div style="display:flex;justify-content:flex-end;"><button class="btn btn-copper" id="chatSendBtn" type="submit" disabled>Send reply</button></div></form></section>
+</div></section>
 </section>
 </main>
 <div class="toast" id="toast"></div>
@@ -571,6 +602,23 @@ if(adminAppStarted) return;
 adminAppStarted = true;
 try {
 document.querySelectorAll('.nav-item').forEach(item=>item.addEventListener('click', ()=>go(item.dataset.panel)));
+
+document.getElementById('chatListItems').addEventListener('click',e=>{const item=e.target.closest('[data-chat-id]');if(item)openChat(item.dataset.chatId);});
+document.getElementById('chatRefreshBtn').addEventListener('click',loadChatSessions);
+document.getElementById('chatCloseBtn').addEventListener('click',async()=>{
+ if(!ACTIVE_CHAT_ID)return;const r=await SATSU_DB.updateChatStatus(ACTIVE_CHAT_ID,'closed');
+ if(r.error){chatStatus('Could not close conversation: '+r.error,true);return;}
+ await loadChatSessions();chatStatus('Conversation closed.');
+});
+document.getElementById('chatReplyForm').addEventListener('submit',async e=>{
+ e.preventDefault();if(!ACTIVE_CHAT_ID)return;const input=document.getElementById('chatReplyText');const message=input.value.trim();if(!message)return;
+ const btn=document.getElementById('chatSendBtn');btn.disabled=true;btn.textContent='Sending…';
+ const r=await SATSU_DB.sendChatReply(ACTIVE_CHAT_ID,message);
+ if(r.error){chatStatus('Reply was not sent: '+r.error,true);btn.disabled=false;btn.textContent='Send reply';return;}
+ input.value='';btn.disabled=false;btn.textContent='Send reply';await loadChatSessions();await openChat(ACTIVE_CHAT_ID);
+});
+setInterval(()=>{const panel=document.getElementById('panel-chats');if(document.visibilityState==='visible'&&panel?.classList.contains('active'))loadChatSessions();},15000);
+
 document.getElementById('statRow').addEventListener('click', e=>{const card=e.target.closest('[data-go]');if(card)go(card.dataset.go);});
 const sidebar=document.getElementById('sidebar');
 const backdrop=document.getElementById('sidebarBackdrop');
@@ -637,12 +685,45 @@ const newRequests = [...bookings.map(r=>({...r,_kind:'booking'})),...sellRequest
 if(firstRun){requestAlertsInitialized=true;seedRequestAlertIds();} else if(newRequests.length){notifyNewRequests(newRequests);}
 renderOverview(); renderServices(); renderBanners(); renderReviews(); renderPosts(); renderBookings(); renderSell(); renderCustomers(); renderRequestAlert();
 }
+
+/* ---------- WEBSITE CUSTOMER CHAT INBOX ---------- */
+let CHAT_SESSIONS=[], ACTIVE_CHAT_ID=null;
+function chatEsc(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function chatTime(value){return value?new Date(value).toLocaleString('en-GB',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';}
+function chatStatus(message,isError=false){const el=document.getElementById('chatInboxStatus');el.textContent=message;el.style.borderLeftColor=isError?'#d64545':'var(--signal)';}
+async function loadChatSessions(){
+ const list=document.getElementById('chatListItems');list.innerHTML='<div class="chat-empty">Loading conversations…</div>';
+ const result=await SATSU_DB.getChatSessions();
+ if(result.error){list.innerHTML='<div class="chat-empty">Could not load chats: '+chatEsc(result.error)+'</div>';chatStatus('Inbox access failed. Check the admin account permissions.',true);return;}
+ CHAT_SESSIONS=result.data||[];
+ const open=CHAT_SESSIONS.filter(s=>s.status==='open').length;
+ const badge=document.getElementById('chatNewCount');badge.textContent=open;badge.hidden=!open;
+ document.getElementById('chatListCount').textContent=CHAT_SESSIONS.length+' total';
+ if(!CHAT_SESSIONS.length){list.innerHTML='<div class="chat-empty">No website conversations yet. New customer messages will appear here.</div>';chatStatus('Connected to the Samsung Apple Tech Services chat database.');return;}
+ const previews=await SATSU_DB.getChatPreviews(CHAT_SESSIONS.map(s=>s.id));
+ if(previews.error){list.innerHTML='<div class="chat-empty">Could not load message previews: '+chatEsc(previews.error)+'</div>';chatStatus('Could not read chat messages.',true);return;}
+ const latest={};(previews.data||[]).forEach(m=>{if(!latest[m.session_id])latest[m.session_id]=m;});
+ list.innerHTML=CHAT_SESSIONS.map(s=>{const m=latest[s.id];return '<button type="button" class="chat-item '+(ACTIVE_CHAT_ID===s.id?'active':'')+'" data-chat-id="'+chatEsc(s.id)+'"><strong>'+chatEsc(s.customer_name||'Website visitor')+'</strong><div class="chat-preview">'+chatEsc(m?.message||'No messages yet')+'</div><small>'+chatEsc(s.customer_phone||'No phone shared')+' · '+chatEsc(chatTime(s.last_message_at||s.created_at))+'</small><small><span class="chat-status">'+chatEsc(s.status)+'</span></small></button>';}).join('');
+ chatStatus('Inbox connected. Conversations are loaded from Supabase.');
+ if(ACTIVE_CHAT_ID&&CHAT_SESSIONS.some(s=>s.id===ACTIVE_CHAT_ID)) await openChat(ACTIVE_CHAT_ID);
+}
+async function openChat(id){
+ ACTIVE_CHAT_ID=id;const s=CHAT_SESSIONS.find(x=>x.id===id);if(!s)return;
+ document.querySelectorAll('.chat-item').forEach(el=>el.classList.toggle('active',el.dataset.chatId===id));
+ document.getElementById('chatThreadTitle').textContent=(s.customer_name||'Website visitor')+(s.customer_phone?' · '+s.customer_phone:'');
+ const result=await SATSU_DB.getChatMessages(id);const box=document.getElementById('chatMessages');
+ if(result.error){box.innerHTML='<div class="chat-empty">Could not load messages: '+chatEsc(result.error)+'</div>';return;}
+ box.innerHTML=result.data.length?result.data.map(m=>'<div class="chat-bubble '+(m.sender==='admin'?'admin':m.sender==='assistant'?'assistant':'')+'">'+chatEsc(m.message)+'<small>'+chatEsc(m.sender)+' · '+chatEsc(chatTime(m.created_at))+'</small></div>').join(''):'<div class="chat-empty">No messages in this conversation yet.</div>';
+ box.scrollTop=box.scrollHeight;document.getElementById('chatReplyText').disabled=false;document.getElementById('chatSendBtn').disabled=false;document.getElementById('chatCloseBtn').disabled=s.status==='closed';
+}
+
 function go(panel){
 document.querySelectorAll('.nav-item').forEach(i=>i.classList.toggle('active', i.dataset.panel===panel));
 document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id==='panel-'+panel));
 document.getElementById('sidebar').classList.remove('open');
 document.getElementById('sidebarBackdrop')?.classList.remove('active');
 if(panel==='bookings'||panel==='sell'){markRequestsRead(panel);if(panel==='bookings')renderBookings();else renderSell();renderRequestAlert();}
+if(panel==='chats')loadChatSessions();
 }
 function renderOverview(){
 document.getElementById('statRow').innerHTML = `
