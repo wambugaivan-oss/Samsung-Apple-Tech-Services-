@@ -78,6 +78,28 @@
   let sessionId = "";
   try { sessionId = sessionStorage.getItem("satsu_web_chat_session") || ""; } catch (_) {}
   const endpoint = "https://qlqtfwyohgqjbqnoesev.supabase.co/functions/v1/website-chat";
+  const seenReplyIds = new Set();
+  async function pollReplies() {
+    if (!sessionId || !panel.classList.contains("open")) return;
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "poll", sessionId })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok || !Array.isArray(result.messages)) return;
+      result.messages.forEach((item) => {
+        if (!seenReplyIds.has(item.id)) {
+          seenReplyIds.add(item.id);
+          addBubble(item.message, "bot");
+        }
+      });
+    } catch (error) {
+      console.warn("Could not refresh website chat replies:", error);
+    }
+  }
+  window.setInterval(pollReplies, 5000);
 
   const whatsappUrl = "https://wa.me/256756922058?text=Hello%2C%20I%20want%20to%20contact%20Samsung%20Apple%20Tech%20Services";
   const closeContactMenu = () => {
@@ -95,6 +117,7 @@
   contactMenu.querySelector("#satsu-open-webchat").addEventListener("click", () => {
     closeContactMenu();
     panel.classList.add("open");
+    pollReplies();
   });
   document.addEventListener("click", (event) => {
     if (!contactWrap.contains(event.target)) closeContactMenu();
@@ -122,6 +145,7 @@
       sessionId = result.sessionId;
       try { sessionStorage.setItem("satsu_web_chat_session", sessionId); } catch (_) {}
       addBubble(result.reply, "bot");
+      pollReplies();
     } catch (error) {
       addBubble("Sorry, your message could not be sent. Please try again or contact us by WhatsApp.", "bot");
       console.error("Website chat:", error);
