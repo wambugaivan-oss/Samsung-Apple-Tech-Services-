@@ -64,7 +64,8 @@ module.exports = async function handler(req, res) {
     const id = String(rawId);
     const services = loadServices();
     const base = services[id] ? Object.assign({}, services[id]) : null;
-    // Built-in service keys are self-contained; only numeric/database-only IDs need a DB lookup.\n    const db = base ? null : await loadDbService(id);
+    // Built-in service keys are self-contained; only numeric/database-only IDs need a DB lookup.
+    const db = base ? null : await loadDbService(id);
     let service = base;
     if (db) {
       const brand = db.brand || (base && base.brand) || "All Brands";
