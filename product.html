@@ -13,7 +13,7 @@
 (function(){
   const rawId = new URLSearchParams(window.location.search).get('id');
   const canonical = document.getElementById('pageCanonical');
-  if (rawId !== null && /^(0|[1-9]\\d*)$/.test(rawId)) {
+  if (rawId !== null && /^(0|[1-9]\d*)$/.test(rawId)) {
     canonical.href = 'https://samsungappletechservices.site/product.html?id=' + String(Number(rawId));
   } else {
     const robots = document.createElement('meta');
@@ -164,7 +164,7 @@ function fmt(n){ return "UGX "+Number(n).toLocaleString(); }
 function waLink(text){ return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`; }
 const params = new URLSearchParams(location.search);
 const rawProductId = params.get('id');
-const id = rawProductId !== null && /^(0|[1-9]\\d*)$/.test(rawProductId) ? Number(rawProductId) : NaN;
+const id = rawProductId !== null && /^(0|[1-9]\d*)$/.test(rawProductId) ? Number(rawProductId) : NaN;
 const item = SATSU_INV.getById(id);
 if(!item){
 const robotsMeta = document.querySelector('meta[name="robots"]') || document.createElement('meta');
