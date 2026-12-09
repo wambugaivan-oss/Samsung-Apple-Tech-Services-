@@ -27,7 +27,7 @@
   ],
   "functions": {
     "api/product.js": {
-      "includeFiles": "{product.html,inventory-data.js,inventory.js,product-seo.js}"
+      "includeFiles": "{product.html,inventory-data.js,inventory.js,product-seo.js,config.js}"
     },
     "api/service.js": {
       "includeFiles": "{service.html,config.js}"
