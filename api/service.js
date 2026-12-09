@@ -26,10 +26,19 @@ async function loadDbService(id) {
     const key = (config.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/) || [])[1];
     if (!url || !key) return null;
     const endpoint = url.replace(/\/$/, "") + "/rest/v1/services?select=id,name,brand,cat,time,warranty,price&id=eq." + encodeURIComponent(id);
-    const response = await fetch(endpoint, {headers:{"apikey":key,"Authorization":"Bearer "+key,"Accept":"application/json"}});
-    if (!response.ok) throw new Error("Service record request returned " + response.status);
-    const rows = await response.json();
-    return Array.isArray(rows) && rows.length ? rows[0] : null;
+    const controller = new AbortController();
+    const timeout = setTimeout(function() { controller.abort(); }, 2500);
+    try {
+      const response = await fetch(endpoint, {
+        headers:{"apikey":key,"Authorization":"Bearer "+key,"Accept":"application/json"},
+        signal:controller.signal
+      });
+      if (!response.ok) throw new Error("Service record request returned " + response.status);
+      const rows = await response.json();
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    } finally {
+      clearTimeout(timeout);
+    }
   } catch (error) {
     console.error("Service database lookup unavailable:", error && error.message);
     return null;
@@ -55,7 +64,7 @@ module.exports = async function handler(req, res) {
     const id = String(rawId);
     const services = loadServices();
     const base = services[id] ? Object.assign({}, services[id]) : null;
-    const db = await loadDbService(id);
+    // Built-in service keys are self-contained; only numeric/database-only IDs need a DB lookup.\n    const db = base ? null : await loadDbService(id);
     let service = base;
     if (db) {
       const brand = db.brand || (base && base.brand) || "All Brands";
