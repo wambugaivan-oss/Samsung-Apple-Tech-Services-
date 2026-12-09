@@ -39,11 +39,11 @@ function setInner(html, id, tag, value) {
 async function loadProductImage(id) {
   try {
     const config = fs.readFileSync(path.join(process.cwd(), "config.js"), "utf8");
-    const url = (config.match(/SUPABASE_URL:\\s*"([^"]+)"/) || [])[1];
-    const key = (config.match(/SUPABASE_ANON_KEY:\\s*"([^"]+)"/) || [])[1];
+    const url = (config.match(/SUPABASE_URL:\s*"([^"]+)"/) || [])[1];
+    const key = (config.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/) || [])[1];
     if (!url || !key) return null;
     const slot = "product." + id + ".image";
-    const endpoint = url.replace(/\\/$/, "") + "/rest/v1/site_images?slot_key=eq." +
+    const endpoint = url.replace(/\/$/, "") + "/rest/v1/site_images?slot_key=eq." +
       encodeURIComponent(slot) + "&select=image_url,alt_text&order=position.asc&limit=1";
     const controller = new AbortController();
     const timer = setTimeout(function() { controller.abort(); }, 2500);
@@ -55,7 +55,7 @@ async function loadProductImage(id) {
       if (!response.ok) return null;
       const rows = await response.json();
       const image = Array.isArray(rows) && rows[0] && rows[0].image_url;
-      return typeof image === "string" && /^https:\\/\\//i.test(image) ? image : null;
+      return typeof image === "string" && /^https:\/\//i.test(image) ? image : null;
     } finally {
       clearTimeout(timer);
     }
