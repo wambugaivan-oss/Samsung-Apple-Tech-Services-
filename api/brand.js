@@ -109,7 +109,7 @@ module.exports = function handler(req, res) {
         '<div class="ticket"><div class="ticket-body"><h3>' + escapeHtml(brand) +
         ' repair enquiries</h3><p>Contact the team with your exact model to confirm supported repairs, parts availability and current pricing.</p></div></div>');
       html = setInner(html, "repairListTitle", "h2", escapeHtml(brand + " Repair Enquiries"));
-      html = html.replace(/(<div id="repCount">)[\\s\\S]*?(<\\/div>)/i, "$1Model availability by enquiry$2");
+      html = setInner(html, "repCount", "div", "Model availability by enquiry");
     }
     const schema = {"@context":"https://schema.org","@type":"Service","name":brand+" repair services in Kampala",
       "serviceType":brand+" "+deviceWord+" repair","provider":{"@type":"LocalBusiness","@id":"https://samsungappletechservices.site/#business",
