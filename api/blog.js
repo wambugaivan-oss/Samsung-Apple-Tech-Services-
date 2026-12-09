@@ -41,17 +41,31 @@ async function loadPosts() {
     const url = (config.match(/SUPABASE_URL:\s*"([^"]+)"/) || [])[1];
     const key = (config.match(/SUPABASE_ANON_KEY:\s*"([^"]+)"/) || [])[1];
     if (!url || !key) throw new Error("Public content database is not configured");
-    const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/blog_posts?select=id,title,slug,excerpt,body,created_at,image_url&order=created_at.desc", {
-      headers: {"apikey":key,"Authorization":"Bearer "+key,"Accept":"application/json"}
-    });
-    if (!response.ok) throw new Error("Blog content request returned " + response.status);
-    const rows = await response.json();
+    const controller = new AbortController();
+    const timeout = setTimeout(function() { controller.abort(); }, 3000);
+    let rows;
+    try {
+      const response = await fetch(url.replace(/\/$/, "") + "/rest/v1/blog_posts?select=id,title,slug,excerpt,body,created_at,image_url&order=created_at.desc", {
+        headers: {"apikey":key,"Authorization":"Bearer "+key,"Accept":"application/json"},
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error("Blog content request returned " + response.status);
+      rows = await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
     livePostsCache = (Array.isArray(rows) ? rows : []).map(function(p) {
       return Object.assign({}, p, {tag:"Repair Guide"});
     });
     livePostsAt = now;
+    livePostsUnavailable = false;
     return livePostsCache;
   } catch (error) {
+    if (livePostsCache && livePostsCache.length) {
+      console.error("Live blog refresh failed; serving cached articles:", error && error.message);
+      livePostsUnavailable = false;
+      return livePostsCache;
+    }
     console.error("Live blog content unavailable; using built-in articles:", error && error.message);
     livePostsUnavailable = true;
     return [];
