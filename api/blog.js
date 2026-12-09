@@ -24,8 +24,22 @@ function safeArticleHtml(value) {
     .replace(/\s+(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, "");
 }
 function setInner(html, id, tag, value) {
-  const pattern = new RegExp("(<" + tag + "[^>]*id=\"" + id + "\"[^>]*>)[\\s\\S]*?(</" + tag + ">)", "i");
-  return html.replace(pattern, function(_, open, close) { return open + value + close; });
+  const openPattern = new RegExp("<" + tag + "\\b(?=[^>]*\\bid=\"" + id + "\")[^>]*>", "i");
+  const openMatch = openPattern.exec(html);
+  if (!openMatch) return html;
+  const contentStart = openMatch.index + openMatch[0].length;
+  const tokenPattern = new RegExp("</?" + tag + "\\b[^>]*>", "gi");
+  tokenPattern.lastIndex = contentStart;
+  let depth = 1;
+  let token;
+  while ((token = tokenPattern.exec(html))) {
+    if (/^<\//.test(token[0])) depth -= 1;
+    else if (!/\/\s*>$/.test(token[0])) depth += 1;
+    if (depth === 0) {
+      return html.slice(0, contentStart) + String(value == null ? "" : value) + html.slice(token.index);
+    }
+  }
+  return html;
 }
 function loadTemplate() {
   if (!templateCache) templateCache = fs.readFileSync(path.join(process.cwd(), "blog.html"), "utf8");
