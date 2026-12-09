@@ -127,6 +127,7 @@ module.exports = async function handler(req, res) {
       html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i, "$1" + escapeHtml(description) + "$2");
       html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i, "$1" + canonical + "$2");
       html = html.replace('<div id="listView">','<div id="listView" style="display:none">');
+      html = html.replace('<h1>The Tech Care Journal</h1>','<div class="section-title">The Tech Care Journal</div>');
       html = html.replace('<div id="articleView">','<div id="articleView" style="display:block">');
       html = setInner(html, "artCrumb", "span", escapeHtml(post.title));
       html = setInner(html, "artTitle", "h1", escapeHtml(post.title));
