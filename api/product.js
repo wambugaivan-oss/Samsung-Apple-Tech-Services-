@@ -193,7 +193,7 @@ module.exports = async function handler(req, res) {
       const heading = other.model + (other.part !== item.part ? " — " + other.part : "");
       return '<a class="related-card" href="product.html?id=' + encodeURIComponent(other.id) + '">' +
         '<div class="related-body"><div class="cat">' + escapeHtml(other.brand) + '</div>' +
-        '<h4>' + escapeHtml(heading) + '</h4><div class="p">' + escapeHtml(otherPrice) + '</div></div></a>';
+        '<h3>' + escapeHtml(heading) + '</h3><div class="p">' + escapeHtml(otherPrice) + '</div></div></a>';
     }
     html = setInner(html, "relatedModelTitle", "h2",
       "Other repairs for the " + escapeHtml(device));
