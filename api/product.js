@@ -131,6 +131,7 @@ module.exports = async function handler(req, res) {
     const canonical = "https://samsungappletechservices.site/product.html?id=" + id;
 
     let html = htmlSource;
+    html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
     html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i,
       "<title id=\"pageTitle\">" + escapeHtml(seo.title) + "</title>");
     html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i,
