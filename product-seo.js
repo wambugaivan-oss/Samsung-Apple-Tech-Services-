@@ -134,9 +134,13 @@
           : 'Listed total price, including fitting: ' + amount + '.'));
     const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
     const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
-    const partVariant = part.match(/\(([^)]+)\)$/);
-    const shortPart = partVariant ? cap(part.replace(/\s*\([^)]*\)$/,''),16) + ' (' + partVariant[1] + ')' : cap(part,22);
-    const title = cap(shortPart + ' | ' + brand + ' ' + cap(shortModel,25) + ' | Kampala', 68);
+    let titlePart = part.replace(/\s*\([^)]*\)$/,'').trim();
+    if(category === 'Repair Services' && /motherboard/i.test(part)) titlePart = 'Motherboard Repair';
+    if(/tempered glass/i.test(part)) titlePart = /tablet/i.test(part) ? 'Tablet Screen Protector' : 'Phone Screen Protector';
+    const shortPart = cap(titlePart,18);
+    const baseTitle = shortPart + ' | ' + brand + ' ' + cap(shortModel,25);
+    const titleWithLocation = baseTitle + ' | Kampala';
+    const title = titleWithLocation.length <= 60 ? titleWithLocation : baseTitle;
     const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
       (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
       priceText + ' Contact Samsung Apple Tech Services.', 158);
