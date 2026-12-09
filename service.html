@@ -70,13 +70,13 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.7rem,3.4vw,
 .step p{margin-top:8px;font-size:.83rem;color:var(--steel);}
 .faq{border-top:1px solid var(--line);}
 .faq-item{border-bottom:1px solid var(--line);padding:16px 0;cursor:pointer;}
-.faq-item h4{font-size:.88rem;font-weight:700;display:flex;justify-content:space-between;}
+.faq-item h3{font-size:.88rem;font-weight:700;display:flex;justify-content:space-between;}
 .faq-item p{font-size:.82rem;color:var(--steel);margin-top:10px;max-height:0;overflow:hidden;transition:max-height .3s;}
 .faq-item.open p{max-height:200px;}
 .related-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
 .related-card{background:var(--paper);border:1px solid var(--line);padding:18px;transition:box-shadow .2s;}
 .related-card:hover{box-shadow:0 10px 26px rgba(11,15,20,.08);}
-.related-card h4{font-family:var(--font-display);font-size:.85rem;font-weight:700;}
+.related-card h3{font-family:var(--font-display);font-size:.85rem;font-weight:700;}
 .related-card .p{font-family:var(--font-mono);font-size:.78rem;color:var(--signal-dim);margin-top:8px;}
 footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-top:40px;text-align:center;font-size:.72rem;}
 .float-wa{position:fixed;bottom:24px;right:24px;z-index:400;width:56px;height:56px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(37,211,102,.45);}
@@ -239,14 +239,14 @@ SATSU_DB.addBooking({customer_name:null, customer_phone:null, items:[{name:s.nam
 });
 document.getElementById('floatWa').href = waLink(`Hello, I'd like to book: ${s.name}.`);
 document.getElementById('faqList').innerHTML = s.faqs.map(f=>`
-<div class="faq-item"><h4>${f[0]}<span>+</span></h4><p>${f[1]}</p></div>`).join('') +
-`<div class="faq-item"><h4>Is there a warranty?<span>+</span></h4><p>${s.warranty!=='—' ? 'Yes — this repair carries a '+s.warranty+' warranty against the same fault recurring.' : 'This service does not carry a fixed warranty as outcomes depend on device condition.'}</p></div>`;
+<div class="faq-item"><h3>${f[0]}<span>+</span></h3><p>${f[1]}</p></div>`).join('') +
+`<div class="faq-item"><h4>Is there a warranty?<span>+</span></h3><p>${s.warranty!=='—' ? 'Yes — this repair carries a '+s.warranty+' warranty against the same fault recurring.' : 'This service does not carry a fixed warranty as outcomes depend on device condition.'}</p></div>`;
 document.querySelectorAll('.faq-item').forEach(item=>item.addEventListener('click', ()=>item.classList.toggle('open')));
 const related = Object.entries(SERVICES).filter(([k,v])=>k!==id && v.cat===s.cat).slice(0,3);
 const fallback = Object.entries(SERVICES).filter(([k,v])=>k!==id).slice(0,3);
 const relList = related.length ? related : fallback;
 document.getElementById('relatedGrid').innerHTML = relList.map(([k,v])=>
-`<a class="related-card" href="service.html?repair=${k}"><h4>${v.name}</h4><div class="p">${fmt(v.price)}</div></a>`).join('');
+`<a class="related-card" href="service.html?repair=${k}"><h4>${v.name}</h3><div class="p">${fmt(v.price)}</div></a>`).join('');
 document.getElementById('serviceSchema').textContent = JSON.stringify({
 "@context":"https://schema.org","@type":"Service",
 "name":s.name,"serviceType":s.cat,

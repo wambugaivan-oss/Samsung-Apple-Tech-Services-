@@ -7,6 +7,12 @@ function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+function trimText(value, max) {
+  const text = String(value == null ? "" : value).replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const shortened = text.slice(0, max - 1).replace(/\s+\S*$/, "").trim();
+  return (shortened || text.slice(0, max - 1)) + "…";
+}
 function setInner(html, id, tag, value) {
   const pattern = new RegExp("(<" + tag + "[^>]*id=\"" + id + "\"[^>]*>)[\\s\\S]*?(</" + tag + ">)", "i");
   return html.replace(pattern, function(_, open, close) { return open + value + close; });
@@ -91,9 +97,9 @@ module.exports = async function handler(req, res) {
     const canonical = "https://samsungappletechservices.site/service.html?repair=" + encodeURIComponent(id);
     const hasPrice = service.price !== null && service.price !== undefined && Number.isFinite(Number(service.price));
     const priceText = hasPrice ? (Number(service.price) === 0 ? "Free" : "UGX " + Number(service.price).toLocaleString("en-US")) : "Price on request";
-    const title = service.name + " in Kampala | Samsung Apple Tech Services Uganda";
-    const description = service.desc + (hasPrice ? " Listed starting price: " + priceText + "." : " Contact us for the current price.") +
-      " Contact Samsung Apple Tech Services in Kampala to confirm the repair and arrange a booking.";
+    const title = trimText(service.name + " | Kampala", 60);
+    const description = trimText(service.desc + (hasPrice ? " Listed starting price: " + priceText + "." : " Contact us for the current price.") +
+      " Contact Samsung Apple Tech Services in Kampala to confirm the repair and arrange a booking.", 158);
 
     let html = templateCache;
     html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
@@ -115,10 +121,10 @@ module.exports = async function handler(req, res) {
       : (service.warranty === "—" ? "This service has no fixed warranty stated. Ask the team about the terms before proceeding."
         : "The listed warranty is " + service.warranty + " for this repair. Coverage applies only to the specific part or work performed and is subject to inspection and the published repair warranty terms.");
     const faqs = (service.faqs || []).map(function(f) {
-      return '<div class="faq-item"><h4>' + escapeHtml(f[0]) + '</h4><p>' + escapeHtml(f[1]) + '</p></div>';
+      return '<div class="faq-item"><h3>' + escapeHtml(f[0]) + '</h3><p>' + escapeHtml(f[1]) + '</p></div>';
     }).join("") +
-      '<div class="faq-item"><h4>What warranty applies to this repair?</h4><p>' + escapeHtml(warrantyAnswer) + ' See <a href="terms.html#repair-warranty">repair warranty terms</a>.</p></div>' +
-      '<div class="faq-item"><h4>How do I arrange this repair in Kampala?</h4><p>Contact Samsung Apple Tech Services with your device model and symptoms to confirm the repair, current quote and appointment.</p></div>';
+      '<div class="faq-item"><h3>What warranty applies to this repair?</h3><p>' + escapeHtml(warrantyAnswer) + ' See <a href="terms.html#repair-warranty">repair warranty terms</a>.</p></div>' +
+      '<div class="faq-item"><h3>How do I arrange this repair in Kampala?</h3><p>Contact Samsung Apple Tech Services with your device model and symptoms to confirm the repair, current quote and appointment.</p></div>';
     html = setInner(html, "faqList", "div", faqs);
 
     // Keep service discovery links in the initial HTML so crawlers do not
@@ -136,7 +142,7 @@ module.exports = async function handler(req, res) {
         ? "Price on request"
         : (Number(related.price) === 0 ? "Free" : "UGX " + Number(related.price).toLocaleString("en-US"));
       return '<a class="related-card" href="/service.html?repair=' + encodeURIComponent(key) +
-        '"><h4>' + escapeHtml(related.name) + '</h4><div class="p">' +
+        '"><h3>' + escapeHtml(related.name) + '</h3><div class="p">' +
         escapeHtml(relatedPrice) + '</div></a>';
     }).join("");
     html = setInner(html, "relatedGrid", "div", relatedHtml ||

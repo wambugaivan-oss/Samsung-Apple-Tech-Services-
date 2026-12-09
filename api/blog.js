@@ -10,6 +10,12 @@ function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+function trimText(value, max) {
+  const text = String(value == null ? "" : value).replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const shortened = text.slice(0, max - 1).replace(/\s+\S*$/, "").trim();
+  return (shortened || text.slice(0, max - 1)) + "…";
+}
 function safeArticleHtml(value) {
   return String(value || "")
     .replace(/<\s*(script|iframe|object|embed|form|input|button|textarea|select)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
@@ -82,10 +88,14 @@ module.exports = async function handler(req, res) {
     const template = loadTemplate();
     const defaults = loadDefaults();
     const live = await loadPosts();
-    const posts = live.concat(defaults).filter(function(p) { return p && p.slug && p.title; });
+    const postMap = new Map();
+    defaults.forEach(function(p) { if (p && p.slug && p.title) postMap.set(p.slug, p); });
+    live.forEach(function(p) { if (p && p.slug && p.title) postMap.set(p.slug, p); });
+    const posts = Array.from(postMap.values());
     const query = req.query || {};
     const slug = String(Array.isArray(query.post) ? query.post[0] : (query.post || ""));
     let html = template;
+    html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
     if (slug) {
       const post = posts.find(function(p) { return p.slug === slug; });
       if (!post && livePostsUnavailable) {
@@ -96,8 +106,8 @@ module.exports = async function handler(req, res) {
         return;
       }
       if (!post) return sendNotFound(res);
-      const title = post.title + " | Samsung Apple Tech Services Uganda";
-      const description = post.excerpt || ("Repair advice from Samsung Apple Tech Services Uganda: " + post.title);
+      const title = post.title + " | Samsung Apple Tech";
+      const description = trimText(post.excerpt || ("Repair advice from Samsung Apple Tech Services Uganda: " + post.title), 158);
       const canonical = "https://samsungappletechservices.site/blog.html?post=" + encodeURIComponent(post.slug);
       html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i, "<title id=\"pageTitle\">" + escapeHtml(title) + "</title>");
       html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i, "$1" + escapeHtml(description) + "$2");
@@ -117,7 +127,7 @@ module.exports = async function handler(req, res) {
       const ld = '<script type="application/ld+json" id="articleStructuredData">' + JSON.stringify(articleSchema).replace(/</g,"\\u003c") + '</script>';
       html = html.replace("</head>", ld + "\n</head>");
       if (post.image_url) {
-        html = html.replace('<h1 id="artTitle">', '<img class="art-img" src="' + escapeHtml(post.image_url) + '" alt="' + escapeHtml(post.title) + '"><h1 id="artTitle">');
+        html = html.replace('<h1 id="artTitle">', '<img class="art-img" src="' + escapeHtml(post.image_url) + '" alt="' + escapeHtml(post.title) + '" loading="eager" decoding="async" fetchpriority="high"><h1 id="artTitle">');
       }
       const wa = "https://wa.me/256756922058?text=" + encodeURIComponent('Hello, I read your article "' + post.title + '" and would like help with my device.');
       html = html.replace('id="artWaBtn">', 'id="artWaBtn" href="' + escapeHtml(wa) + '">');
@@ -125,7 +135,7 @@ module.exports = async function handler(req, res) {
       const canonical = "https://samsungappletechservices.site/blog.html";
       const cards = posts.map(function(post) {
         return '<div class="post-card">' +
-          (post.image_url ? '<img class="post-card-img" src="' + escapeHtml(post.image_url) + '" alt="' + escapeHtml(post.title) + '">' : "") +
+          (post.image_url ? '<img class="post-card-img" src="' + escapeHtml(post.image_url) + '" alt="' + escapeHtml(post.title) + '" width="640" height="360" loading="lazy" decoding="async">' : "") +
           '<div class="post-card-body"><div class="post-tag">' + escapeHtml(post.tag || "Repair Guide") + '</div>' +
           '<h3>' + escapeHtml(post.title) + '</h3><p>' + escapeHtml(post.excerpt || "") + '</p>' +
           '<a class="read-link" href="blog.html?post=' + encodeURIComponent(post.slug) + '">Read guide →</a></div></div>';

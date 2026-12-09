@@ -7,6 +7,12 @@ function escapeHtml(value) {
   return String(value == null ? "" : value).replace(/&/g, "&amp;").replace(/</g, "&lt;")
     .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+function trimText(value, max) {
+  const text = String(value == null ? "" : value).replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  const shortened = text.slice(0, max - 1).replace(/\s+\S*$/, "").trim();
+  return (shortened || text.slice(0, max - 1)) + "…";
+}
 function setInner(html, id, tag, value) {
   const pattern = new RegExp("(<" + tag + "[^>]*id=\"" + id + "\"[^>]*>)[\\s\\S]*?(</" + tag + ">)", "i");
   return html.replace(pattern, function(_, open, close) { return open + value + close; });
@@ -72,28 +78,39 @@ module.exports = function handler(req, res) {
     if (!templateCache) templateCache = fs.readFileSync(path.join(process.cwd(), "brand.html"), "utf8");
     const mappings = BRAND_MAP[brand] || [];
     const inv = loadInventory();
+    const allItems = inv.all();
     let items = [];
     mappings.forEach(function(m) {
-      let rows = inv.all().filter(function(i) { return i.brand === m[0] && i.type === m[1]; });
+      let rows = allItems.filter(function(i) { return i.brand === m[0] && i.type === m[1]; });
       if (m[2]) rows = rows.filter(function(i) { return i.model.startsWith(m[2]); });
       items = items.concat(rows);
+    });
+    const modelCounts = new Map();
+    items.forEach(function(i) {
+      const key = i.brand + "|" + i.type + "|" + i.model;
+      modelCounts.set(key, (modelCounts.get(key) || 0) + 1);
     });
     const modelRecords = Array.from(new Map(items.map(function(i) {
       return [i.brand + "|" + i.type + "|" + i.model, {brand:i.brand,type:i.type,model:i.model}];
     })).values()).sort(function(a,b) { return a.model.localeCompare(b.model); });
     const isLaptop = ["Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"].includes(brand);
     const deviceWord = isLaptop ? "laptop" : "phone";
-    const title = brand + " " + (isLaptop ? "Laptop" : "Phone") + " Repair in Kampala | Samsung Apple Tech Services Uganda";
-    const description = "Samsung Apple Tech Services provides " + brand + " " + deviceWord + " diagnostics and repair in Kampala, including screen, battery, charging and other model-specific faults. Contact the team to confirm parts and booking.";
+    const title = trimText(brand + " Repair Kampala | Samsung Apple Tech", 60);
+    const description = items.length
+      ? trimText("Browse listed " + brand + " repair parts and services in Kampala. Check available models and components, then contact us to confirm compatibility, availability and the final quote.", 158)
+      : trimText("No " + brand + " parts are currently listed. Contact Samsung Apple Tech Services with your exact model and fault to check sourcing, compatibility and repair options.", 158);
+    const isIndexable = items.length > 0;
+    if (!isIndexable) res.setHeader("X-Robots-Tag", "noindex, follow");
     const canonical = "https://samsungappletechservices.site/brand.html?brand=" + encodeURIComponent(brand);
     const modelLinks = modelRecords.slice(0, 180).map(function(record) {
       const href = "catalogue.html?b=" + encodeURIComponent(record.brand) + "&t=" + encodeURIComponent(record.type) + "&q=" + encodeURIComponent(record.model);
-      const count = items.filter(function(i) { return i.brand === record.brand && i.type === record.type && i.model === record.model; }).length;
+      const count = modelCounts.get(record.brand + "|" + record.type + "|" + record.model) || 0;
       return '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(record.model) + '</a> <span>(' + count + ' listed repair parts or services)</span></li>';
     }).join("");
     let html = templateCache;
     html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
-    html = html.replace(/(<link rel="canonical" id="pageCanonical")/i, '<meta name="robots" content="index, follow, max-image-preview:large">\n$1');
+    html = html.replace(/(<link rel="canonical" id="pageCanonical")/i,
+      '<meta name="robots" content="' + (isIndexable ? 'index, follow, max-image-preview:large' : 'noindex, follow') + '">\n$1');
     html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i, "<title id=\"pageTitle\">" + escapeHtml(title) + "</title>");
     html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i, "$1" + escapeHtml(description) + "$2");
     html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i, "$1" + canonical + "$2");

@@ -36,16 +36,10 @@
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Nokia</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Sony</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Motorola</loc><priority>0.5</priority></url>
-<url><loc>https://samsungappletechservices.site/brand.html?brand=OnePlus</loc><priority>0.5</priority></url>
-<url><loc>https://samsungappletechservices.site/brand.html?brand=Realme</loc><priority>0.5</priority></url>
-<url><loc>https://samsungappletechservices.site/brand.html?brand=Honor</loc><priority>0.5</priority></url>
-<url><loc>https://samsungappletechservices.site/brand.html?brand=Nothing</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Asus</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Lenovo</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=HP</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=Dell</loc><priority>0.5</priority></url>
-<url><loc>https://samsungappletechservices.site/brand.html?brand=Acer</loc><priority>0.5</priority></url>
-<url><loc>https://samsungappletechservices.site/brand.html?brand=MS%20Surface</loc><priority>0.5</priority></url>
 <url><loc>https://samsungappletechservices.site/brand.html?brand=MacBook</loc><priority>0.6</priority></url>
 
 <!-- Model-specific screen services and repair guides -->
@@ -6280,4 +6274,7 @@
 <url><loc>https://samsungappletechservices.site/product.html?id=6217</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://samsungappletechservices.site/product.html?id=6218</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
 <url><loc>https://samsungappletechservices.site/product.html?id=6219</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=signs-your-battery-needs-replacing</loc><priority>0.6</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=what-to-do-if-your-phone-falls-in-water</loc><priority>0.6</priority></url>
+<url><loc>https://samsungappletechservices.site/blog.html?post=genuine-vs-aftermarket-screens</loc><priority>0.6</priority></url>
 </urlset>

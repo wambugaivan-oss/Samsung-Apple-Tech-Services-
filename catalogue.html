@@ -5,8 +5,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Browse Repair Parts & Prices | Samsung Apple Tech Services Uganda</title>
-<meta name="description" content="Search screens, batteries, charging ports, back glass, cameras and more for every major phone, TV, laptop and tablet brand in Kampala — real prices, instant WhatsApp booking.">
+<title>Repair Parts &amp; Prices | Samsung Apple Tech</title>
+<meta name="description" content="Browse phone, tablet, TV and laptop repair parts in Kampala. Filter by brand, model and component, then contact us to confirm price and availability.">
 <link rel="canonical" href="https://samsungappletechservices.site/catalogue.html">
 <meta name="theme-color" content="#0B0F14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,8 +47,8 @@ header{background:rgba(252,251,248,.94);backdrop-filter:blur(10px);border-bottom
 .esimu-btn:hover{background:var(--copper-2);}
 .browse-layout{display:grid;grid-template-columns:230px 1fr;gap:26px;align-items:start;padding:26px 0 60px;}
 .filter-panel{background:var(--paper);border:1px solid var(--line);padding:20px;position:sticky;top:82px;max-height:calc(100vh - 100px);overflow-y:auto;}
-.filter-panel h4{font-family:var(--font-mono);font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel);margin:16px 0 10px;display:flex;justify-content:space-between;}
-.filter-panel h4:first-child{margin-top:0;}
+.filter-panel .filter-heading{font-family:var(--font-mono);font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel);margin:16px 0 10px;display:flex;justify-content:space-between;}
+.filter-panel .filter-heading:first-child{margin-top:0;}
 .filter-panel .clear-link{color:var(--copper);cursor:pointer;text-transform:none;letter-spacing:0;font-weight:700;}
 .filter-list{max-height:170px;overflow-y:auto;padding-right:4px;}
 .filter-list label{display:flex;align-items:center;gap:8px;font-size:.78rem;margin-bottom:8px;cursor:pointer;}
@@ -91,6 +91,11 @@ footer .copy{text-align:center;font-size:.72rem;}
 .float-wa{position:fixed;bottom:24px;right:24px;z-index:400;width:56px;height:56px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(37,211,102,.45);}
 .float-wa svg{width:27px;height:27px;fill:#fff;}
 @media(max-width:900px){.browse-layout{grid-template-columns:1fr;}.filter-panel{position:static;max-height:none;}.top-search{display:none;}}
+
+.catalogue-intro{max-width:1200px;margin:0 auto 22px;padding:0 clamp(18px,4vw,48px);}
+.catalogue-intro h2{font-family:var(--font-display);font-size:1.12rem;font-weight:700;margin-bottom:6px;}
+.catalogue-intro p{font-size:.82rem;color:var(--steel);max-width:920px;line-height:1.65;}
+.filter-panel .filter-heading{font-family:var(--font-mono);font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel);margin:16px 0 10px;display:flex;justify-content:space-between;}
 </style>
 </head>
 <body>
@@ -110,16 +115,20 @@ footer .copy{text-align:center;font-size:.72rem;}
 <a href="https://essimuuganda.site/" target="_blank" rel="noopener" class="esimu-btn">Browse Phones on Esimu Uganda →</a>
 </div>
 </div>
+<section class="container catalogue-intro" aria-labelledby="catalogueIntroTitle">
+<h2 id="catalogueIntroTitle">Find the right part for your device</h2>
+<p>Use the filters to narrow the catalogue by device type, brand, model, component and price range. Listings reflect the current catalogue record; contact the team to confirm exact compatibility and availability before booking. Need a repair rather than a part? See our <a href="samsung-repair.html">Samsung repair</a> and <a href="iphone-repair.html">iPhone repair</a> pages.</p>
+</section>
 <div class="container browse-layout">
 <aside class="filter-panel">
-<h4>Device Type <span class="clear-link" id="clearType">Clear</span></h4>
+<h2 class="filter-heading">Device Type <span class="clear-link" id="clearType">Clear</span></h2>
 <div class="filter-list" id="typeFilters"></div>
-<h4>Brand <span class="clear-link" id="clearBrand">Clear</span></h4>
+<h2 class="filter-heading">Brand <span class="clear-link" id="clearBrand">Clear</span></h2>
 <input type="text" class="mini-search" id="brandSearch" placeholder="Search brands…">
 <div class="filter-list" id="brandFilters"></div>
-<h4>Category <span class="clear-link" id="clearCat">Clear</span></h4>
+<h2 class="filter-heading">Category <span class="clear-link" id="clearCat">Clear</span></h2>
 <div class="filter-list" id="catFilters"></div>
-<h4>Price Range (UGX)</h4>
+<h2 class="filter-heading">Price Range (UGX)</h2>
 <div class="price-inputs"><input type="number" id="minPrice" placeholder="Min"><span>–</span><input type="number" id="maxPrice" placeholder="Max"></div>
 </aside>
 <div>
