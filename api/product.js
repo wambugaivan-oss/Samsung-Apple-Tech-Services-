@@ -36,6 +36,35 @@ function setInner(html, id, tag, value) {
   });
 }
 
+async function loadProductImage(id) {
+  try {
+    const config = fs.readFileSync(path.join(process.cwd(), "config.js"), "utf8");
+    const url = (config.match(/SUPABASE_URL:\\s*"([^"]+)"/) || [])[1];
+    const key = (config.match(/SUPABASE_ANON_KEY:\\s*"([^"]+)"/) || [])[1];
+    if (!url || !key) return null;
+    const slot = "product." + id + ".image";
+    const endpoint = url.replace(/\\/$/, "") + "/rest/v1/site_images?slot_key=eq." +
+      encodeURIComponent(slot) + "&select=image_url,alt_text&order=position.asc&limit=1";
+    const controller = new AbortController();
+    const timer = setTimeout(function() { controller.abort(); }, 2500);
+    try {
+      const response = await fetch(endpoint, {
+        headers: {"apikey":key,"Authorization":"Bearer "+key,"Accept":"application/json"},
+        signal: controller.signal
+      });
+      if (!response.ok) return null;
+      const rows = await response.json();
+      const image = Array.isArray(rows) && rows[0] && rows[0].image_url;
+      return typeof image === "string" && /^https:\\/\\//i.test(image) ? image : null;
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (error) {
+    console.error("Product image lookup unavailable:", error && error.message);
+    return null;
+  }
+}
+
 function sendNotFound(res) {
   res.statusCode = 404;
   res.setHeader("Content-Type", "text/html; charset=utf-8");
@@ -43,7 +72,7 @@ function sendNotFound(res) {
   res.end("<!doctype html><html lang='en'><meta charset='utf-8'><title>Item not found</title><h1>Catalogue item not found</h1><p><a href='/catalogue.html'>Browse the catalogue</a></p></html>");
 }
 
-module.exports = function handler(req, res) {
+module.exports = async function handler(req, res) {
   try {
     const queryId = req.query && req.query.id !== undefined ? req.query.id : null;
     const urlMatch = String(req.url || "").match(/[?&]id=(\d+)/);
@@ -154,25 +183,30 @@ module.exports = function handler(req, res) {
         "addressCountry": "UG"
       }
     };
-    let structuredData;
+    let structuredData = null;
     if (retail) {
-      structuredData = {
-        "@context": "https://schema.org",
-        "@type": "Product",
-        "name": item.part + " — " + device,
-        "description": seo.description,
-        "sku": String(item.id),
-        "brand": { "@type": "Brand", "name": item.brand },
-        "category": category,
-        "offers": (!item.quoteOnly && Number(item.total) > 0) ? {
-          "@type": "Offer",
-          "url": canonical,
-          "priceCurrency": "UGX",
-          "price": String(Number(item.total)),
-          "seller": business
-        } : undefined
-      };
-      if (!structuredData.offers) delete structuredData.offers;
+      // Only emit Product markup when a real, crawlable image has been uploaded for this item.
+      const productImage = await loadProductImage(id);
+      if (productImage) {
+        structuredData = {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          "name": item.part + " — " + device,
+          "image": [productImage],
+          "description": seo.description,
+          "sku": String(item.id),
+          "brand": { "@type": "Brand", "name": item.brand },
+          "category": category,
+          "offers": (!item.quoteOnly && Number(item.total) > 0) ? {
+            "@type": "Offer",
+            "url": canonical,
+            "priceCurrency": "UGX",
+            "price": String(Number(item.total)),
+            "seller": business
+          } : undefined
+        };
+        if (!structuredData.offers) delete structuredData.offers;
+      }
     } else {
       structuredData = {
         "@context": "https://schema.org",
@@ -185,11 +219,13 @@ module.exports = function handler(req, res) {
         "areaServed": { "@type": "City", "name": "Kampala" }
       };
     }
-    const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
-    html = html.replace(
-      '<script type="application/ld+json" id="productSchema"></script>',
-      '<script type="application/ld+json" id="productSchema">' + jsonLd + '</script>'
-    );
+    if (structuredData) {
+      const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+      html = html.replace(
+        '<script type="application/ld+json" id="productSchema"></script>',
+        '<script type="application/ld+json" id="productSchema">' + jsonLd + '</script>'
+      );
+    }
 
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/html; charset=utf-8");
