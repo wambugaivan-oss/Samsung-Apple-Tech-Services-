@@ -120,7 +120,7 @@ module.exports = async function handler(req, res) {
         return;
       }
       if (!post) return sendNotFound(res);
-      const title = post.title + " | Samsung Apple Tech";
+      const title = trimText(post.title, 39) + " | Samsung Apple Tech";
       const description = trimText(post.excerpt || ("Repair advice from Samsung Apple Tech Services Uganda: " + post.title), 158);
       const canonical = "https://samsungappletechservices.site/blog.html?post=" + encodeURIComponent(post.slug);
       html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i, "<title id=\"pageTitle\">" + escapeHtml(title) + "</title>");
