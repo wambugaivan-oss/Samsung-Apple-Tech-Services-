@@ -8,6 +8,21 @@
 <title id="pageTitle">Repair Part | Samsung Apple Tech Services Uganda</title>
 <meta name="description" id="pageDesc" content="Genuine-quality repair part with same-day fitting in Kampala.">
 <link rel="canonical" id="pageCanonical" href="https://samsungappletechservices.site/product.html">
+<script>
+/* Set the product's canonical before inventory or database scripts run. */
+(function(){
+  const rawId = new URLSearchParams(window.location.search).get('id');
+  const canonical = document.getElementById('pageCanonical');
+  if (rawId !== null && /^(0|[1-9]\\d*)$/.test(rawId)) {
+    canonical.href = 'https://samsungappletechservices.site/product.html?id=' + String(Number(rawId));
+  } else {
+    const robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex,follow';
+    document.head.appendChild(robots);
+  }
+})();
+</script>
 <meta name="theme-color" content="#0B0F14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,9 +163,14 @@ const WA_NUMBER = "256756922058";
 function fmt(n){ return "UGX "+Number(n).toLocaleString(); }
 function waLink(text){ return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`; }
 const params = new URLSearchParams(location.search);
-const id = Number(params.get('id'));
+const rawProductId = params.get('id');
+const id = rawProductId !== null && /^(0|[1-9]\\d*)$/.test(rawProductId) ? Number(rawProductId) : NaN;
 const item = SATSU_INV.getById(id);
 if(!item){
+const robotsMeta = document.querySelector('meta[name="robots"]') || document.createElement('meta');
+robotsMeta.name = 'robots';
+robotsMeta.content = 'noindex,follow';
+if (!robotsMeta.parentNode) document.head.appendChild(robotsMeta);
 document.querySelector('.hero').innerHTML = `<div style="grid-column:1/-1;padding:60px 0;text-align:center;">
 <h1>Item not found</h1><p style="margin-top:12px;color:var(--steel);"><a href="catalogue.html" style="color:var(--copper);font-weight:700;">← Browse the full catalogue</a></p></div>`;
 } else {
