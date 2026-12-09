@@ -149,35 +149,12 @@ function waLink(text){ return `https://wa.me/${WA_NUMBER}?text=${encodeURICompon
 /* All 24 brands from the brief. Repairs available "for every brand" plus brand-specific extras. */
 const ALL_BRANDS = ["Samsung","Apple","Google Pixel","Huawei","Oppo","Vivo","Redmi","Xiaomi","Tecno","Infinix","Nokia","Sony","Motorola","OnePlus","Realme","Honor","Nothing","Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"];
 const LAPTOP_BRANDS = ["Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"];
-const UNIVERSAL_REPAIRS_PHONE = [
-{id:"screen",name:"Screen Replacement",cat:"Screen",time:"30–45 min",warranty:"30 days",price:{Apple:220000,Samsung:190000,default:120000}},
-{id:"battery",name:"Battery Replacement",cat:"Battery",time:"20–30 min",warranty:"30 days",price:{Apple:135000,default:65000}},
-{id:"charging",name:"Charging Port Repair",cat:"Charging",time:"20–30 min",warranty:"30 days",price:{default:65000}},
-{id:"camera",name:"Camera Repair",cat:"Camera",time:"20–30 min",warranty:"30 days",price:{default:110000}},
-{id:"backglass",name:"Back Glass Replacement",cat:"Back Glass",time:"20–30 min",warranty:"30 days",price:{default:95000}},
-{id:"water",name:"Water Damage Recovery",cat:"Water",time:"2–24 hrs",warranty:"14 days",price:{default:95000}},
-{id:"software",name:"Software Repair & Unlocking",cat:"Software",time:"20–60 min",warranty:"7 days",price:{default:40000}},
-{id:"data",name:"Data Recovery",cat:"Data",time:"1–3 hrs",warranty:"—",price:{default:75000}},
-{id:"diagnostic",name:"Full Diagnostics",cat:"Diagnostics",time:"15–20 min",warranty:"—",price:{default:0}},
-];
-const UNIVERSAL_REPAIRS_LAPTOP = [
-{id:"lscreen",name:"Screen Replacement",cat:"Screen",time:"45–60 min",warranty:"30 days",price:{MacBook:280000,default:190000}},
-{id:"lbattery",name:"Battery Replacement",cat:"Battery",time:"30–45 min",warranty:"30 days",price:{default:130000}},
-{id:"lkeyboard",name:"Keyboard Replacement",cat:"Charging",time:"45–60 min",warranty:"30 days",price:{default:110000}},
-{id:"lcharging",name:"Charging Port / DC Jack Repair",cat:"Charging",time:"30–45 min",warranty:"30 days",price:{default:90000}},
-{id:"ldata",name:"Data Recovery",cat:"Data",time:"1–4 hrs",warranty:"—",price:{default:95000}},
-{id:"lsoftware",name:"OS Reinstall & Software Repair",cat:"Software",time:"30–90 min",warranty:"7 days",price:{default:50000}},
-{id:"ldiagnostic",name:"Full Diagnostics",cat:"Diagnostics",time:"20–30 min",warranty:"—",price:{default:0}},
-];
 const params = new URLSearchParams(window.location.search);
 const brand = params.get('brand') || 'Samsung';
 const isLaptop = LAPTOP_BRANDS.includes(brand);
-const pool = isLaptop ? UNIVERSAL_REPAIRS_LAPTOP : UNIVERSAL_REPAIRS_PHONE;
 const deviceWord = isLaptop ? "laptop" : "phone";
 /* Maps a brand pill to real rows in the Excel-sourced inventory, where they exist.
-Nothing here is invented — brands with no matching data (OnePlus, Realme, Honor,
-Nothing, Acer, Microsoft Surface) simply fall back to the generic estimate pool above,
-exactly as before. */
+Only matching inventory records are presented; brands without matching inventory use an enquiry-only message. */
 const INV_MAP = {
 "Samsung": [{b:"Samsung", t:"Phone"}, {b:"Samsung", t:"TV"}],
 "Apple": [{b:"Apple", t:"Phone"}, {b:"Apple", t:"Laptop"}],
@@ -275,31 +252,16 @@ if(el) SATSU_applySlotImage(key, el);
 renderModels('');
 document.getElementById('modelSearch').addEventListener('input', e=>renderModels(e.target.value));
 } else {
-/* FALLBACK MODE (unchanged): generic per-category estimate pricing */
-document.getElementById('repCount').firstChild.textContent = pool.length;
-document.getElementById('repairListTitle').textContent = `${brand} Repairs We Offer`;
-document.getElementById('brandTicketGrid').innerHTML = pool.map(r=>{
-const price = r.price[brand] ?? r.price.default;
-const priceLabel = price===0 ? "Free" : fmt(price);
-return `<div class="ticket">
+document.getElementById('repCount').firstChild.textContent = "By enquiry";
+document.getElementById('repairListTitle').textContent = `${brand} Repair Enquiries`;
+document.getElementById('brandTicketGrid').innerHTML = `<div class="ticket">
 <div class="ticket-body">
-<div class="ticket-cat">${brand} · ${r.cat}</div>
-<h3>${brand} ${r.name}</h3>
-<div class="ticket-meta"><span>⏱ ${r.time}</span><span>🛡 ${r.warranty}</span></div>
-<div class="ticket-foot">
-<div class="ticket-price"><small>Estimated from</small>${priceLabel}</div>
-<a class="view-btn" href="${waLink(`Hello, I'd like to book ${brand} ${r.name}.`)}" target="_blank" data-book-name="${brand} ${r.name}" data-book-price="${price}">Book Now</a>
-</div>
+<div class="ticket-cat">${brand} · Model compatibility</div>
+<h3>Ask about your ${brand} device</h3>
+<p>Contact the team with your exact model to confirm repair options, parts availability and current pricing.</p>
+<a class="view-btn" href="${waLink(`Hello, I need help with my ${brand} device. Please confirm supported repairs, parts availability and current pricing.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>
 </div>
 </div>`;
-}).join('');
-document.querySelectorAll('[data-book-name]').forEach(btn=>{
-btn.addEventListener('click', ()=>{
-SATSU_DB.addBooking({customer_name:null, customer_phone:null,
-items:[{name:btn.dataset.bookName, price:Number(btn.dataset.bookPrice)}],
-total_price:Number(btn.dataset.bookPrice), notes:"Submitted via brand page: "+brand});
-});
-});
 }
 document.getElementById('otherBrands').innerHTML = ALL_BRANDS.filter(b=>b!==brand)
 .map(b=>`<a href="brand.html?brand=${encodeURIComponent(b)}">${b}</a>`).join('');
