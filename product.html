@@ -255,8 +255,8 @@ const schemaOffer = item.quoteOnly ? undefined : {
       "areaServed":{"@type":"City","name":"Kampala"}
     };
   }
-  document.getElementById('productSchema').textContent = productStructuredData
-    ? JSON.stringify(productStructuredData) : '';
+  const productSchemaEl = document.getElementById('productSchema');
+  if(productSchemaEl && productStructuredData) productSchemaEl.textContent = JSON.stringify(productStructuredData);
 })();
 }
 }
