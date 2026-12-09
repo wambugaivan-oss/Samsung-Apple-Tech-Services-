@@ -8,6 +8,16 @@
 <title id="pageTitle">Repair Service | Samsung Apple Tech Services Uganda</title>
 <meta name="description" id="pageDesc" content="Professional device repair in Kampala. Same-day service, 30-day warranty.">
 <link rel="canonical" id="pageCanonical" href="https://samsungappletechservices.site/service.html">
+<script>
+/* Resolve the service URL's canonical synchronously, before async overrides. */
+(function(){
+  const allowed = new Set(['iph-screen','sam-screen','iph-batt','and-batt','charge-port','water','software','data','cam','back-glass','laptop-screen','tab-screen']);
+  const requested = new URLSearchParams(window.location.search).get('repair');
+  const serviceId = allowed.has(requested) ? requested : 'iph-screen';
+  document.getElementById('pageCanonical').href =
+    'https://samsungappletechservices.site/service.html?repair=' + encodeURIComponent(serviceId);
+})();
+</script>
 <meta name="theme-color" content="#0B0F14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -211,8 +221,9 @@ camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 
 function fmt(n){ return "UGX "+n.toLocaleString(); }
 function waLink(text){ return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`; }
 const params = new URLSearchParams(window.location.search);
-const id = params.get('repair') || 'iph-screen';
-const s = SERVICES[id] || SERVICES['iph-screen'];
+const requestedServiceId = params.get('repair');
+const id = Object.prototype.hasOwnProperty.call(SERVICES, requestedServiceId) ? requestedServiceId : 'iph-screen';
+const s = SERVICES[id];
 (async function(){
 /* Pick up any admin-panel edits (price/time/warranty/name) for this service id,
 from Supabase if configured, otherwise this browser's local demo storage. */
