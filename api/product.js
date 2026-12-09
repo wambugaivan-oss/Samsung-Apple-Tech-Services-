@@ -48,8 +48,9 @@ module.exports = function handler(req, res) {
     const queryId = req.query && req.query.id !== undefined ? req.query.id : null;
     const urlMatch = String(req.url || "").match(/[?&]id=(\d+)/);
     const rawId = queryId !== null ? String(Array.isArray(queryId) ? queryId[0] : queryId) : (urlMatch ? urlMatch[1] : null);
-    if (rawId === null || !/^\d+$/.test(rawId)) return sendNotFound(res);
+    if (rawId === null || !/^(0|[1-9]\\d*)$/.test(rawId)) return sendNotFound(res);
     const id = Number(rawId);
+    if (!Number.isSafeInteger(id)) return sendNotFound(res);
     const app = loadInventory();
     const item = app.SATSU_INV.getById(id);
     if (!item) return sendNotFound(res);
