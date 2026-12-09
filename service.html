@@ -241,13 +241,13 @@ SATSU_DB.addBooking({customer_name:null, customer_phone:null, items:[{name:s.nam
 document.getElementById('floatWa').href = waLink(`Hello, I'd like to book: ${s.name}.`);
 document.getElementById('faqList').innerHTML = s.faqs.map(f=>`
 <div class="faq-item"><h3>${f[0]}<span>+</span></h3><p>${f[1]}</p></div>`).join('') +
-`<div class="faq-item"><h4>Is there a warranty?<span>+</span></h3><p>${s.warranty!=='—' ? 'Yes — this repair carries a '+s.warranty+' warranty against the same fault recurring.' : 'This service does not carry a fixed warranty as outcomes depend on device condition.'}</p></div>`;
+`<div class="faq-item"><h3>Is there a warranty?<span>+</span></h3><p>${s.warranty!=='—' ? 'Yes — this repair carries a '+s.warranty+' warranty against the same fault recurring.' : 'This service does not carry a fixed warranty as outcomes depend on device condition.'}</p></div>`;
 document.querySelectorAll('.faq-item').forEach(item=>item.addEventListener('click', ()=>item.classList.toggle('open')));
 const related = Object.entries(SERVICES).filter(([k,v])=>k!==id && v.cat===s.cat).slice(0,3);
 const fallback = Object.entries(SERVICES).filter(([k,v])=>k!==id).slice(0,3);
 const relList = related.length ? related : fallback;
 document.getElementById('relatedGrid').innerHTML = relList.map(([k,v])=>
-`<a class="related-card" href="service.html?repair=${k}"><h4>${v.name}</h3><div class="p">${fmt(v.price)}</div></a>`).join('');
+`<a class="related-card" href="service.html?repair=${k}"><h3>${v.name}</h3><div class="p">${fmt(v.price)}</div></a>`).join('');
 if(!ssrServiceData){
 document.getElementById('serviceSchema').textContent = JSON.stringify({
 "@context":"https://schema.org","@type":"Service",
