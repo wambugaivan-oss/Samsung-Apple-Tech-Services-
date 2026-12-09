@@ -1,0 +1,177 @@
+const fs = require("fs");
+const path = require("path");
+
+let cachedInventory = null;
+let cachedTemplate = null;
+
+function loadInventory() {
+  if (cachedInventory) return cachedInventory;
+  const root = process.cwd();
+  const sandbox = {};
+  const raw = fs.readFileSync(path.join(root, "inventory-data.js"), "utf8");
+  const inventory = fs.readFileSync(path.join(root, "inventory.js"), "utf8");
+  const seo = fs.readFileSync(path.join(root, "product-seo.js"), "utf8");
+  new Function("window", raw + "\n" + inventory + "\n" + seo)(sandbox);
+  if (!sandbox.SATSU_INV || !sandbox.SATSU_PRODUCT_SEO) {
+    throw new Error("Catalogue or SEO generator did not initialise");
+  }
+  cachedInventory = sandbox;
+  return cachedInventory;
+}
+
+function escapeHtml(value) {
+  return String(value == null ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function setInner(html, id, tag, value) {
+  const pattern = new RegExp("(<" + tag + "[^>]*id=\"" + id +
+    "\"[^>]*>)[\\s\\S]*?(</" + tag + ">)", "i");
+  return html.replace(pattern, function(_, open, close) {
+    return open + value + close;
+  });
+}
+
+function sendNotFound(res) {
+  res.statusCode = 404;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  res.end("<!doctype html><html lang='en'><meta charset='utf-8'><title>Item not found</title><h1>Catalogue item not found</h1><p><a href='/catalogue.html'>Browse the catalogue</a></p></html>");
+}
+
+module.exports = function handler(req, res) {
+  try {
+    const queryId = req.query && req.query.id !== undefined ? req.query.id : null;
+    const urlMatch = String(req.url || "").match(/[?&]id=(\d+)/);
+    const rawId = queryId !== null ? String(Array.isArray(queryId) ? queryId[0] : queryId) : (urlMatch ? urlMatch[1] : null);
+    if (rawId === null || !/^\d+$/.test(rawId)) return sendNotFound(res);
+    const id = Number(rawId);
+    const app = loadInventory();
+    const item = app.SATSU_INV.getById(id);
+    if (!item) return sendNotFound(res);
+
+    if (!cachedTemplate) {
+      cachedTemplate = fs.readFileSync(path.join(process.cwd(), "product.html"), "utf8");
+    }
+    const htmlSource = cachedTemplate;
+    const category = app.SATSU_INV.friendlyCategory(item);
+    const retail = app.SATSU_INV.isRetail(item);
+    const formatPrice = value => "UGX " + Number(value || 0).toLocaleString("en-US");
+    const seo = app.SATSU_PRODUCT_SEO.build(item, category, retail, formatPrice);
+    const device = [item.brand, item.model].filter(Boolean).join(" ");
+    const canonical = "https://samsungappletechservices.site/product.html?id=" + id;
+
+    let html = htmlSource;
+    html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i,
+      "<title id=\"pageTitle\">" + escapeHtml(seo.title) + "</title>");
+    html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i,
+      "$1" + escapeHtml(seo.description) + "$2");
+    html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i,
+      "$1" + canonical + "$2");
+    html = setInner(html, "productName", "h1", escapeHtml(item.part + " — " + device));
+    html = setInner(html, "productDesc", "p", escapeHtml(seo.intro));
+    html = setInner(html, "seoIntro", "p", escapeHtml(seo.intro));
+    const faqHtml = seo.faqs.map(faq =>
+      "<article><h3>" + escapeHtml(faq.q) + "</h3><p>" +
+      escapeHtml(faq.a) + "</p></article>"
+    ).join("");
+    html = setInner(html, "seoFaqList", "div", faqHtml);
+
+    // Render essential catalogue facts in the initial HTML response.
+    const priceLabel = retail ? "Price" : (item.quoteOnly ? "Price on request" :
+      (item.partOnlyPrice ? "Battery part price (installation separate)" : "Total price (part + labour)"));
+    const displayPrice = item.quoteOnly ? "Price on request" :
+      formatPrice(item.partOnlyPrice ? item.price : item.total);
+    const statHtml = retail
+      ? '<div class="stat"><span>Type</span><b>Retail Item</b></div>' +
+        '<div class="stat"><span>Compatibility</span><b>' + escapeHtml(item.model) + '</b></div>' +
+        '<div class="stat"><span>Availability</span><b>Confirm with shop</b></div>'
+      : '<div class="stat"><span>Repair Time</span><b>' + escapeHtml(item.duration || "Confirm with team") + '</b></div>' +
+        '<div class="stat"><span>Device Type</span><b>' + escapeHtml(item.type) + '</b></div>' +
+        '<div class="stat"><span>Category</span><b>' + escapeHtml(category) + '</b></div>';
+    html = setInner(html, "statGrid", "div", statHtml);
+    html = setInner(html, "priceLabel", "div", escapeHtml(priceLabel));
+    html = setInner(html, "statPrice", "div", escapeHtml(displayPrice));
+    const breakdown = item.quoteOnly || retail ? "" : item.partOnlyPrice
+      ? "<span>Battery part: " + escapeHtml(formatPrice(item.price)) + "</span><span>Installation charged separately</span>"
+      : "<span>Part: " + escapeHtml(formatPrice(item.price)) + "</span><span>Labour: " + escapeHtml(formatPrice(item.labor)) + "</span>";
+    html = setInner(html, "priceBreakdown", "div", breakdown);
+    const initialBadges = '<span class="badge">' + escapeHtml(item.brand) + '</span>' +
+      '<span class="badge warm">' + escapeHtml(category) + '</span>' +
+      (retail ? '<span class="badge">Retail Item</span>' : "");
+    html = setInner(html, "badgeRow", "div", initialBadges);
+    html = setInner(html, "deviceLine", "div",
+      "Compatible with: " + escapeHtml(device) + " (" + escapeHtml(item.type) + ")");
+    const warrantyText = retail
+      ? "Confirm the applicable product guarantee and warranty on your receipt."
+      : "Selected completed repairs carry a three-month limited repair warranty for qualifying faults in the specific part or work performed. Inspection and exclusions apply.";
+    html = setInner(html, "warrantyNote", "div", escapeHtml(warrantyText));
+
+    const business = {
+      "@type": "LocalBusiness",
+      "@id": "https://samsungappletechservices.site/#business",
+      "name": "Samsung Apple Tech Services Uganda",
+      "url": "https://samsungappletechservices.site/",
+      "telephone": "+256756922058",
+      "email": "wambugaivan@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Kisa Kyaparamara Building, William Street",
+        "addressLocality": "Kampala",
+        "addressCountry": "UG"
+      }
+    };
+    let structuredData;
+    if (retail) {
+      structuredData = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": item.part + " — " + device,
+        "description": seo.description,
+        "sku": String(item.id),
+        "brand": { "@type": "Brand", "name": item.brand },
+        "category": category,
+        "offers": (!item.quoteOnly && Number(item.total) > 0) ? {
+          "@type": "Offer",
+          "url": canonical,
+          "priceCurrency": "UGX",
+          "price": String(Number(item.total)),
+          "seller": business
+        } : undefined
+      };
+      if (!structuredData.offers) delete structuredData.offers;
+    } else {
+      structuredData = {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        "name": item.part + " — " + device,
+        "description": seo.description,
+        "serviceType": category,
+        "provider": business,
+        "termsOfService": "https://samsungappletechservices.site/terms.html",
+        "areaServed": { "@type": "City", "name": "Kampala" }
+      };
+    }
+    const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+    html = html.replace(
+      '<script type="application/ld+json" id="productSchema"></script>',
+      '<script type="application/ld+json" id="productSchema">' + jsonLd + '</script>'
+    );
+
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.end(html);
+  } catch (error) {
+    console.error("Product server rendering failed:", error && error.message);
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end("Unable to load this catalogue item right now.");
+  }
+};
