@@ -117,6 +117,9 @@ module.exports = async function handler(req, res) {
 
     let html = templateCache;
     html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
+    const ssrPayload = JSON.stringify(Object.assign({id:id}, service)).replace(/</g, "\\u003c");
+    html = html.replace("</head>", '<script type="application/json" id="ssrServiceData">' + ssrPayload + '</script>\\n</head>');
+    html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
     html = html.replace(/(<link rel="canonical" id="pageCanonical")/i, '<meta name="robots" content="index, follow, max-image-preview:large">\n$1');
     html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i, "<title id=\"pageTitle\">" + escapeHtml(title) + "</title>");
     html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i, "$1" + escapeHtml(description) + "$2");
