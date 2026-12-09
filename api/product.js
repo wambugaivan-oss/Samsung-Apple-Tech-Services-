@@ -84,6 +84,30 @@ module.exports = async function handler(req, res) {
     const item = app.SATSU_INV.getById(id);
     if (!item) return sendNotFound(res);
 
+    // Only one canonical page is exposed for each model/part combination in the
+    // public catalogue. Redirect raw inventory duplicates to that selected item
+    // instead of serving a second self-canonical URL for the same repair.
+    const visibleItems = app.SATSU_INV.all();
+    const isVisible = visibleItems.some(other => String(other.id) === String(item.id));
+    if (!isVisible) {
+      const partKey = value => /back glass/i.test(value || "")
+        ? "back glass" : String(value || "").toLowerCase();
+      const identity = other => [
+        other.type,
+        String(other.brand || "").toLowerCase(),
+        String(other.model || "").toLowerCase(),
+        partKey(other.part)
+      ].join("|");
+      const canonicalItem = visibleItems.find(other => identity(other) === identity(item));
+      if (!canonicalItem) return sendNotFound(res);
+      res.statusCode = 301;
+      res.setHeader("Location", "/product.html?id=" + encodeURIComponent(canonicalItem.id));
+      res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.end();
+      return;
+    }
+
     if (!cachedTemplate) {
       cachedTemplate = fs.readFileSync(path.join(process.cwd(), "product.html"), "utf8");
     }
@@ -142,7 +166,7 @@ module.exports = async function handler(req, res) {
     html = setInner(html, "warrantyNote", "div", escapeHtml(warrantyText));
 
     // Render crawlable related-item links in the initial HTML, not only after browser JavaScript runs.
-    const allItems = app.SATSU_INV.all();
+    const allItems = visibleItems;
     const sameModel = allItems.filter(function(other) {
       return String(other.id) !== String(item.id) && other.brand === item.brand &&
         other.model === item.model;
