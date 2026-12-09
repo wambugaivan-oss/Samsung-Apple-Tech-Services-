@@ -153,15 +153,22 @@
             'The listed ' + (retail ? 'item price' : 'total price') + ' is ' + amount + '. Confirm current availability with the team.')
       },
       {q:info.question,a:info.answer},
+      retail
+        ? {
+            q:'Can I get this ' + part + ' in Kampala?',
+            a:'Contact the team to confirm current stock, compatibility with your device and collection or delivery arrangements before purchase.'
+          }
+        : {
+            q:'How long does this ' + part + ' repair take?',
+            a:turnaround
+              ? 'The catalogue lists ' + clean(item.duration) + ' for this item. Actual turnaround can depend on diagnosis and parts availability.'
+              : 'Contact the team to confirm the expected turnaround for this exact model and part.'
+          },
       {
-        q:'How long does this ' + part + ' repair take?',
-        a:turnaround
-          ? 'The catalogue lists ' + clean(item.duration) + ' for this item. Actual turnaround can depend on diagnosis and parts availability.'
-          : 'Contact the team to confirm the expected turnaround for this exact model and part.'
-      },
-      {
-        q:'How do I enquire or book in Kampala?',
-        a:'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
+        q: retail ? 'How do I enquire or purchase in Kampala?' : 'How do I enquire or book in Kampala?',
+        a: retail
+          ? 'Use the WhatsApp or Call option on this page. Include the device model and accessory name so the team can confirm compatibility and arrange your purchase.'
+          : 'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
       }
     ];
     return {title,description,intro,faqs,searchTerms:info.terms};
