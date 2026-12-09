@@ -255,12 +255,16 @@ module.exports = async function handler(req, res) {
         "areaServed": { "@type": "City", "name": "Kampala" }
       };
     }
+    const schemaPlaceholder = '<script type="application/ld+json" id="productSchema"></script>';
     if (structuredData) {
       const jsonLd = JSON.stringify(structuredData).replace(/</g, "\\u003c");
       html = html.replace(
-        '<script type="application/ld+json" id="productSchema"></script>',
+        schemaPlaceholder,
         '<script type="application/ld+json" id="productSchema">' + jsonLd + '</script>'
       );
+    } else {
+      // Do not emit an empty JSON-LD script when a retail listing has no verified product image.
+      html = html.replace(schemaPlaceholder, '');
     }
 
     res.statusCode = 200;
