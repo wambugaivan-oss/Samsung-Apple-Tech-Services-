@@ -112,6 +112,34 @@ module.exports = function handler(req, res) {
       : "Selected completed repairs carry a three-month limited repair warranty for qualifying faults in the specific part or work performed. Inspection and exclusions apply.";
     html = setInner(html, "warrantyNote", "div", escapeHtml(warrantyText));
 
+    // Render crawlable related-item links in the initial HTML, not only after browser JavaScript runs.
+    const allItems = app.SATSU_INV.all();
+    const sameModel = allItems.filter(function(other) {
+      return String(other.id) !== String(item.id) && other.brand === item.brand &&
+        other.model === item.model;
+    }).slice(0, 8);
+    const samePart = allItems.filter(function(other) {
+      return String(other.id) !== String(item.id) && other.part === item.part &&
+        other.type === item.type;
+    }).slice(0, 8);
+    function relatedCard(other) {
+      const otherPrice = other.quoteOnly ? "Price on request" :
+        formatPrice(other.partOnlyPrice ? other.price : other.total);
+      const heading = other.model + (other.part !== item.part ? " — " + other.part : "");
+      return '<a class="related-card" href="product.html?id=' + encodeURIComponent(other.id) + '">' +
+        '<div class="related-body"><div class="cat">' + escapeHtml(other.brand) + '</div>' +
+        '<h4>' + escapeHtml(heading) + '</h4><div class="p">' + escapeHtml(otherPrice) + '</div></div></a>';
+    }
+    html = setInner(html, "relatedModelTitle", "h2",
+      "Other repairs for the " + escapeHtml(device));
+    html = setInner(html, "relatedModelGrid", "div", sameModel.length
+      ? sameModel.map(relatedCard).join("")
+      : '<p>No other listed repairs for this exact model yet. Contact the team to enquire.</p>');
+    html = setInner(html, "relatedPartTitle", "h2", escapeHtml(item.part) + " for other devices");
+    html = setInner(html, "relatedPartGrid", "div", samePart.length
+      ? samePart.map(relatedCard).join("")
+      : '<p>No other matching parts are currently listed.</p>');
+
     const business = {
       "@type": "LocalBusiness",
       "@id": "https://samsungappletechservices.site/#business",
