@@ -122,6 +122,9 @@
     const partOnly = !!item.partOnlyPrice;
     const amount = isQuote ? 'Price on request' :
       (retail ? formatPrice(item.total) : formatPrice(partOnly ? item.price : item.total));
+    const turnaround = !retail && clean(item.duration)
+      ? 'Listed repair time: ' + clean(item.duration) + '.'
+      : '';
     const priceText = isQuote
       ? 'Contact the team for a model-specific price.'
       : (partOnly
@@ -140,7 +143,8 @@
     const intro = retail
       ? part + ' for ' + device + '. ' + priceText + ' Contact the team to confirm compatibility and availability before purchase.'
       : 'Looking for ' + info.terms + ' for ' + device + ' in Kampala? This catalogue page lists the ' + part +
-        ' for this exact model. ' + priceText + ' Contact Samsung Apple Tech Services to confirm the part and arrange the next step.';
+        ' for this exact model. ' + priceText + (turnaround ? ' ' + turnaround : '') +
+        ' Contact Samsung Apple Tech Services to confirm the part and arrange the next step.';
     const faqs = [
       {
         q: 'What is the ' + device + ' ' + part + ' price?',
@@ -149,6 +153,12 @@
             'The listed ' + (retail ? 'item price' : 'total price') + ' is ' + amount + '. Confirm current availability with the team.')
       },
       {q:info.question,a:info.answer},
+      {
+        q:'How long does this ' + part + ' repair take?',
+        a:turnaround
+          ? 'The catalogue lists ' + clean(item.duration) + ' for this item. Actual turnaround can depend on diagnosis and parts availability.'
+          : 'Contact the team to confirm the expected turnaround for this exact model and part.'
+      },
       {
         q:'How do I enquire or book in Kampala?',
         a:'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
