@@ -111,6 +111,27 @@ module.exports = async function handler(req, res) {
       '<div class="faq-item"><h4>How do I arrange this repair in Kampala?</h4><p>Contact Samsung Apple Tech Services with your device model and symptoms to confirm the repair, current quote and appointment.</p></div>';
     html = setInner(html, "faqList", "div", faqs);
 
+    // Keep service discovery links in the initial HTML so crawlers do not
+    // depend on the browser-side related-services script.
+    const relatedServices = Object.keys(services).filter(function(key) {
+      return key !== id && services[key].cat === service.cat;
+    });
+    const fallbackServices = Object.keys(services).filter(function(key) {
+      return key !== id;
+    });
+    const relatedKeys = (relatedServices.length ? relatedServices : fallbackServices).slice(0, 3);
+    const relatedHtml = relatedKeys.map(function(key) {
+      const related = services[key];
+      const relatedPrice = related.price === null || related.price === undefined
+        ? "Price on request"
+        : (Number(related.price) === 0 ? "Free" : "UGX " + Number(related.price).toLocaleString("en-US"));
+      return '<a class="related-card" href="/service.html?repair=' + encodeURIComponent(key) +
+        '"><h4>' + escapeHtml(related.name) + '</h4><div class="p">' +
+        escapeHtml(relatedPrice) + '</div></a>';
+    }).join("");
+    html = setInner(html, "relatedGrid", "div", relatedHtml ||
+      '<p>Contact the team if you need help finding the right repair service.</p>');
+
     const schema = {
       "@context":"https://schema.org",
       "@type":"Service",
