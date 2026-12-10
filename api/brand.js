@@ -109,9 +109,13 @@ module.exports = function handler(req, res) {
     })).values()).sort(function(a,b) { return a.model.localeCompare(b.model); });
     const isLaptop = ["Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"].includes(brand);
     const deviceWord = isLaptop ? "laptop" : "phone";
-    const title = trimText(brand + " Repair Kampala | Samsung Apple Tech", 60);
+    const title = trimText(brand + " Repair Parts & Models Kampala | SATS", 60);
+    const modelNames = modelRecords.map(function(record) { return record.model; });
+    const categoryNames = Array.from(new Set(items.map(function(item) { return item.category; }).filter(Boolean))).sort();
+    const featuredModels = modelNames.slice(0, 5).join(", ");
+    const featuredParts = categoryNames.slice(0, 4).join(", ");
     const description = items.length
-      ? trimText("Browse listed " + brand + " repair parts and services in Kampala. Check available models and components, then contact us to confirm compatibility, availability and the final quote.", 158)
+      ? trimText(brand + " repair parts in Kampala for models including " + featuredModels + ". Browse listed " + featuredParts + " options and confirm fit, stock and pricing with our repair team.", 158)
       : trimText("No " + brand + " parts are currently listed. Contact Samsung Apple Tech Services with your exact model and fault to check sourcing, compatibility and repair options.", 158);
     const isIndexable = items.length > 0;
     if (!isIndexable) res.setHeader("X-Robots-Tag", "noindex, follow");
@@ -131,9 +135,11 @@ module.exports = function handler(req, res) {
     html = setInner(html, "brandTitle", "h1", escapeHtml(brand + " Repair Specialists in Kampala"));
     html = setInner(html, "brandDesc", "p", escapeHtml(description));
     html = setInner(html, "repCount", "div", String(modelRecords.length) + "<span>Models in repair catalogue</span>");
-    const intro = '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' models and repair parts</h2>' +
-      '<p>Browse model-specific ' + escapeHtml(brand) + ' repair options available in the Samsung Apple Tech Services catalogue. Each model link opens matching parts and services, including screens, batteries and other listed components where recorded. Prices and availability should be confirmed with the team before visiting.</p>' +
-      (modelLinks ? '<ul>' + modelLinks + '</ul>' : '<p>Contact the team with your exact ' + escapeHtml(brand) + ' model for a repair assessment and parts enquiry.</p>') + '</section>';
+    const intro = '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' models and repair parts in Kampala</h2>' +
+      '<p>Find repair options listed for ' + escapeHtml(brand) + ' devices at Samsung Apple Tech Services Uganda. This catalogue currently covers ' + modelRecords.length + ' distinct models' +
+      (categoryNames.length ? ', with recorded options across ' + escapeHtml(categoryNames.join(", ")) : '') +
+      '. Choose your exact model to see matching catalogue entries. Confirm the part variant, compatibility, stock and final quote with our Kampala team before booking.</p>' +
+      (modelLinks ? '<h3>Models currently represented in the catalogue</h3><ul>' + modelLinks + '</ul>' : '<p>Contact the team with your exact ' + escapeHtml(brand) + ' model for a repair assessment and parts enquiry.</p>') + '</section>';
     html = html.replace('</section>\n<div class="container section" id="modelSection"', '</section>\n' + intro + '\n<div class="container section" id="modelSection"');
     if (!modelRecords.length) {
       html = setInner(html, "brandTicketGrid", "div",
