@@ -161,7 +161,27 @@ module.exports = async function handler(req, res) {
         '"><h3>' + escapeHtml(related.name) + '</h3><div class="p">' +
         escapeHtml(relatedPrice) + '</div></a>';
     }).join("");
-    html = setInner(html, "relatedGrid", "div", relatedHtml ||
+
+    // These model-specific screen repairs are database-backed and are not in
+    // the built-in SERVICES object. Render links in the initial HTML so search
+    // crawlers do not have to wait for the browser-side database request.
+    const modelSpecificScreenRepairs = [
+      { id: "screen-samsung-s21-ultra", name: "Samsung Galaxy S21 Ultra Screen Replacement" },
+      { id: "screen-samsung-a05", name: "Samsung Galaxy A05 Screen Replacement" },
+      { id: "screen-samsung-a23", name: "Samsung Galaxy A23 Screen Replacement" },
+      { id: "screen-google-pixel-8", name: "Google Pixel 8 Screen Replacement" },
+      { id: "screen-tecno-spark-20", name: "Tecno Spark 20 Screen Replacement" },
+      { id: "screen-sony-xperia-z3", name: "Sony Xperia Z3 Screen Replacement" }
+    ];
+    const isScreenRepair = /screen|display/i.test(String(service.cat || "") + " " + String(service.name || ""));
+    const modelSpecificHtml = isScreenRepair ? modelSpecificScreenRepairs
+      .filter(function(item) { return item.id !== id; })
+      .map(function(item) {
+        return '<a class="related-card" href="/service.html?repair=' + encodeURIComponent(item.id) +
+          '"><h3>' + escapeHtml(item.name) + '</h3><div class="p">Model-specific screen repair</div></a>';
+      }).join("") : "";
+
+    html = setInner(html, "relatedGrid", "div", relatedHtml + modelSpecificHtml ||
       '<p>Contact the team if you need help finding the right repair service.</p>');
 
     const schema = {
