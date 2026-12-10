@@ -208,11 +208,11 @@ if(brand === 'Samsung'){
 document.querySelector('.hero-cta').insertAdjacentHTML('beforeend', `<a href="samsung-repair.html" class="btn btn-outline">Read Our Full Samsung Repair Guide →</a>`);
 }
 if(usingRealData){
-/* REAL-DATA MODE: group into models, show a browsable model grid backed by the Excel catalogue */
+/* REAL-DATA MODE: group inventory-backed entries; laptop groups are service tiers, not exact device models. */
 document.getElementById('repCount').firstChild.textContent = new Set(invItems.map(i=>i.brand+i.model)).size;
 document.getElementById('ticketSection').style.display = 'none';
 document.getElementById('modelSection').style.display = 'block';
-document.getElementById('modelSectionTitle').textContent = `${brand} Models We Repair`;
+document.getElementById('modelSectionTitle').textContent = isLaptop ? `${brand} Laptop Repair Tiers & Parts` : `${brand} Models We Repair`;
 const hasPhoneSource = invSources.some(s=>s.t==='Phone');
 if(hasPhoneSource) document.getElementById('esimuInline').style.display = 'flex';
 const byModel = {};
