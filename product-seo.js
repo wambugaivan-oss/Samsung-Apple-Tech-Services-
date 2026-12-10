@@ -122,6 +122,9 @@
     const partOnly = !!item.partOnlyPrice;
     const amount = isQuote ? 'Price on request' :
       (retail ? formatPrice(item.total) : formatPrice(partOnly ? item.price : item.total));
+    const turnaround = !retail && clean(item.duration)
+      ? 'Listed repair time: ' + clean(item.duration) + '.'
+      : '';
     const priceText = isQuote
       ? 'Contact the team for a model-specific price.'
       : (partOnly
@@ -131,16 +134,21 @@
           : 'Listed total price, including fitting: ' + amount + '.'));
     const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
     const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
-    const partVariant = part.match(/\(([^)]+)\)$/);
-    const shortPart = partVariant ? cap(part.replace(/\s*\([^)]*\)$/,''),16) + ' (' + partVariant[1] + ')' : cap(part,22);
-    const title = cap(shortPart + ' | ' + brand + ' ' + cap(shortModel,25) + ' | Kampala', 68);
+    let titlePart = part.replace(/\s*\([^)]*\)$/,'').trim();
+    if(category === 'Repair Services' && /motherboard/i.test(part)) titlePart = 'Motherboard Repair';
+    if(/tempered glass/i.test(part)) titlePart = /tablet/i.test(part) ? 'Tablet Screen Protector' : 'Phone Screen Protector';
+    const shortPart = cap(titlePart,18);
+    const baseTitle = shortPart + ' | ' + brand + ' ' + cap(shortModel,25);
+    const titleWithLocation = baseTitle + ' | Kampala';
+    const title = titleWithLocation.length <= 60 ? titleWithLocation : baseTitle;
     const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
       (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
       priceText + ' Contact Samsung Apple Tech Services.', 158);
     const intro = retail
       ? part + ' for ' + device + '. ' + priceText + ' Contact the team to confirm compatibility and availability before purchase.'
       : 'Looking for ' + info.terms + ' for ' + device + ' in Kampala? This catalogue page lists the ' + part +
-        ' for this exact model. ' + priceText + ' Contact Samsung Apple Tech Services to confirm the part and arrange the next step.';
+        ' for this exact model. ' + priceText + (turnaround ? ' ' + turnaround : '') +
+        ' Contact Samsung Apple Tech Services to confirm the part and arrange the next step.';
     const faqs = [
       {
         q: 'What is the ' + device + ' ' + part + ' price?',
@@ -149,9 +157,22 @@
             'The listed ' + (retail ? 'item price' : 'total price') + ' is ' + amount + '. Confirm current availability with the team.')
       },
       {q:info.question,a:info.answer},
+      retail
+        ? {
+            q:'Can I get this ' + part + ' in Kampala?',
+            a:'Contact the team to confirm current stock, compatibility with your device and collection or delivery arrangements before purchase.'
+          }
+        : {
+            q:'How long does this ' + part + ' repair take?',
+            a:turnaround
+              ? 'The catalogue lists ' + clean(item.duration) + ' for this item. Actual turnaround can depend on diagnosis and parts availability.'
+              : 'Contact the team to confirm the expected turnaround for this exact model and part.'
+          },
       {
-        q:'How do I enquire or book in Kampala?',
-        a:'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
+        q: retail ? 'How do I enquire or purchase in Kampala?' : 'How do I enquire or book in Kampala?',
+        a: retail
+          ? 'Use the WhatsApp or Call option on this page. Include the device model and accessory name so the team can confirm compatibility and arrange your purchase.'
+          : 'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
       }
     ];
     return {title,description,intro,faqs,searchTerms:info.terms};

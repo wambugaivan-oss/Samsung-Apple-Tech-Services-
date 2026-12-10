@@ -1,12 +1,42 @@
 {
-  "rewrites": [
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
     {
-      "source": "/admin",
-      "destination": "/admin.html"
+      "src": "/product\\.html$",
+      "dest": "/api/product"
     },
     {
-      "source": "/admin/",
-      "destination": "/admin.html"
+      "src": "/service\\.html$",
+      "dest": "/api/service"
+    },
+    {
+      "src": "/brand\\.html$",
+      "dest": "/api/brand"
+    },
+    {
+      "src": "/blog\\.html$",
+      "dest": "/api/blog"
+    },
+    {
+      "src": "/admin/?$",
+      "dest": "/admin.html"
+    },
+    {
+      "handle": "filesystem"
     }
-  ]
+  ],
+  "functions": {
+    "api/product.js": {
+      "includeFiles": "{product.html,inventory-data.js,inventory.js,product-seo.js,config.js}"
+    },
+    "api/service.js": {
+      "includeFiles": "{service.html,config.js}"
+    },
+    "api/brand.js": {
+      "includeFiles": "{brand.html,inventory-data.js,inventory.js}"
+    },
+    "api/blog.js": {
+      "includeFiles": "{blog.html,config.js}"
+    }
+  }
 }

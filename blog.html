@@ -5,15 +5,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title id="pageTitle">Repair Guides & Tech Tips | Samsung Apple Tech Services Uganda</title>
-<meta name="description" id="pageDesc" content="Repair guides, buying advice and device care tips from Samsung Apple Tech Services Uganda.">
+<title id="pageTitle">Repair Guides &amp; Tech Tips | Samsung Apple Tech</title>
+<meta name="description" id="pageDesc" content="Practical phone and device repair guides from Kampala technicians. Learn about screen, battery, water-damage and parts choices.">
 <link rel="canonical" id="pageCanonical" href="https://samsungappletechservices.site/blog.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-<script src="config.js"></script>
-<script src="db.js"></script>
-<script src="site-media.js"></script>
 <style>
 :root{--ink:#0B0F14;--porcelain:#F3F6FA;--paper:#FFFFFF;--signal:#0A7D65;--copper:#0B57D0;--steel:#4A5568;--line:rgba(11,15,20,.10);
 --font-display:'Sora',sans-serif;--font-body:'Inter',sans-serif;--font-mono:'JetBrains Mono',monospace;}
@@ -35,6 +32,7 @@ header{background:rgba(252,251,248,.94);backdrop-filter:blur(10px);border-bottom
 .page-head p{margin-top:14px;color:var(--steel);max-width:560px;font-size:.92rem;}
 #listView{padding:36px 0 60px;}
 .post-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+.post-grid-heading{font-family:var(--font-display);font-size:1.15rem;font-weight:700;margin-bottom:14px;}
 .post-card{background:var(--paper);border:1px solid var(--line);overflow:hidden;transition:box-shadow .2s,transform .2s;}
 .post-card-img{width:100%;height:150px;object-fit:cover;display:block;}
 .post-card-body{padding:22px;}
@@ -53,7 +51,7 @@ header{background:rgba(252,251,248,.94);backdrop-filter:blur(10px);border-bottom
 #articleView .body p{margin-bottom:18px;}
 #articleView .body h2{font-family:var(--font-display);font-size:1.2rem;margin:28px 0 12px;}
 .cta-box{margin-top:36px;background:var(--ink);color:#fff;padding:26px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
-.cta-box h4{font-family:var(--font-display);font-size:1rem;}
+.cta-box .cta-title{font-family:var(--font-display);font-size:1rem;font-weight:700;}
 .cta-box p{font-size:.8rem;color:rgba(255,255,255,.55);margin-top:4px;}
 .btn{display:inline-flex;padding:12px 20px;background:var(--copper);color:#fff;font-weight:700;font-size:.78rem;border:none;}
 footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-top:20px;text-align:center;font-size:.72rem;}
@@ -62,10 +60,11 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-to
 <body>
 <header>
 <div class="container nav-row">
-<a href="index.html" class="logo"><img src="logo.png" alt="Samsung Apple Tech Services Uganda" class="logo-img"></a>
+<a href="index.html" class="logo"><img src="logo.png" alt="Samsung Apple Tech Services Uganda" class="logo-img" width="204" height="102"></a>
 <a href="index.html" class="back-link">← Back to site</a>
 </div>
 </header>
+<main id="mainContent">
 <div id="listView">
 <div class="container page-head">
 <div class="eyebrow">Repair Guides &amp; Tips</div>
@@ -73,6 +72,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-to
 <p>Practical advice on keeping your devices running longer — written by the technicians who repair them every day in Kampala.</p>
 </div>
 <div class="container" style="margin-top:30px;">
+<h2 class="post-grid-heading">Latest repair guides</h2>
 <div class="post-grid" id="postGrid"></div>
 </div>
 </div>
@@ -83,11 +83,12 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-to
 <div class="meta" id="artMeta"></div>
 <div class="body" id="artBody"></div>
 <div class="cta-box">
-<div><h4>Need this fixed today?</h4><p>Book a free diagnosis — most repairs are done same day.</p></div>
+<div><h2 class="cta-title">Need this fixed today?</h2><p>Book a free diagnosis — most repairs are done same day.</p></div>
 <a href="#" class="btn" id="artWaBtn">WhatsApp Us</a>
 </div>
 </div>
 </div>
+</main>
 <footer>
 <div class="container" style="text-align:center;">
 <div style="display:flex;gap:12px;justify-content:center;margin-bottom:18px;">
@@ -130,7 +131,8 @@ body:`<p>Not all replacement screens are equal, and the difference isn't just pr
 ];
 function getAdminPosts(){ try{ return JSON.parse(localStorage.getItem('satsu_admin_posts')||'[]'); }catch(e){ return []; } }
 (async function(){
-// Pull posts from Supabase if configured, otherwise fall back to this browser's local demo storage
+if (document.documentElement.dataset.ssr === "1") return;
+// Static fallback only; server-rendered pages already contain the complete article catalogue.
 const livePosts = (window.SATSU_DB && SATSU_DB.isConfigured()) ? await SATSU_DB.getPosts() : getAdminPosts();
 const adminPosts = (livePosts||[]).map(p=>({...p, tag: p.tag || "From The Shop", excerpt: p.excerpt || "", body: p.body || `<p>${p.excerpt||''}</p>`}));
 const ALL_POSTS = [...adminPosts, ...DEFAULT_POSTS];
@@ -139,7 +141,7 @@ const articleView = document.getElementById('articleView');
 const postGrid = document.getElementById('postGrid');
 postGrid.innerHTML = ALL_POSTS.map(p=>`
 <div class="post-card">
-${p.image_url ? `<img class="post-card-img" src="${p.image_url}" alt="${p.title}">` : ''}
+${p.image_url ? `<img class="post-card-img" src="${p.image_url}" alt="${p.title}" width="640" height="360" loading="lazy" decoding="async">` : ''}
 <div class="post-card-body">
 <div class="post-tag">${p.tag}</div>
 <h3>${p.title}</h3>
@@ -161,7 +163,7 @@ document.getElementById('artCrumb').textContent = post.title;
 document.getElementById('artTitle').textContent = post.title;
 document.getElementById('artMeta').textContent = post.tag + " · Samsung Apple Tech Services Uganda";
 if(post.image_url){
-document.getElementById('artTitle').insertAdjacentHTML('beforebegin', `<img class="art-img" src="${post.image_url}" alt="${post.title}">`);
+document.getElementById('artTitle').insertAdjacentHTML('beforebegin', `<img class="art-img" src="${post.image_url}" alt="${post.title}" loading="eager" decoding="async" fetchpriority="high">`);
 }
 document.getElementById('artBody').innerHTML = post.body;
 const articleSchema = {

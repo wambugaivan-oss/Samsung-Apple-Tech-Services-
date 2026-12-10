@@ -37,14 +37,14 @@ header{background:rgba(252,251,248,.94);backdrop-filter:blur(10px);border-bottom
 .tab-btn.active{color:var(--ink);border-color:var(--copper);}
 .page-head{padding:38px 0 6px;}
 .eyebrow{font-family:var(--font-mono);font-size:.66rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--copper);margin-bottom:12px;}
-.page-head h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-1px;}
+.page-head h1,.page-head h2{font-family:var(--font-display);font-weight:800;font-size:clamp(1.7rem,3.4vw,2.4rem);letter-spacing:-1px;}
 .page-head p{margin-top:12px;color:var(--steel);max-width:560px;font-size:.9rem;}
 /* SHOP TAB */
 #shopTab{padding:32px 0 60px;}
 .shop-layout{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:start;}
 .filter-panel{background:var(--paper);border:1px solid var(--line);padding:20px;position:sticky;top:90px;}
-.filter-panel h4{font-family:var(--font-mono);font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel);margin:16px 0 10px;}
-.filter-panel h4:first-child{margin-top:0;}
+.filter-panel .filter-heading{font-family:var(--font-mono);font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel);margin:16px 0 10px;}
+.filter-panel .filter-heading:first-child{margin-top:0;}
 .filter-panel label{display:flex;align-items:center;gap:8px;font-size:.8rem;margin-bottom:9px;cursor:pointer;}
 .price-inputs{display:flex;gap:8px;}
 .price-inputs input{width:100%;padding:7px 8px;border:1px solid var(--line);font-size:.76rem;}
@@ -90,6 +90,8 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-to
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 22px;border-radius:2px;font-size:.8rem;font-weight:600;z-index:700;opacity:0;pointer-events:none;transition:all .3s;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 @media(max-width:900px){.shop-layout{grid-template-columns:1fr;}.filter-panel{position:static;}.sell-layout{grid-template-columns:1fr;}}
+
+.filter-panel .filter-heading{font-family:var(--font-mono);font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--steel);margin:16px 0 10px;}
 </style>
 </head>
 <body>
@@ -117,9 +119,9 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-to
 </div>
 <div class="shop-layout">
 <aside class="filter-panel">
-<h4>Category</h4>
+<h2 class="filter-heading">Category</h2>
 <div id="accessoryCatFilters"></div>
-<h4>Price Range (UGX)</h4>
+<h2 class="filter-heading">Price Range (UGX)</h2>
 <div class="price-inputs"><input type="number" id="minPrice" placeholder="Min"><input type="number" id="maxPrice" placeholder="Max"></div>
 <button class="btn btn-copper" id="applyFilters" style="margin-top:16px;">Apply Filters</button>
 </aside>
@@ -137,7 +139,7 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-to
 <section id="sellTab">
 <div class="container page-head">
 <div class="eyebrow">Instant Valuation</div>
-<h1>Sell or Trade In Your Device</h1>
+<h2>Sell or Trade In Your Device</h2>
 <p>Tell us about your device and we'll respond on WhatsApp with a valuation — usually within the hour.</p>
 </div>
 <div class="container" style="margin-top:26px;">
