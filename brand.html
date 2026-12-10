@@ -103,7 +103,7 @@ footer .copy{text-align:center;font-size:.72rem;}
 <p id="brandDesc"></p>
 <div class="stat-strip">
 <div id="repCount">0<span>Repairs Offered</span></div>
-<div>30-day<span>Warranty</span></div>
+<div>3-month<span>Warranty</span></div>
 <div>Same-day<span>Turnaround</span></div>
 </div>
 <div class="hero-cta">
@@ -187,11 +187,11 @@ invItems.push(...items);
 }
 const usingRealData = invItems.length > 0;
 if(!isServerRendered) document.getElementById('pageTitle').textContent = `${brand} Repair in Kampala | Samsung Apple Tech Services Uganda`;
-if(!isServerRendered) document.getElementById('pageDesc').setAttribute('content', `Professional ${brand} ${deviceWord} repair in Kampala — screen, battery, charging port, water damage & software repair. Same-day service, 30-day warranty.`);
+if(!isServerRendered) document.getElementById('pageDesc').setAttribute('content', `Professional ${brand} ${deviceWord} repair in Kampala — screen, battery, charging port, water damage & software repair. Same-day service, 3-month warranty.`);
 if(!isServerRendered) document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/brand.html?brand=${encodeURIComponent(brand)}`;
 document.getElementById('breadcrumb').innerHTML = `<a href="index.html">Home</a> / <a href="index.html#brands">Brands</a> / ${brand}`;
 if(!isServerRendered) document.getElementById('brandTitle').textContent = `${brand} Repair Specialists`;
-if(!isServerRendered) document.getElementById('brandDesc').textContent = `Certified ${brand} repair in Kampala — from cracked screens to water damage — backed by a 30-day warranty and same-day turnaround.`;
+if(!isServerRendered) document.getElementById('brandDesc').textContent = `Certified ${brand} repair in Kampala — from cracked screens to water damage — backed by a 3-month warranty and same-day turnaround.`;
 document.getElementById('brandWaBtn').href = waLink(`Hello, I have a ${brand} ${deviceWord} that needs repair.`);
 document.getElementById('floatWa').href = waLink(`Hello, I have a ${brand} ${deviceWord} that needs repair.`);
 if(window.SATSU_applySlotImage){

@@ -195,7 +195,7 @@ document.getElementById('floatWa').href = waLink(`Hello, I'd like to ask about: 
 if(!isServerRendered){
 document.getElementById('warrantyNote').innerHTML = retail
 ? `📦 Ready for same-day pickup or delivery within Kampala.`
-: `🛡 All fitted repairs come with our standard 30-day warranty against the same fault recurring.`;
+: `🛡 All fitted repairs come with our standard 3-month warranty against the same fault recurring.`;
 }/* Related: other parts for the same brand+model */
 const sameModel = SATSU_INV.all().filter(i=>i.id!==id && i.brand===item.brand && i.model===item.model).slice(0,8);
 document.getElementById('relatedModelTitle').textContent = `Other repairs for the ${item.brand} ${item.model}`;
