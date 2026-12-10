@@ -153,6 +153,7 @@ const params = new URLSearchParams(window.location.search);
 const brand = params.get('brand') || 'Samsung';
 const isServerRendered = document.documentElement.dataset.ssr === '1';
 const isLaptop = LAPTOP_BRANDS.includes(brand);
+const isLaptopTierCatalog = ["Asus","Lenovo","HP","Dell"].includes(brand);
 const deviceWord = isLaptop ? "laptop" : "phone";
 /* Maps a brand pill to real rows in the Excel-sourced inventory, where they exist.
 Only matching inventory records are presented; brands without matching inventory use an enquiry-only message. */
@@ -212,7 +213,7 @@ if(usingRealData){
 document.getElementById('repCount').firstChild.textContent = new Set(invItems.map(i=>i.brand+i.model)).size;
 document.getElementById('ticketSection').style.display = 'none';
 document.getElementById('modelSection').style.display = 'block';
-document.getElementById('modelSectionTitle').textContent = isLaptop ? `${brand} Laptop Repair Tiers & Parts` : `${brand} Models We Repair`;
+document.getElementById('modelSectionTitle').textContent = isLaptopTierCatalog ? `${brand} Laptop Repair Tiers & Parts` : `${brand} Models We Repair`;
 const hasPhoneSource = invSources.some(s=>s.t==='Phone');
 if(hasPhoneSource) document.getElementById('esimuInline').style.display = 'flex';
 const byModel = {};
