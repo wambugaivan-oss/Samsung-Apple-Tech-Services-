@@ -121,9 +121,19 @@ module.exports = function handler(req, res) {
     if (!isIndexable) res.setHeader("X-Robots-Tag", "noindex, follow");
     const canonical = "https://samsungappletechservices.site/brand.html?brand=" + encodeURIComponent(brand);
     const modelLinks = modelRecords.slice(0, 180).map(function(record) {
-      const href = "catalogue.html?b=" + encodeURIComponent(record.brand) + "&t=" + encodeURIComponent(record.type) + "&q=" + encodeURIComponent(record.model);
+      const matchingItems = items.filter(function(item) {
+        return item.brand === record.brand && item.type === record.type && item.model === record.model;
+      });
+      const representative = matchingItems[0];
+      const href = representative
+        ? "/product.html?id=" + encodeURIComponent(representative.id)
+        : "catalogue.html?b=" + encodeURIComponent(record.brand) + "&t=" + encodeURIComponent(record.type) + "&q=" + encodeURIComponent(record.model);
       const count = modelCounts.get(record.brand + "|" + record.type + "|" + record.model) || 0;
-      return '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(record.model) + '</a> <span>(' + count + ' listed repair parts or services)</span></li>';
+      const partTypes = Array.from(new Set(matchingItems.map(function(item) {
+        return item.part || item.category;
+      }).filter(Boolean))).slice(0, 3);
+      const partText = partTypes.length ? " — listed options: " + partTypes.join(", ") : "";
+      return '<li><a href="' + escapeHtml(href) + '">' + escapeHtml(record.model) + '</a> <span>(' + count + ' listed repair parts or services' + escapeHtml(partText) + ')</span></li>';
     }).join("");
     let html = templateCache;
     html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
