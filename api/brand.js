@@ -108,6 +108,7 @@ module.exports = function handler(req, res) {
       return [i.brand + "|" + i.type + "|" + i.model, {brand:i.brand,type:i.type,model:i.model}];
     })).values()).sort(function(a,b) { return a.model.localeCompare(b.model); });
     const isLaptop = ["Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"].includes(brand);
+    const isLaptopTierCatalog = ["Asus","Lenovo","HP","Dell"].includes(brand);
     const deviceWord = isLaptop ? "laptop" : "phone";
     const title = trimText(brand + " Repair Parts & Models Kampala | SATS", 60);
     const modelNames = modelRecords.map(function(record) { return record.model; });
@@ -144,18 +145,23 @@ module.exports = function handler(req, res) {
     html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i, "$1" + canonical + "$2");
     html = setInner(html, "brandTitle", "h1", escapeHtml(brand + " Repair Specialists in Kampala"));
     html = setInner(html, "brandDesc", "p", escapeHtml(description));
-    html = setInner(html, "repCount", "div", String(modelRecords.length) + (isLaptop ? "<span>Laptop repair tiers</span>" : "<span>Models in repair catalogue</span>"));
+    html = setInner(html, "repCount", "div", String(modelRecords.length) + (isLaptopTierCatalog ? "<span>Laptop repair tiers</span>" : "<span>Models in repair catalogue</span>"));
     const laptopPartLinks = Array.from(new Map(items.map(function(item) {
       return [String(item.id), item];
     })).values()).map(function(item) {
       const label = item.part || item.category || item.model;
       return '<li><a href="/product.html?id=' + encodeURIComponent(item.id) + '">' + escapeHtml(label) + '</a> <span>— ' + escapeHtml(item.model) + '</span></li>';
     }).join("");
-    const intro = isLaptop
+    const intro = isLaptopTierCatalog
       ? '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' laptop repair parts and upgrades in Kampala</h2>' +
         '<p>Browse the ' + items.length + ' currently listed ' + escapeHtml(brand) + ' laptop repair-part and upgrade entries at Samsung Apple Tech Services Uganda. The catalogue groups these entries into ' + modelRecords.length + ' broad service tiers: budget (Core i3 / Ryzen 3 class), mid-range (Core i5 / Ryzen 5 class), and premium (Core i7+ / Ultrabook class). These are catalogue tiers, not exact laptop model numbers. Share the model printed on your laptop so the team can confirm compatibility, stock and the final quote.</p>' +
         (categoryNames.length ? '<p>Listed repair areas include ' + escapeHtml(categoryNames.join(", ")) + '.</p>' : '') +
         (laptopPartLinks ? '<h3>Individual laptop parts and upgrades currently listed</h3><ul>' + laptopPartLinks + '</ul>' : '<p>Contact the team with your exact laptop model for a repair assessment.</p>') + '</section>'
+      : isLaptop && brand === "MacBook"
+      ? '<section class="container section" id="brandSearchContent"><h2>MacBook repair parts and models in Kampala</h2>' +
+        '<p>Browse ' + modelRecords.length + ' MacBook model families and ' + items.length + ' currently listed repair-part and upgrade entries at Samsung Apple Tech Services Uganda. The inventory includes ' + escapeHtml(modelNames.join(", ")) + '. Listed repair areas include ' + escapeHtml(categoryNames.join(", ")) + '. Choose the closest model family, then confirm the exact MacBook model, year and screen size with the team before ordering or booking.</p>' +
+        (modelLinks ? '<h3>MacBook model families currently represented</h3><ul>' + modelLinks + '</ul>' : '') +
+        (laptopPartLinks ? '<h3>Individual MacBook parts and upgrades currently listed</h3><ul>' + laptopPartLinks + '</ul>' : '') + '</section>'
       : '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' models and repair parts in Kampala</h2>' +
         '<p>Find repair options listed for ' + escapeHtml(brand) + ' devices at Samsung Apple Tech Services Uganda. This catalogue currently covers ' + modelRecords.length + ' distinct models' +
         (categoryNames.length ? ', with recorded options across ' + escapeHtml(categoryNames.join(", ")) : '') +
