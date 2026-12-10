@@ -110,6 +110,11 @@ module.exports = function handler(req, res) {
     const isLaptop = ["Asus","Lenovo","HP","Dell","Acer","Microsoft Surface","MacBook"].includes(brand);
     const isLaptopTierCatalog = ["Asus","Lenovo","HP","Dell"].includes(brand);
     const deviceWord = isLaptop ? "laptop" : "phone";
+    const deviceTypes = Array.from(new Set(items.map(function(item) { return item.type; }).filter(Boolean)));
+    const deviceTypeLabels = deviceTypes.map(function(type) {
+      return ({Phone:"phones",TV:"televisions",Laptop:"laptops","Gaming Console":"gaming consoles"})[type] || type.toLowerCase();
+    });
+    const serviceTypeLabel = deviceTypeLabels.length ? deviceTypeLabels.join(" and ") : deviceWord + "s";
     const title = trimText(brand + " Repair Parts & Models Kampala | SATS", 60);
     const modelNames = modelRecords.map(function(record) { return record.model; });
     const categoryNames = Array.from(new Set(items.map(function(item) { return item.category; }).filter(Boolean))).sort();
@@ -166,6 +171,7 @@ module.exports = function handler(req, res) {
         '<p>Find repair options listed for ' + escapeHtml(brand) + ' devices at Samsung Apple Tech Services Uganda. This catalogue currently covers ' + modelRecords.length + ' distinct models' +
         (categoryNames.length ? ', with recorded options across ' + escapeHtml(categoryNames.join(", ")) : '') +
         '. Choose your exact model to see matching catalogue entries. Confirm the part variant, compatibility, stock and final quote with our Kampala team before booking.</p>' +
+        '<p><strong>Coverage on this page:</strong> the current ' + escapeHtml(brand) + ' catalogue lists ' + escapeHtml(serviceTypeLabel) + ' across ' + modelRecords.length + ' distinct models, including ' + escapeHtml(modelNames.slice(0, 8).join(", ")) + '. The listed repair categories are based on recorded inventory entries, so compatibility can be checked against the exact model rather than assumed from the brand name alone.</p>' +
         (modelLinks ? '<h3>Models currently represented in the catalogue</h3><ul>' + modelLinks + '</ul>' : '<p>Contact the team with your exact ' + escapeHtml(brand) + ' model for a repair assessment and parts enquiry.</p>') + '</section>';
     html = html.replace('</section>\n<div class="container section" id="modelSection"', '</section>\n' + intro + '\n<div class="container section" id="modelSection"');
     if (!modelRecords.length) {
@@ -176,7 +182,7 @@ module.exports = function handler(req, res) {
       html = setInner(html, "repCount", "div", "Model availability by enquiry");
     }
     const schema = {"@context":"https://schema.org","@type":"Service","name":brand+" repair services in Kampala",
-      "serviceType":brand+" "+deviceWord+" repair","provider":{"@type":"LocalBusiness","@id":"https://samsungappletechservices.site/#business",
+      "serviceType":brand+" "+serviceTypeLabel+" repair","provider":{"@type":"LocalBusiness","@id":"https://samsungappletechservices.site/#business",
         "name":"Samsung Apple Tech Services Uganda","telephone":"+256756922058",
         "address":{"@type":"PostalAddress","streetAddress":"Kisa Kyaparamara Building, William Street","addressLocality":"Kampala","addressCountry":"UG"}},
       "areaServed":{"@type":"City","name":"Kampala"}};
