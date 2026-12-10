@@ -144,12 +144,23 @@ module.exports = function handler(req, res) {
     html = html.replace(/(<link rel="canonical" id="pageCanonical" href=")[^"]*(")/i, "$1" + canonical + "$2");
     html = setInner(html, "brandTitle", "h1", escapeHtml(brand + " Repair Specialists in Kampala"));
     html = setInner(html, "brandDesc", "p", escapeHtml(description));
-    html = setInner(html, "repCount", "div", String(modelRecords.length) + "<span>Models in repair catalogue</span>");
-    const intro = '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' models and repair parts in Kampala</h2>' +
-      '<p>Find repair options listed for ' + escapeHtml(brand) + ' devices at Samsung Apple Tech Services Uganda. This catalogue currently covers ' + modelRecords.length + ' distinct models' +
-      (categoryNames.length ? ', with recorded options across ' + escapeHtml(categoryNames.join(", ")) : '') +
-      '. Choose your exact model to see matching catalogue entries. Confirm the part variant, compatibility, stock and final quote with our Kampala team before booking.</p>' +
-      (modelLinks ? '<h3>Models currently represented in the catalogue</h3><ul>' + modelLinks + '</ul>' : '<p>Contact the team with your exact ' + escapeHtml(brand) + ' model for a repair assessment and parts enquiry.</p>') + '</section>';
+    html = setInner(html, "repCount", "div", String(modelRecords.length) + (isLaptop ? "<span>Laptop repair tiers</span>" : "<span>Models in repair catalogue</span>"));
+    const laptopPartLinks = Array.from(new Map(items.map(function(item) {
+      return [String(item.id), item];
+    })).values()).map(function(item) {
+      const label = item.part || item.category || item.model;
+      return '<li><a href="/product.html?id=' + encodeURIComponent(item.id) + '">' + escapeHtml(label) + '</a> <span>— ' + escapeHtml(item.model) + '</span></li>';
+    }).join("");
+    const intro = isLaptop
+      ? '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' laptop repair parts and upgrades in Kampala</h2>' +
+        '<p>Browse the ' + items.length + ' currently listed ' + escapeHtml(brand) + ' laptop repair-part and upgrade entries at Samsung Apple Tech Services Uganda. The catalogue groups these entries into ' + modelRecords.length + ' broad service tiers: budget (Core i3 / Ryzen 3 class), mid-range (Core i5 / Ryzen 5 class), and premium (Core i7+ / Ultrabook class). These are catalogue tiers, not exact laptop model numbers. Share the model printed on your laptop so the team can confirm compatibility, stock and the final quote.</p>' +
+        (categoryNames.length ? '<p>Listed repair areas include ' + escapeHtml(categoryNames.join(", ")) + '.</p>' : '') +
+        (laptopPartLinks ? '<h3>Individual laptop parts and upgrades currently listed</h3><ul>' + laptopPartLinks + '</ul>' : '<p>Contact the team with your exact laptop model for a repair assessment.</p>') + '</section>'
+      : '<section class="container section" id="brandSearchContent"><h2>' + escapeHtml(brand) + ' models and repair parts in Kampala</h2>' +
+        '<p>Find repair options listed for ' + escapeHtml(brand) + ' devices at Samsung Apple Tech Services Uganda. This catalogue currently covers ' + modelRecords.length + ' distinct models' +
+        (categoryNames.length ? ', with recorded options across ' + escapeHtml(categoryNames.join(", ")) : '') +
+        '. Choose your exact model to see matching catalogue entries. Confirm the part variant, compatibility, stock and final quote with our Kampala team before booking.</p>' +
+        (modelLinks ? '<h3>Models currently represented in the catalogue</h3><ul>' + modelLinks + '</ul>' : '<p>Contact the team with your exact ' + escapeHtml(brand) + ' model for a repair assessment and parts enquiry.</p>') + '</section>';
     html = html.replace('</section>\n<div class="container section" id="modelSection"', '</section>\n' + intro + '\n<div class="container section" id="modelSection"');
     if (!modelRecords.length) {
       html = setInner(html, "brandTicketGrid", "div",
