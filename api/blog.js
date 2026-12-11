@@ -154,8 +154,21 @@ module.exports = async function handler(req, res) {
         "author":{"@type":"Organization","name":"Samsung Apple Tech Services Uganda"},
         "publisher":{"@type":"Organization","name":"Samsung Apple Tech Services Uganda","url":"https://samsungappletechservices.site/"},
         "image":post.image_url ? [post.image_url] : undefined};
-      const ld = '<script type="application/ld+json" id="articleStructuredData">' + JSON.stringify(articleSchema).replace(/</g,"\\u003c") + '</script>';
-      html = html.replace("</head>", ld + "\n</head>");
+      const absoluteImage = post.image_url ? (/^https?:\\/\\//i.test(post.image_url) ? post.image_url : "https://samsungappletechservices.site" + (post.image_url.charAt(0) === "/" ? post.image_url : "/" + post.image_url)) : undefined;
+      articleSchema.image = absoluteImage ? [absoluteImage] : undefined;
+      articleSchema.inLanguage = "en-UG";
+      articleSchema.articleSection = post.tag || "Repair Guide";
+      const breadcrumbSchema = {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+        {"@type":"ListItem","position":1,"name":"Home","item":"https://samsungappletechservices.site/"},
+        {"@type":"ListItem","position":2,"name":"Blog","item":"https://samsungappletechservices.site/blog.html"},
+        {"@type":"ListItem","position":3,"name":post.title,"item":canonical}
+      ]};
+      const ld = '<script type="application/ld+json" id="articleStructuredData">' + JSON.stringify(articleSchema).replace(/</g,"\\u003c") + '</script>' +
+        '<script type="application/ld+json" id="articleBreadcrumbData">' + JSON.stringify(breadcrumbSchema).replace(/</g,"\\u003c") + '</script>';
+      const socialMeta = '<meta property="og:type" content="article"><meta property="og:title" content="' + escapeHtml(post.title) + '"><meta property="og:description" content="' + escapeHtml(description) + '"><meta property="og:url" content="' + canonical + '">' +
+        (absoluteImage ? '<meta property="og:image" content="' + escapeHtml(absoluteImage) + '"><meta property="og:image:alt" content="' + escapeHtml(post.title) + '">' : '') +
+        '<meta name="twitter:card" content="summary_large_image">';
+      html = html.replace("</head>", socialMeta + ld + "\n</head>");
       if (post.image_url) {
         html = html.replace('<h1 id="artTitle">', '<img class="art-img" src="' + escapeHtml(post.image_url) + '" alt="' + escapeHtml(post.title) + '" loading="eager" decoding="async" fetchpriority="high"><h1 id="artTitle">');
       }
