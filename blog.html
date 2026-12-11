@@ -104,34 +104,33 @@ const WA_NUMBER = "256756922058";
 function waLink(text){ return `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`; }
 /* Default editorial posts, shown alongside anything added via the admin panel */
 const DEFAULT_POSTS = [
-{id:"d1", slug:"signs-your-battery-needs-replacing", title:"7 Signs Your Phone Battery Needs Replacing",
-excerpt:"From rapid drain to sudden shutdowns — here's how to tell it's the battery, not the phone.",
-tag:"Battery Care",
-image_url:"/images/blog/battery-replacement.svg",
-body:`<p>A phone that once lasted a full day but now struggles to reach lunchtime is one of the clearest signs of battery wear. Lithium-ion batteries degrade with every charge cycle, and after 300–500 cycles most phones show noticeable capacity loss.</p>
-<h2>The clearest warning signs</h2>
-<p>Rapid drain even when idle, a phone that shuts down at 20–30% battery, a device that feels warm during normal use, or a slightly swollen back panel are all signals worth acting on quickly — a swollen battery is a safety issue, not just a performance one.</p>
-<h2>What replacement involves</h2>
-<p>A battery swap is one of the fastest repairs we do — most Android devices take 20–30 minutes, iPhones slightly less. You'll leave with a battery health reading reset to reflect the new cell.</p>`},
-{id:"d2", slug:"what-to-do-if-your-phone-falls-in-water", title:"What To Do In The First 5 Minutes After Water Damage",
-excerpt:"The steps you take before reaching a repair shop matter more than people think.",
-tag:"Water Damage",
-image_url:"/images/blog/water-damage-phone.svg",
-body:`<p>The single most damaging thing you can do after a phone falls in water is turn it on to "check if it still works." Powering a wet device risks short-circuiting components that liquid alone wouldn't have damaged.</p>
-<h2>Do this immediately</h2>
-<p>Power off the device if it isn't already off. Do not charge it. Do not place it in rice — this is a myth that does little and can introduce dust into ports. Dry the visible exterior gently and bring it in as soon as possible; corrosion accelerates the longer a device sits.</p>
-<h2>Why speed matters</h2>
-<p>Board-level corrosion typically begins within hours, not days. A device brought in within the first day has meaningfully better recovery odds than one left for a week.</p>`},
-{id:"d3", slug:"genuine-vs-aftermarket-screens", title:"Genuine vs Quality Aftermarket Screens: What's The Real Difference?",
-excerpt:"A breakdown of what changes — and what doesn't — between screen part grades.",
-tag:"Screen Replacement",
-image_url:"/images/blog/screen-quality-guide.svg",
-body:`<p>Not all replacement screens are equal, and the difference isn't just price. Genuine parts are sourced from the original manufacturer's supply chain, while quality aftermarket displays are built to matching specifications by third-party manufacturers.</p>
-<h2>What actually differs</h2>
-<p>Colour accuracy, peak brightness and touch sensitivity can vary slightly between grades. True Tone and 3D Touch behaviour on iPhones is the most noticeable difference between genuine and aftermarket parts.</p>
-<h2>Our approach</h2>
-<p>We quality-test every display before fitting and offer genuine parts on request for customers who want an exact factory match, alongside our standard warrantied aftermarket option.</p>`},,
-[
+  {
+    "id": "d1",
+    "slug": "signs-your-battery-needs-replacing",
+    "title": "7 Signs Your Phone Battery Needs Replacing",
+    "excerpt": "From rapid drain to sudden shutdowns — here's how to tell it's the battery, not the phone.",
+    "tag": "Battery Care",
+    "image_url": "/images/blog/battery-replacement.svg",
+    "body": "<p>A phone that once lasted a full day but now struggles to reach lunchtime is one of the clearest signs of battery wear. Lithium-ion batteries degrade with every charge cycle, and after 300–500 cycles most phones show noticeable capacity loss.</p>\n<h2>The clearest warning signs</h2>\n<p>Rapid drain even when idle, a phone that shuts down at 20–30% battery, a device that feels warm during normal use, or a slightly swollen back panel are all signals worth acting on quickly — a swollen battery is a safety issue, not just a performance one.</p>\n<h2>What replacement involves</h2>\n<p>A battery swap is one of the fastest repairs we do — most Android devices take 20–30 minutes, iPhones slightly less. You'll leave with a battery health reading reset to reflect the new cell.</p>"
+  },
+  {
+    "id": "d2",
+    "slug": "what-to-do-if-your-phone-falls-in-water",
+    "title": "What To Do In The First 5 Minutes After Water Damage",
+    "excerpt": "The steps you take before reaching a repair shop matter more than people think.",
+    "tag": "Water Damage",
+    "image_url": "/images/blog/water-damage-phone.svg",
+    "body": "<p>The single most damaging thing you can do after a phone falls in water is turn it on to \"check if it still works.\" Powering a wet device risks short-circuiting components that liquid alone wouldn't have damaged.</p>\n<h2>Do this immediately</h2>\n<p>Power off the device if it isn't already off. Do not charge it. Do not place it in rice — this is a myth that does little and can introduce dust into ports. Dry the visible exterior gently and bring it in as soon as possible; corrosion accelerates the longer a device sits.</p>\n<h2>Why speed matters</h2>\n<p>Board-level corrosion typically begins within hours, not days. A device brought in within the first day has meaningfully better recovery odds than one left for a week.</p>"
+  },
+  {
+    "id": "d3",
+    "slug": "genuine-vs-aftermarket-screens",
+    "title": "Genuine vs Quality Aftermarket Screens: What's The Real Difference?",
+    "excerpt": "A breakdown of what changes — and what doesn't — between screen part grades.",
+    "tag": "Screen Replacement",
+    "image_url": "/images/blog/screen-quality-guide.svg",
+    "body": "<p>Not all replacement screens are equal, and the difference isn't just price. Genuine parts are sourced from the original manufacturer's supply chain, while quality aftermarket displays are built to matching specifications by third-party manufacturers.</p>\n<h2>What actually differs</h2>\n<p>Colour accuracy, peak brightness and touch sensitivity can vary slightly between grades. True Tone and 3D Touch behaviour on iPhones is the most noticeable difference between genuine and aftermarket parts.</p>\n<h2>Our approach</h2>\n<p>We quality-test every display before fitting and offer genuine parts on request for customers who want an exact factory match, alongside our standard warrantied aftermarket option.</p>"
+  },
   {
     "slug": "phone-repair-from-anywhere-in-uganda",
     "title": "Phone Repair from Anywhere in Uganda: How to Send Your Device to Kampala",
@@ -221,17 +220,7 @@ body:`<p>Not all replacement screens are equal, and the difference isn't just pr
     "image_url": "/images/blog/secure-device-packaging.svg",
     "created_at": "2026-12-11",
     "body": "<p>A phone contains personal photos, messages, banking apps, work files and account access. Preparing it before repair protects your information and helps the technician work efficiently. The same steps matter whether you visit a workshop or send the device from another district.</p><h2>Back up what matters</h2><p>If the phone still works, back up important photos, contacts and documents to a trusted location. Confirm the backup has completed before handing over the device. If it will not turn on, tell the technician; do not repeatedly power it up if liquid or electrical damage is suspected.</p><h2>Remove personal items and secure accounts</h2><p>Remove the SIM and memory card where possible, and take off cases or accessories you want to keep. Never send your Apple ID or Google password, banking PIN, email password or one-time verification code to a repair shop. If a feature test requires the phone to be unlocked, ask the technician to explain a safer option.</p><h2>Record the device condition</h2><p>Photograph the front, back, sides and existing cracks or dents. Note the model, colour and accessories included. Keep the repair request or parcel reference so you can match the device to the agreed job.</p><h2>Pack it securely for transport</h2><p>Use a protective sleeve, wrap the phone so it cannot move, and place it in a sturdy box with cushioning. Keep the parcel dry and follow carrier restrictions, especially if the device has a swollen or damaged battery. Confirm carrier and receiving details with the workshop before dispatch.</p><h2>Keep control of the repair decision</h2><p>Ask for the diagnosis, total price, estimated completion time and warranty terms in writing. Do not assume work is approved just because you sent the phone for assessment. Confirm return delivery arrangements and keep the tracking receipt.</p><p>For a guided upcountry arrangement, complete the details on <a href=\"remote-repairs.html\">our remote repair page</a> before sending your device.</p>"
-  },
-  {
-    "slug": "phone-repair-vs-replacement-uganda",
-    "title": "Should You Repair or Replace Your Phone in Uganda? A Practical Decision Guide",
-    "excerpt": "Compare the repair quote with the phone's age, condition, software support and replacement cost before spending money.",
-    "tag": "Buying Advice",
-    "image_url": "/images/blog/screen-quality-guide.svg",
-    "created_at": "2026-12-11",
-    "body": "<p>A cracked screen or weak battery does not always mean it is time to buy another phone. Repair can be sensible when the device still meets your needs and the fault is limited. Replacement may be better when several major components are failing or the phone no longer receives important software and security updates.</p><h2>Start with the actual repair quote</h2><p>Do not decide based only on a rough estimate. Ask a technician to identify the fault and provide a quote for the exact model. A screen-only repair is a different decision from a phone that also has a damaged frame, battery and motherboard.</p><h2>Consider age and everyday performance</h2><p>Think about battery life, storage, camera quality, network compatibility, software support and whether the apps you rely on still work well. If the phone is otherwise reliable and supported, a targeted repair may extend its useful life. If it is slow, unsupported and has multiple faults, a repair may only postpone replacement.</p><h2>Compare total cost, not only the part price</h2><p>Include labour, transport, any other faults discovered and the cost of a suitable replacement device. For upcountry customers, add parcel delivery both ways. Ask whether the repair has a warranty and what it covers. A low initial quote is not automatically the best value if part quality or warranty is unclear.</p><h2>Think about data and environmental impact</h2><p>Repair may help you keep familiar settings and avoid moving everything to a new device. It can also extend the life of electronics and reduce waste. However, data recovery or board-level repairs can be uncertain, so ask about risks before authorising work.</p><p>Get an assessment before deciding: share your device and symptoms through <a href=\"remote-repairs.html\">our repair enquiry</a>, or browse available <a href=\"catalogue.html\">repair parts and prices</a>.</p>"
   }
-]
 ];
 function getAdminPosts(){ try{ return JSON.parse(localStorage.getItem('satsu_admin_posts')||'[]'); }catch(e){ return []; } }
 (async function(){
