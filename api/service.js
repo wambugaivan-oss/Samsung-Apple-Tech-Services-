@@ -128,6 +128,18 @@ module.exports = async function handler(req, res) {
     html = setInner(html, "serviceDesc", "p", escapeHtml(service.desc));
     html = setInner(html, "statTime", "b", escapeHtml(service.time));
     html = setInner(html, "statWarranty", "b", escapeHtml(service.warranty));
+    if (Array.isArray(service.modelPrices) && service.modelPrices.length) {
+      const flips = service.modelPrices.filter(function(x) { return /Z Flip/.test(x.model); });
+      const folds = service.modelPrices.filter(function(x) { return !/Z Flip/.test(x.model); });
+      const render = function(rows) { return rows.map(function(x) {
+        const p = x.price === null || x.price === undefined ? "Contact for quote" : "UGX " + Number(x.price).toLocaleString("en-US");
+        return '<article class="model-price-row"><span>' + escapeHtml(x.model) + '</span><strong>' + escapeHtml(p) + '</strong></article>';
+      }).join(""); };
+      const modelHtml = '<section class="model-price-group"><h3>Galaxy Z Flip screen replacement</h3>' + render(flips) + '</section>' +
+        '<section class="model-price-group"><h3>Galaxy Z Fold screen replacement</h3>' + render(folds) + '</section>';
+      html = html.replace('id="modelPriceSection" hidden', 'id="modelPriceSection"');
+      html = setInner(html, "modelPriceGrid", "div", modelHtml);
+    }
     html = setInner(html, "statPrice", "div", hasPrice
       ? escapeHtml(priceText) + (Number(service.price) > 0 ? " <small>starting</small>" : "")
       : "Price on request");
@@ -195,7 +207,13 @@ module.exports = async function handler(req, res) {
         "address":{"@type":"PostalAddress","streetAddress":"Kisa Kyaparamara Building, William Street","addressLocality":"Kampala","addressCountry":"UG"}},
       "areaServed":{"@type":"City","name":"Kampala"}
     };
-    if (hasPrice && Number(service.price) > 0) schema.offers = {"@type":"Offer","price":Number(service.price),"priceCurrency":"UGX"};
+    if (Array.isArray(service.modelPrices) && service.modelPrices.length) {
+      schema.offers = {"@type":"OfferCatalog","name":"Samsung Galaxy Z Flip and Z Fold screen repair prices","itemListElement":service.modelPrices.map(function(x) {
+        const offer = {"@type":"Offer","name":x.model + " screen repair","priceCurrency":"UGX","description":x.price === null || x.price === undefined ? "Contact for quote" : "Screen repair price: UGX " + Number(x.price).toLocaleString("en-US")};
+        if (x.price !== null && x.price !== undefined) offer.price = Number(x.price);
+        return offer;
+      })};
+    } else if (hasPrice && Number(service.price) > 0) schema.offers = {"@type":"Offer","price":Number(service.price),"priceCurrency":"UGX"};
     html = html.replace('<script type="application/ld+json" id="serviceSchema"></script>',
       '<script type="application/ld+json" id="serviceSchema">' + JSON.stringify(schema).replace(/</g, "\\u003c") + '</script>');
     res.statusCode = 200;
