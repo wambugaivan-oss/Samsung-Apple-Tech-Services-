@@ -96,12 +96,12 @@ function fallbackBlogImage(post) {
   const text = [post && post.title, post && post.slug, post && post.excerpt].join(" ").toLowerCase();
   if (/water|liquid|wet|spill/.test(text)) return "/images/blog/water-damage-phone.svg";
   if (/battery|swollen|drain/.test(text)) return "/images/blog/battery-replacement.svg";
-  if (/screen|crack|display|glass/.test(text)) return "/images/blog/cracked-phone-screen.svg";
+  if (/genuine|aftermarket|part.*quality|screen.*quality/.test(text)) return "/images/blog/screen-quality-guide.svg";
   if (/fold|flip|hinge/.test(text)) return "/images/blog/foldable-phone-repair.svg";
+  if (/screen|crack|display|glass/.test(text)) return "/images/blog/cracked-phone-screen.svg";
   if (/charg|port|usb/.test(text)) return "/images/blog/charging-port-repair.svg";
   if (/parcel|upcountry|remote|nationwide|send.*phone|mail/.test(text)) return "/images/blog/remote-phone-repair-uganda.svg";
   if (/privacy|data|pack|backup|before.*repair/.test(text)) return "/images/blog/secure-device-packaging.svg";
-  if (/genuine|aftermarket|part.*quality/.test(text)) return "/images/blog/screen-quality-guide.svg";
   if (/time|how long|repair process|diagnos/.test(text)) return "/images/blog/phone-repair-testing.svg";
   return "/images/blog/repair-process-kampala.svg";
 }
@@ -154,7 +154,7 @@ module.exports = async function handler(req, res) {
         "author":{"@type":"Organization","name":"Samsung Apple Tech Services Uganda"},
         "publisher":{"@type":"Organization","name":"Samsung Apple Tech Services Uganda","url":"https://samsungappletechservices.site/"},
         "image":post.image_url ? [post.image_url] : undefined};
-      const absoluteImage = post.image_url ? (/^https?:\\/\\//i.test(post.image_url) ? post.image_url : "https://samsungappletechservices.site" + (post.image_url.charAt(0) === "/" ? post.image_url : "/" + post.image_url)) : undefined;
+      const absoluteImage = post.image_url ? ((post.image_url.indexOf("http://") === 0 || post.image_url.indexOf("https://") === 0) ? post.image_url : "https://samsungappletechservices.site" + (post.image_url.charAt(0) === "/" ? post.image_url : "/" + post.image_url)) : undefined;
       articleSchema.image = absoluteImage ? [absoluteImage] : undefined;
       articleSchema.inLanguage = "en-UG";
       articleSchema.articleSection = post.tag || "Repair Guide";
