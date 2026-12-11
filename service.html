@@ -64,6 +64,14 @@ h1{font-family:var(--font-display);font-weight:800;font-size:clamp(1.7rem,3.4vw,
 .btn-outline:hover{border-color:var(--ink);}
 .section{padding:44px 0;border-top:1px solid var(--line);}
 .section h2{font-family:var(--font-display);font-weight:800;font-size:1.3rem;margin-bottom:18px;letter-spacing:-.5px;}
+.section-intro{color:var(--steel);margin:10px 0 22px;max-width:760px;}
+.model-price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px;}
+.model-price-group{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:18px;}
+.model-price-group h3{font-family:var(--font-display);font-size:1rem;margin-bottom:12px;}
+.model-price-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:.9rem;}
+.model-price-row strong{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+.price-note{font-size:.82rem;color:var(--steel);margin-top:16px;}
+@media(max-width:640px){.model-price-grid{grid-template-columns:1fr}.model-price-row{font-size:.84rem}}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);}
 .step{background:var(--paper);padding:22px 18px;}
 .step b{font-family:var(--font-mono);color:var(--copper);font-size:.68rem;}
@@ -115,6 +123,12 @@ footer{background:var(--ink);color:rgba(255,255,255,.5);padding:40px 0;margin-to
 </div>
 </div>
 </div>
+</div>
+<div class="container section" id="modelPriceSection" hidden>
+<h2>Samsung Galaxy Z Flip &amp; Z Fold screen repair prices in Uganda</h2>
+<p class="section-intro">Current screen replacement prices by model. All prices are in Uganda shillings (UGX). Fold-series repairs are quoted individually.</p>
+<div class="model-price-grid" id="modelPriceGrid"></div>
+<p class="price-note">Prices are for the screen repair service and are subject to exact-model confirmation and part availability. Contact us for a quote before booking.</p>
 </div>
 <div class="container section">
 <h2>How the repair works</h2>
@@ -198,10 +212,11 @@ faqs:[["Do you service MacBook Pro Retina displays?","Yes, including Retina and 
 desc:"Digitizer and display replacement for tablets with cracked glass or unresponsive touch.",
 time:"45–60 minutes", warranty:"3 months", price:230000, icon:"phone",
 faqs:[["Is my tablet's Face ID / Touch ID affected?","No — biometric hardware is untouched during screen replacement."]]},
-"fold-flip-screen": {name:"Fold & Flip Screen Repairs", brand:"Samsung", device:"Galaxy Z Flip2–Z Flip7, Galaxy Z Fold series and Google Pixel Fold models (subject to part availability)", cat:"Fold & Flip Screen Repair",
-desc:"Specialist inner folding-display and outer cover-screen replacement for foldable phones in Kampala. We inspect hinge and frame condition, confirm the exact model and part availability, then provide a clear quote before work begins. Samsung Galaxy Z Flip2–Z Flip7 screen repairs are UGX 450,000–1,050,000 depending on model. Galaxy Z Fold and Pixel Fold screens are quoted individually.",
-time:"Model-dependent; confirmed after inspection", warranty:"Confirm with quote", price:450000, icon:"phone",
-faqs:[["Which foldable phones do you repair?","We handle Samsung Galaxy Z Flip and Z Fold models and Google Pixel Fold models, subject to exact-model part availability."],["How much does a Flip screen replacement cost?","Samsung Galaxy Z Flip2–Z Flip7 screen repairs range from UGX 450,000 to UGX 1,050,000 depending on the model and screen assembly required."],["How much does a Fold screen replacement cost?","Galaxy Z Fold and Google Pixel Fold screen assemblies are quoted individually after confirming the exact model and part availability."],["Can you replace the inner folding screen and the outer cover screen?","We assess both inner folding displays and outer cover screens. Tell us which screen is damaged when requesting your estimate."],["Do you start work before I approve the price?","No. We inspect the device, confirm the available part and final quote, and wait for your approval before starting the repair."]]}
+"fold-flip-screen": {name:"Samsung Galaxy Z Flip & Z Fold Screen Repair", brand:"Samsung", device:"Samsung Galaxy Z Flip 2, 3, 4, 5, 6, 7; Galaxy Fold; Z Fold 2, 3, 4, 5, 6, 7; Z Fold Special Edition; Galaxy Z TriFold", cat:"Samsung Foldable Phone Screen Replacement",
+desc:"Samsung Galaxy Z Flip and Galaxy Z Fold screen replacement in Kampala, Uganda. See model-by-model Z Flip screen repair prices below. We repair inner folding displays and outer cover screens, inspect hinge and frame condition, confirm the exact model and part availability, and provide a clear quote before work begins. Galaxy Fold and Z Fold screen repairs are quoted individually.",
+time:"Model-dependent; confirmed after inspection", warranty:"Confirmed with repair quote", price:450000, icon:"phone",
+modelPrices:[{model:"Samsung Galaxy Z Flip 2",price:450000},{model:"Samsung Galaxy Z Flip 3",price:550000},{model:"Samsung Galaxy Z Flip 4",price:650000},{model:"Samsung Galaxy Z Flip 5",price:680000},{model:"Samsung Galaxy Z Flip 6",price:750000},{model:"Samsung Galaxy Z Flip 7",price:1050000},{model:"Samsung Galaxy Fold",price:null},{model:"Samsung Galaxy Z Fold 2",price:null},{model:"Samsung Galaxy Z Fold 3",price:null},{model:"Samsung Galaxy Z Fold 4",price:null},{model:"Samsung Galaxy Z Fold 5",price:null},{model:"Samsung Galaxy Z Fold 6",price:null},{model:"Samsung Galaxy Z Fold 7",price:null},{model:"Samsung Galaxy Z Fold Special Edition",price:null},{model:"Samsung Galaxy Z TriFold",price:null}],
+faqs:[["How much does Samsung Galaxy Z Flip 2 screen replacement cost in Uganda?","The Galaxy Z Flip 2 screen repair price is UGX 450,000."],["How much does Samsung Galaxy Z Flip 3 screen replacement cost?","The Galaxy Z Flip 3 screen repair price is UGX 550,000."],["How much does Samsung Galaxy Z Flip 4 screen replacement cost?","The Galaxy Z Flip 4 screen repair price is UGX 650,000."],["How much does Samsung Galaxy Z Flip 5 screen replacement cost?","The Galaxy Z Flip 5 screen repair price is UGX 680,000."],["How much does Samsung Galaxy Z Flip 6 screen replacement cost?","The Galaxy Z Flip 6 screen repair price is UGX 750,000."],["How much does Samsung Galaxy Z Flip 7 screen replacement cost?","The Galaxy Z Flip 7 screen repair price is UGX 1,050,000."],["How much does Samsung Galaxy Z Fold screen replacement cost?","Galaxy Fold, Z Fold 2, 3, 4, 5, 6, 7, Z Fold Special Edition and Z TriFold screen repairs are quoted individually. Contact us to confirm the exact model, screen assembly and availability."],["Do you replace both the inner folding screen and outer cover screen?","We assess inner folding displays and outer cover screens. Tell us which screen is damaged when requesting your estimate."],["Do you repair Samsung foldable phones in Kampala?","Yes. Samsung Apple Tech Services Uganda provides Galaxy Z Flip and Z Fold screen repair enquiries and services in Kampala, subject to model-specific part availability."],["Do you start work before I approve the price?","No. We inspect the device, confirm the part and final quote, and wait for your approval before starting the repair."]]}
 };
 const ICONS = {
 phone:'<rect x="6" y="2" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/><line x1="10" y1="19" x2="14" y2="19" stroke="currentColor" stroke-width="1.2"/>',
@@ -227,6 +242,10 @@ const o = (overrides||[]).find(x=>x.id===id);
 if(o){ s.price = o.price; s.time = o.time; s.warranty = o.warranty; s.name = o.name || s.name; }
 }catch(e){}
 if(!ssrServiceData) document.getElementById('pageTitle').textContent = `${s.name} in Kampala | Samsung Apple Tech Services Uganda`;
+if(id==='fold-flip-screen'){
+ document.getElementById('pageTitle').textContent='Samsung Galaxy Z Flip & Z Fold Screen Repair Prices in Kampala, Uganda';
+ document.getElementById('pageDesc').setAttribute('content','Samsung Galaxy Z Flip 2–7 screen replacement prices from UGX 450,000 to UGX 1,050,000. Galaxy Fold, Z Fold 2–7, Special Edition and Z TriFold: contact for quote. Kampala, Uganda.');
+}
 if(!ssrServiceData) document.getElementById('pageDesc').setAttribute('content', `${s.desc} Same-day service in Kampala from ${fmt(s.price)}. ${s.warranty!=='—' ? s.warranty+' warranty.' : ''}`);
 if(!ssrServiceData) document.getElementById('pageCanonical').href = `https://samsungappletechservices.site/service.html?repair=${id}`;
 document.getElementById('breadcrumb').innerHTML = `<a href="index.html">Home</a> / <a href="index.html#repairs">Repairs</a> / ${s.cat} / ${s.brand}`;
@@ -238,6 +257,15 @@ document.getElementById('serviceDesc').textContent = s.desc;
 document.getElementById('statTime').textContent = s.time;
 document.getElementById('statWarranty').textContent = s.warranty;
 document.getElementById('statPrice').innerHTML = s.price === null || s.price === undefined ? 'Price on request' : fmt(s.price) + " <small>starting</small>";
+if(s.modelPrices && s.modelPrices.length){
+ const flipRows=s.modelPrices.filter(x=>x.model.includes('Z Flip'));
+ const foldRows=s.modelPrices.filter(x=>!x.model.includes('Z Flip'));
+ const row=x=>`<div class="model-price-row"><span>${x.model}</span><strong>${x.price===null?'Contact for quote':fmt(x.price)}</strong></div>`;
+ document.getElementById('modelPriceGrid').innerHTML =
+  `<section class="model-price-group"><h3>Galaxy Z Flip screen replacement</h3>${flipRows.map(row).join('')}</section>`+
+  `<section class="model-price-group"><h3>Galaxy Z Fold screen replacement</h3>${foldRows.map(row).join('')}</section>`;
+ document.getElementById('modelPriceSection').hidden=false;
+}
 document.getElementById('bookWaBtn').href = waLink(`Hello, I'd like to book: ${s.name}. Please confirm availability.`);
 document.getElementById('bookWaBtn').addEventListener('click', ()=>{
 SATSU_DB.addBooking({customer_name:null, customer_phone:null, items:[{name:s.name, price:s.price}], total_price:s.price, notes:"Submitted via service page: "+s.name});
@@ -259,7 +287,7 @@ document.getElementById('serviceSchema').textContent = JSON.stringify({
 "provider":{"@type":"ElectronicsStore","name":"Samsung Apple Tech Services Uganda","telephone":"+256756922058",
 "address":{"@type":"PostalAddress","streetAddress":"Kisa Kyaparamara Building, William Street","addressLocality":"Kampala","addressCountry":"UG"}},
 "areaServed":"Kampala, Uganda",
-"offers":{"@type":"Offer","price":s.price,"priceCurrency":"UGX","availability":"https://schema.org/InStock"}
+"offers":s.modelPrices ? {"@type":"OfferCatalog","name":"Samsung Galaxy Z Flip and Z Fold screen repair prices","itemListElement":s.modelPrices.map(x=>({"@type":"Offer","name":x.model+" screen repair","price":x.price===null?undefined:x.price,"priceCurrency":"UGX","description":x.price===null?"Contact for quote":"Screen repair price: UGX "+Number(x.price).toLocaleString()}))} : {"@type":"Offer","price":s.price,"priceCurrency":"UGX","availability":"https://schema.org/InStock"}
 });
 }
 })();
