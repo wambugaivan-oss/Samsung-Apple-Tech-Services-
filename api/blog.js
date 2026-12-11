@@ -75,7 +75,7 @@ async function loadPosts() {
       clearTimeout(timeout);
     }
     livePostsCache = (Array.isArray(rows) ? rows : []).map(function(p) {
-      return Object.assign({}, p, {tag:"Repair Guide"});
+      return Object.assign({}, p, {tag:"Repair Guide", image_url:p.image_url || fallbackBlogImage(p)});
     });
     livePostsAt = now;
     livePostsUnavailable = false;
@@ -91,6 +91,21 @@ async function loadPosts() {
     return [];
   }
 }
+
+function fallbackBlogImage(post) {
+  const text = [post && post.title, post && post.slug, post && post.excerpt].join(" ").toLowerCase();
+  if (/water|liquid|wet|spill/.test(text)) return "/images/blog/water-damage-phone.svg";
+  if (/battery|swollen|drain/.test(text)) return "/images/blog/battery-replacement.svg";
+  if (/screen|crack|display|glass/.test(text)) return "/images/blog/cracked-phone-screen.svg";
+  if (/fold|flip|hinge/.test(text)) return "/images/blog/foldable-phone-repair.svg";
+  if (/charg|port|usb/.test(text)) return "/images/blog/charging-port-repair.svg";
+  if (/parcel|upcountry|remote|nationwide|send.*phone|mail/.test(text)) return "/images/blog/remote-phone-repair-uganda.svg";
+  if (/privacy|data|pack|backup|before.*repair/.test(text)) return "/images/blog/secure-device-packaging.svg";
+  if (/genuine|aftermarket|part.*quality/.test(text)) return "/images/blog/screen-quality-guide.svg";
+  if (/time|how long|repair process|diagnos/.test(text)) return "/images/blog/phone-repair-testing.svg";
+  return "/images/blog/repair-process-kampala.svg";
+}
+
 function sendNotFound(res) {
   res.statusCode = 404;
   res.setHeader("Content-Type","text/html; charset=utf-8");
