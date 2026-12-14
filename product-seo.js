@@ -134,9 +134,18 @@
     const baseTitle = shortPart + ' | ' + brand + ' ' + cap(shortModel,25);
     const titleWithLocation = baseTitle + ' | Kampala';
     const title = titleWithLocation.length <= 60 ? titleWithLocation : baseTitle;
-    const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
-      (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
-      priceText + ' Contact Samsung Apple Tech Services.', 158);
+    let description;
+    if(retail){
+      description = device + ' ' + part + ' in Kampala: ' + amount + '. Confirm compatibility and current stock.';
+    } else if(isQuote){
+      description = device + ' ' + part + ' repair in Kampala: price on request. Confirm the exact model and part.';
+    } else if(partOnly){
+      description = device + ' ' + part + ' in Kampala: part ' + formatPrice(item.price) + '; fitting charged separately.';
+    } else {
+      description = device + ' ' + part + ' repair in Kampala: ' + formatPrice(item.total) +
+        ' fitted. Listed time: ' + clean(item.duration) + '.';
+    }
+    description = cap(description, 158);
 
     const intro = retail
       ? 'This catalogue entry identifies the ' + part + ' listed for ' + device + ' (' + item.type + '). ' +
