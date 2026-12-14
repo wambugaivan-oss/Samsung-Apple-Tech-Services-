@@ -1,5 +1,6 @@
-/* Shared, inventory-driven SEO content for every SATSU catalogue item.
-   This file only describes facts already present on the inventory record. */
+/* Inventory-driven, model-specific SEO content for SATSU catalogue pages.
+   Every price, part, model and turnaround statement is sourced from the inventory
+   record. Symptom examples are general inspection guidance, not a diagnosis. */
 (function(){
   const clean = value => String(value == null ? '' : value).replace(/\s+/g,' ').trim();
   const cap = (value, max) => {
@@ -12,98 +13,82 @@
     'Screen': {
       label:'screen replacement',
       terms:'screen replacement, display replacement and screen repair',
-      question:'Can I get the screen replaced?',
-      answer:'The listed service is for the screen on this exact device model. Contact the team to confirm the part and arrange fitting.'
+      symptoms:'cracked glass, visible lines or dark areas, flickering, or touch-response problems'
     },
     'Battery': {
       label:'battery replacement',
       terms:'replacement battery and battery repair',
-      question:'What does the battery price include?',
-      answer:'Check the price note on this page: some battery entries show the battery part price only, with installation quoted separately.'
+      symptoms:'short battery runtime, unexpected shutdowns, or a battery percentage that changes unusually'
     },
     'Back Glass / Housing': {
       label:'back glass or housing replacement',
       terms:'back glass replacement and housing repair',
-      question:'Is this the rear glass or housing service?',
-      answer:'The exact part name shown above identifies the listed rear glass or housing item. Contact the team to confirm the specific component before booking.'
+      symptoms:'cracked rear glass, a bent frame, loose housing, or visible damage around the device body'
     },
     'Charging Port': {
       label:'charging port replacement',
       terms:'charging port, charging connector and charging port repair',
-      question:'Can I enquire about a charging connector?',
-      answer:'Yes. Use the booking option on this page and include the device model so the team can confirm the listed charging component.'
+      symptoms:'intermittent charging, a loose cable connection, or a device that does not recognise a connected cable'
     },
     'Camera': {
       label:'camera replacement',
       terms:'camera part replacement and camera repair',
-      question:'Which camera component is listed?',
-      answer:'The part name on this page identifies the camera component. Contact the team to confirm compatibility and availability.'
+      symptoms:'persistent focus problems, a damaged camera lens, or a camera that fails to open'
     },
     'Speaker / Microphone': {
       label:'speaker or microphone replacement',
       terms:'speaker replacement, microphone replacement and audio repair',
-      question:'Is this for a speaker or microphone?',
-      answer:'Use the exact part name displayed on this page; it identifies the listed audio component for this device.'
+      symptoms:'distorted or unusually quiet audio, or microphone recordings that are unclear'
     },
     'Motherboard / Core': {
       label:'motherboard or core component service',
       terms:'motherboard component and core electronics repair',
-      question:'How do I confirm the board component?',
-      answer:'Send the exact model and part name through the booking link so the team can confirm the component and quote.'
+      symptoms:'failure to power on, repeated boot failures, unexpected restarts, or several functions failing together'
     },
     'Buttons / Mechanical': {
       label:'mechanical part replacement',
       terms:'mechanical part replacement and device repair',
-      question:'Which mechanical component is listed?',
-      answer:'The exact part name displayed above identifies the listed component. Contact the team if you need help matching it to your device.'
+      symptoms:'a button that sticks, fails to respond, or has visible physical damage'
     },
     'Input': {
       label:'input component replacement',
       terms:'keyboard, trackpad and input component replacement',
-      question:'Which input component is listed?',
-      answer:'The exact part name displayed above identifies the listed keyboard, trackpad or other input component for this device.'
+      symptoms:'keys that do not respond, repeated key input, or a trackpad that behaves inconsistently'
     },
     'Repair Services': {
       label:'device repair service',
       terms:'device diagnosis and repair service',
-      question:'How do I arrange this repair service?',
-      answer:'Use the WhatsApp or Call option on this page and describe the device issue. The team can confirm the appropriate service and quote.'
+      symptoms:'the device problem described during the initial inspection'
     },
     'Flex Cable': {
       label:'flex cable replacement',
       terms:'flex cable and flex connector replacement',
-      question:'How do I check the correct flex cable?',
-      answer:'Share the exact device model and part name when enquiring so compatibility can be checked before fitting.'
+      symptoms:'an intermittent connection or a component that works inconsistently after movement'
     },
     'Connectivity': {
       label:'connectivity component service',
       terms:'connectivity component and connection repair',
-      question:'How do I confirm the connectivity part?',
-      answer:'The part name on this page identifies the listed component. Contact the team with your device model to confirm it.'
+      symptoms:'unreliable network, wireless, or connection behaviour'
     },
     'Cooling': {
       label:'cooling component service',
       terms:'cooling component replacement and cooling repair',
-      question:'How do I confirm the cooling component?',
-      answer:'Contact the team with the exact device model and listed part name to confirm compatibility and the quote.'
+      symptoms:'unusual heat, fan noise, or cooling that does not operate as expected'
     },
     'Storage': {
       label:'storage component service',
       terms:'storage component and storage repair',
-      question:'How do I check the storage component?',
-      answer:'Use the exact model and part name shown on this page when asking the team to confirm the component.'
+      symptoms:'storage errors, repeated read failures, or a device that cannot access stored data'
     },
     'Accessory': {
       label:'accessory',
       terms:'accessory price and compatible accessory',
-      question:'How do I confirm accessory compatibility?',
-      answer:'Send the device model and accessory name to the team to confirm that it is suitable before purchase.'
+      symptoms:'a compatibility or fit question about the listed accessory'
     },
     'Power': {
       label:'power component service',
       terms:'power component replacement and power repair',
-      question:'How do I confirm the power component?',
-      answer:'Contact the team with the exact model and part name to confirm the component and current quote.'
+      symptoms:'intermittent power, unexpected shutdowns, or difficulty starting the device'
     }
   };
 
@@ -115,23 +100,31 @@
     const info = categoryCopy[category] || {
       label:clean(category).toLowerCase() + ' service',
       terms:clean(part).toLowerCase() + ' replacement and repair',
-      question:'How do I confirm this part?',
-      answer:'Contact the team with the exact device model and part name to confirm compatibility and the current quote.'
+      symptoms:'a problem affecting the component named in this catalogue entry'
     };
-    const isQuote = !!item.quoteOnly;
+    const isQuote = !!item.quoteOnly || (!retail && item.total == null && !item.partOnlyPrice);
     const partOnly = !!item.partOnlyPrice;
     const amount = isQuote ? 'Price on request' :
       (retail ? formatPrice(item.total) : formatPrice(partOnly ? item.price : item.total));
-    const turnaround = !retail && clean(item.duration)
-      ? 'Listed repair time: ' + clean(item.duration) + '.'
+    const turnaround = !retail && clean(item.duration) && !/price on request/i.test(clean(item.duration))
+      ? 'The catalogue turnaround for this entry is ' + clean(item.duration) + '.'
       : '';
-    const priceText = isQuote
-      ? 'Contact the team for a model-specific price.'
-      : (partOnly
-        ? 'Listed battery part price: ' + formatPrice(item.price) + '. Installation is charged separately.'
-        : (retail
-          ? 'Listed price: ' + amount + '.'
-          : 'Listed total price, including fitting: ' + amount + '.'));
+    let priceText;
+    let priceAnswer;
+    if(isQuote){
+      priceText = 'No fixed price is published for this entry; contact the team for a quote after the exact part is confirmed.';
+      priceAnswer = 'A fixed amount is not published for this ' + part + ' entry for ' + device + '. Contact the team with the exact model and part name for a current quote.';
+    } else if(partOnly){
+      priceText = 'The listed part price is ' + formatPrice(item.price) + '; installation is charged separately and must be confirmed with the team.';
+      priceAnswer = 'The catalogue lists the ' + part + ' part at ' + formatPrice(item.price) + '. This is a part-only amount; fitting is not included and its charge should be confirmed before booking.';
+    } else if(retail){
+      priceText = 'The listed retail price is ' + amount + '. Confirm stock and compatibility before purchase.';
+      priceAnswer = 'The listed retail price for ' + part + ' for ' + device + ' is ' + amount + '. Confirm current stock and compatibility before purchase.';
+    } else {
+      priceText = 'The recorded part cost is ' + formatPrice(item.price) + ', labour is ' + formatPrice(item.labor) + ', and the listed total including fitting is ' + formatPrice(item.total) + '.';
+      priceAnswer = 'The catalogue records ' + formatPrice(item.price) + ' for the part and ' + formatPrice(item.labor) + ' for labour, giving a listed total of ' + formatPrice(item.total) + ' for ' + part + ' on ' + device + '. Confirm availability and the final quote before work begins.';
+    }
+
     const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
     const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
     let titlePart = part.replace(/\s*\([^)]*\)$/,'').trim();
@@ -144,35 +137,66 @@
     const description = cap(device + ' ' + part + ' in Kampala, Uganda. ' +
       (retail ? 'Check the listed accessory price and confirm compatibility. ' : 'Enquire about ' + info.terms + '. ') +
       priceText + ' Contact Samsung Apple Tech Services.', 158);
+
     const intro = retail
-      ? part + ' for ' + device + '. ' + priceText + ' Contact the team to confirm compatibility and availability before purchase.'
-      : 'Looking for ' + info.terms + ' for ' + device + ' in Kampala? This catalogue page lists the ' + part +
-        ' for this exact model. ' + priceText + (turnaround ? ' ' + turnaround : '') +
-        ' Contact Samsung Apple Tech Services to confirm the part and arrange the next step.';
-    const faqs = [
+      ? 'This catalogue entry identifies the ' + part + ' listed for ' + device + ' (' + item.type + '). ' +
+        priceText + ' Confirm the exact model match and current availability with Samsung Apple Tech Services before purchase.'
+      : 'This page is the specific catalogue listing for the ' + part + ' on the ' + device + ' (' + item.type + '). ' +
+        'Its recorded service category is ' + category + '. ' + priceText + ' ' +
+        (turnaround ? turnaround + ' ' : '') +
+        'Possible signs that may justify an inspection include ' + info.symptoms + '. These signs can have other causes; a technician must diagnose the device and confirm the correct part before repair is agreed.';
+
+    const faqs = retail ? [
       {
-        q: 'What is the ' + device + ' ' + part + ' price?',
-        a: isQuote ? 'The price is not listed yet. Contact the team for a current quote for this exact model and part.' :
-          (partOnly ? 'The listed part price is ' + formatPrice(item.price) + '. Installation is charged separately.' :
-            'The listed ' + (retail ? 'item price' : 'total price') + ' is ' + amount + '. Confirm current availability with the team.')
+        q:'What is the listed ' + part + ' price for ' + device + '?',
+        a:priceAnswer
       },
-      {q:info.question,a:info.answer},
-      retail
-        ? {
-            q:'Can I get this ' + part + ' in Kampala?',
-            a:'Contact the team to confirm current stock, compatibility with your device and collection or delivery arrangements before purchase.'
-          }
-        : {
-            q:'How long does this ' + part + ' repair take?',
-            a:turnaround
-              ? 'The catalogue lists ' + clean(item.duration) + ' for this item. Actual turnaround can depend on diagnosis and parts availability.'
-              : 'Contact the team to confirm the expected turnaround for this exact model and part.'
-          },
       {
-        q: retail ? 'How do I enquire or purchase in Kampala?' : 'How do I enquire or book in Kampala?',
-        a: retail
-          ? 'Use the WhatsApp or Call option on this page. Include the device model and accessory name so the team can confirm compatibility and arrange your purchase.'
-          : 'Use the Book on WhatsApp or Call Now option on this page. Include the device model and part name so the team can respond to the correct enquiry.'
+        q:'How do I check whether this ' + part + ' fits my ' + device + '?',
+        a:'Share the exact device model and the name of the listed accessory. The team can check the match before you purchase; do not assume that an accessory for a similarly named model is interchangeable.'
+      },
+      {
+        q:'Is the ' + part + ' currently available in Kampala?',
+        a:'The catalogue listing is not a live stock guarantee. Contact the team to confirm current availability, collection and delivery arrangements.'
+      },
+      {
+        q:'How do I enquire about this ' + part + '?',
+        a:'Use the WhatsApp or Call option on this page and include ' + device + ', the exact accessory name (' + part + '), and any compatibility details.'
+      }
+    ] : [
+      {
+        q:'What is the listed ' + part + ' repair price for ' + device + '?',
+        a:priceAnswer
+      },
+      {
+        q:'What problems may lead to an inspection of the ' + part + ' on ' + device + '?',
+        a:'Possible signs include ' + info.symptoms + '. These symptoms do not prove that this component has failed. A technician should inspect the ' + device + ' and confirm the fault before the ' + part + ' is replaced or repaired.'
+      },
+      {
+        q:'What exactly does this ' + part + ' listing cover?',
+        a:'This entry is for the ' + part + ' recorded against ' + device + ' in the ' + item.type + ' catalogue. It is not a blanket price for other models or variants. Give the team this exact model and part name so compatibility can be checked.'
+      },
+      {
+        q:'How long is the listed ' + part + ' repair for ' + device + '?',
+        a:turnaround
+          ? 'The catalogue lists ' + clean(item.duration) + ' for this specific entry. This is an estimate; diagnosis, repair complexity and parts availability can affect the actual time.'
+          : 'A confirmed turnaround is not listed for this entry. Contact the team with the exact model and part name for an estimate.'
+      },
+      {
+        q:'Does the listed ' + part + ' price include installation?',
+        a:isQuote
+          ? 'No fixed price is published yet. Ask the team to confirm the part cost, labour and full amount before authorising work.'
+          : (partOnly
+            ? 'No. The listed amount is for the part only. Installation is charged separately; confirm the fitting cost and total before booking.'
+            : 'Yes. The listed total includes the recorded part and labour amounts. Confirm current availability and the final quote before work begins.')
+      },
+      {
+        q:'What should I send when booking this ' + part + ' repair?',
+        a:'Send the exact model (' + device + '), the part name (' + part + '), and a short description of the fault. If possible, mention when the problem started and whether the device has already been repaired. This helps the team prepare the correct enquiry; diagnosis is still required.'
+      },
+      {
+        q:'How do I enquire or book this ' + part + ' repair in Kampala?',
+        a:'Use the Book on WhatsApp or Call Now option on this page. Include ' + device + ', ' + part + ', and the symptoms you have noticed so the team can respond to the correct repair enquiry.'
       }
     ];
     return {title,description,intro,faqs,searchTerms:info.terms};
