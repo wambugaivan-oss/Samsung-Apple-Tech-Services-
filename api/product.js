@@ -183,9 +183,20 @@ module.exports = async function handler(req, res) {
       return String(other.id) !== String(item.id) && other.brand === item.brand &&
         other.model === item.model;
     }).slice(0, 8);
+    // Prioritise same-brand alternatives before cross-brand matches.
+    // The previous inventory-order selection linked almost every motherboard
+    // page to the first eight Apple motherboard URLs, regardless of the page's
+    // brand. Keep the recommendations relevant and avoid repeatedly privileging
+    // one unrelated product as the first internal-link destination.
     const samePart = allItems.filter(function(other) {
       return String(other.id) !== String(item.id) && other.part === item.part &&
         other.type === item.type;
+    }).sort(function(a, b) {
+      const brandPriority = Number(a.brand !== item.brand) - Number(b.brand !== item.brand);
+      if (brandPriority !== 0) return brandPriority;
+      const distance = Math.abs(Number(a.id) - Number(item.id)) -
+        Math.abs(Number(b.id) - Number(item.id));
+      return distance || Number(a.id) - Number(b.id);
     }).slice(0, 8);
     function relatedCard(other) {
       const otherPrice = other.quoteOnly ? "Price on request" :
