@@ -70,6 +70,7 @@
   document.addEventListener('click',e=>{
     const el=getTargets(e);if(!el)return;
     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    if(el.id==='cartWaBtn' && !JSON.parse(localStorage.getItem('satsu_cart')||'[]').length){if(window.showToast)window.showToast('Your cart is empty');else alert('Your cart is empty');return;}
     current=bookingFrom(el);
     overlay.classList.add('is-open');
     document.getElementById('bcpName').focus();
