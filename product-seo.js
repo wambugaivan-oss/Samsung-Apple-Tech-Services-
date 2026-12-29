@@ -127,7 +127,7 @@
 
     const titleIntent = retail ? 'Price' : 'Repair Price';
     const shortModel = model.replace(/^Galaxy\\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
-    let titlePart = part.replace(/\\s*\\([^)]*\\)$/,'').trim();
+    let titlePart = part.replace(/\s*\([^)]*\)$/,'').trim();
     if(category === 'Repair Services' && /motherboard/i.test(part)) titlePart = 'Motherboard';
     if(/tempered glass/i.test(part)) titlePart = /tablet/i.test(part) ? 'Tablet Screen Protector' : 'Phone Screen Protector';
     const shortPart = titlePart.length <= 18 ? titlePart : cap(category,18);
