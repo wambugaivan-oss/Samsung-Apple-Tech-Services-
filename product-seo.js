@@ -125,24 +125,24 @@
       priceAnswer = 'The catalogue records ' + formatPrice(item.price) + ' for the part and ' + formatPrice(item.labor) + ' for labour, giving a listed total of ' + formatPrice(item.total) + ' for ' + part + ' on ' + device + '. Confirm availability and the final quote before work begins.';
     }
 
-    const titleIntent = retail ? 'price' : (category === 'Repair Services' ? 'repair' : 'replacement');
-    const shortModel = model.replace(/^Galaxy\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
-    let titlePart = part.replace(/\s*\([^)]*\)$/,'').trim();
-    if(category === 'Repair Services' && /motherboard/i.test(part)) titlePart = 'Motherboard Repair';
+    const titleIntent = retail ? 'Price' : 'Repair Price';
+    const shortModel = model.replace(/^Galaxy\\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
+    let titlePart = part.replace(/\\s*\\([^)]*\\)$/,'').trim();
+    if(category === 'Repair Services' && /motherboard/i.test(part)) titlePart = 'Motherboard';
     if(/tempered glass/i.test(part)) titlePart = /tablet/i.test(part) ? 'Tablet Screen Protector' : 'Phone Screen Protector';
     const shortPart = cap(titlePart,18);
-    const baseTitle = shortPart + ' | ' + brand + ' ' + cap(shortModel,25);
-    const titleWithLocation = baseTitle + ' | Kampala';
+    const baseTitle = shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,25);
+    const titleWithLocation = baseTitle + ' Uganda';
     const title = titleWithLocation.length <= 60 ? titleWithLocation : baseTitle;
     let description;
     if(retail){
-      description = device + ' ' + part + ' in Kampala: ' + amount + '. Confirm compatibility and current stock.';
+      description = device + ' ' + part + ' price in Kampala, Uganda: ' + amount + '. Confirm compatibility and current stock.';
     } else if(isQuote){
-      description = device + ' ' + part + ' repair in Kampala: price on request. Confirm the exact model and part.';
+      description = device + ' ' + part + ' repair in Kampala, Uganda: price on request. Confirm the exact model and part.';
     } else if(partOnly){
-      description = device + ' ' + part + ' in Kampala: part ' + formatPrice(item.price) + '; fitting charged separately.';
+      description = device + ' ' + part + ' price in Kampala, Uganda: part ' + formatPrice(item.price) + '; fitting charged separately.';
     } else {
-      description = device + ' ' + part + ' repair in Kampala: ' + formatPrice(item.total) +
+      description = device + ' ' + part + ' repair price in Kampala, Uganda: ' + formatPrice(item.total) +
         ' fitted. Listed time: ' + clean(item.duration) + '.';
     }
     description = cap(description, 158);
