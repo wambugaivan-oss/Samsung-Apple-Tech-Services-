@@ -130,7 +130,7 @@
     let titlePart = part.replace(/\\s*\\([^)]*\\)$/,'').trim();
     if(category === 'Repair Services' && /motherboard/i.test(part)) titlePart = 'Motherboard';
     if(/tempered glass/i.test(part)) titlePart = /tablet/i.test(part) ? 'Tablet Screen Protector' : 'Phone Screen Protector';
-    const shortPart = cap(titlePart,18);
+    const shortPart = titlePart.length <= 18 ? titlePart : cap(category,18);
     const baseTitle = shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,25);
     const titleWithLocation = baseTitle + ' Uganda';
     const title = titleWithLocation.length <= 60 ? titleWithLocation : baseTitle;
