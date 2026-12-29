@@ -133,7 +133,7 @@ module.exports = async function handler(req, res) {
     let html = htmlSource;
     html = html.replace(/<html lang="en">/i, '<html lang="en" data-ssr="1">');
     // Match the repair-service SSR response: make indexability and large image previews explicit.
-    html = html.replace(/<head>/i, '<head>\\n<meta name="robots" content="index, follow, max-image-preview:large">');
+    html = html.replace(/<head>/i, '<head>\n<meta name="robots" content="index, follow, max-image-preview:large">');
     html = html.replace(/<title id="pageTitle">[\s\S]*?<\/title>/i,
       "<title id=\"pageTitle\">" + escapeHtml(seo.title) + "</title>");
     html = html.replace(/(<meta name="description" id="pageDesc" content=")[^"]*(")/i,
