@@ -125,15 +125,20 @@
       priceAnswer = 'The catalogue records ' + formatPrice(item.price) + ' for the part and ' + formatPrice(item.labor) + ' for labour, giving a listed total of ' + formatPrice(item.total) + ' for ' + part + ' on ' + device + '. Confirm availability and the final quote before work begins.';
     }
 
-    const titleIntent = retail ? 'Price' : 'Repair Price';
-    const shortModel = model.replace(/^Galaxy\\s+/i,'').replace(/^Lenovo Laptop — /i,'').replace(/^Asus Laptop — /i,'');
-    let titlePart = part.replace(/\s*\([^)]*\)$/,'').trim();
-    if(category === 'Repair Services' && /motherboard/i.test(part)) titlePart = 'Motherboard';
-    if(/tempered glass/i.test(part)) titlePart = /tablet/i.test(part) ? 'Tablet Screen Protector' : 'Phone Screen Protector';
-    const shortPart = titlePart.length <= 18 ? titlePart : cap(category,18);
-    const baseTitle = shortPart + ' ' + titleIntent + ' | ' + brand + ' ' + cap(shortModel,25);
-    const titleWithLocation = baseTitle + ' Uganda';
-    const title = titleWithLocation.length <= 60 ? titleWithLocation : baseTitle;
+    // Give every catalogue entry a title based on its actual part and exact device.
+    // Keep meaningful parenthetical grades; remove only internal quote-status notes.
+    const titlePart = part.replace(/\s*\((?:price on request|quote only)\)$/i,'').trim();
+    const brandWords = brand.split(/\s+/).filter(Boolean);
+    const modelWords = model.split(/\s+/).filter(Boolean);
+    let brandModelOverlap = 0;
+    for(let count = Math.min(brandWords.length, modelWords.length); count > 0; count--){
+      const brandSuffix = brandWords.slice(-count).join(' ').toLowerCase();
+      const modelPrefix = modelWords.slice(0,count).join(' ').toLowerCase();
+      if(brandSuffix === modelPrefix){ brandModelOverlap = count; break; }
+    }
+    const titleDevice = [brand, modelWords.slice(brandModelOverlap).join(' ')].filter(Boolean).join(' ');
+    const titleIntent = retail ? 'Price' : 'Repair';
+    const title = titlePart + ' | ' + titleDevice + ' ' + titleIntent + ' Uganda';
     let description;
     if(retail){
       description = device + ' ' + part + ' price in Kampala, Uganda: ' + amount + '. Confirm compatibility and current stock.';
